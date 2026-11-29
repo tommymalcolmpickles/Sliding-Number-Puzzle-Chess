@@ -12,6 +12,7 @@ function startGame() {
     reset: document.getElementById('reset'),
     copyLog: document.getElementById('copyLog'),
     soundToggle: document.getElementById('soundToggle'),
+    claimDraw: document.getElementById('claimDraw'),
     movesContainer: document.getElementById('movesContainer'),
     movesTable: document.getElementById('movesTable'),
     movesTableBody: document.getElementById('movesTableBody'),

@@ -1,6 +1,9 @@
 // A minimal stand-in for the web page, so the REAL Game, InputHandler, Renderer and
 // DialogManager can run in Node and be driven by clicks. Only the slide animation is
-// skipped. Import this module before anything from ../../js.
+// skipped. Import this module before anything from ../../js that touches the page.
+import { makePosition } from '../../js/rules/core.js';
+import { Match } from '../../js/rules/match.js';
+
 class FakeClassList {
   constructor() { this.s = new Set(); }
   add(...c) { c.forEach(x => this.s.add(x)); }
@@ -30,6 +33,7 @@ export class FakeEl {
   getAttribute(k) { return this.attrs[k] ?? null; }
   appendChild(ch) { ch.parentNode = this; this.children.push(ch); return ch; }
   removeChild(ch) { const i = this.children.indexOf(ch); if (i >= 0) this.children.splice(i, 1); ch.parentNode = null; return ch; }
+  replaceChildren(...nodes) { this.children = []; nodes.forEach(n => this.appendChild(n)); }
   addEventListener(t, f) { (this.listeners[t] ||= []).push(f); }
   removeEventListener(t, f) { this.listeners[t] = (this.listeners[t] || []).filter(x => x !== f); }
   /** Fire an event the way the browser would: listeners, then the onclick property. */
@@ -66,7 +70,7 @@ const { default: Game } = await import('../../js/Game.js');
 const ELEMENT_IDS = {
   boardSvg: 'board', phaseAbove: 'phase-above', phaseBelow: 'phase-below',
   capturedBlack: 'captured-black', capturedWhite: 'captured-white', reset: 'reset',
-  copyLog: 'copyLog', soundToggle: 'soundToggle', movesContainer: 'movesContainer',
+  copyLog: 'copyLog', soundToggle: 'soundToggle', claimDraw: 'claimDraw', movesContainer: 'movesContainer',
   movesTable: 'movesTable', movesTableBody: 'movesTableBody', movesText: 'movesText',
   handSelectionDlg: 'handSelectionDlg', leftHandBtn: 'leftHandBtn', rightHandBtn: 'rightHandBtn',
   gapResultDlg: 'gapResultDlg', gapResultPawn: 'gapResultPawn', gapResultMessage: 'gapResultMessage',
@@ -80,13 +84,19 @@ const ELEMENT_IDS = {
 const FILES = 'abcdefgh';
 const sq = n => ({ r: 8 - Number(n[1]), c: FILES.indexOf(n[0]) });
 
-/** Start a real game on a fresh fake page. gap: "e3" (White's side) or "e5" (Black's side). */
-export function startPage({ gap = 'e3' } = {}) {
+/** A real Game on a fresh fake page, not yet started. */
+export function createGame() {
   for (const k of Object.keys(byId)) delete byId[k];
   const elements = {};
   for (const [key, id] of Object.entries(ELEMENT_IDS)) elements[key] = document.getElementById(id);
   const game = new Game(elements);
   game.renderer.animateMultiSlide = (chain, cb) => cb(); // skip the animation only
+  return game;
+}
+
+/** Start a real game on a fresh fake page. gap: "e3" (White's side) or "e5" (Black's side). */
+export function startPage({ gap = 'e3' } = {}) {
+  const game = createGame();
   game.start();
   chooseGap(game, gap);
   return game;
@@ -101,26 +111,15 @@ export function chooseGap(game, gap) {
   game.elements.confirmGapBtn.onclick();
 }
 
-/** Replace the position. pieces: "wKe1 bP*e3 ..." ("*" = has already moved). gap: { sr, sc }. */
-export function setPosition(game, pieces, { gap, toMove = 'w' }) {
-  const b = game.board;
-  b.board = Array.from({ length: 8 }, () => Array(8).fill(null));
-  for (const tok of pieces.trim().split(/\s+/)) {
-    const m = tok.match(/^([wb])([KQRBNP])(\*?)([a-h][1-8])$/);
-    const p = sq(m[4]);
-    b.board[p.r][p.c] = { t: m[2].toLowerCase(), c: m[1], moved: m[3] === '*' };
-  }
-  b.gap = { ...gap };
-  b.sectionIdAt = Array.from({ length: 4 }, (_, sr) => Array.from({ length: 4 }, (_, sc) => sr * 4 + sc + 1));
-  b.sectionIdAt[gap.sr][gap.sc] = 0;
-  game.toMove = toMove;
-  game.mode = 'move';
-  game.winner = null; game.draw = false; game.drawReason = null; game.wonBySlide = false; game.ko = null;
-  game.check = null; game.sel = null; game.selMoves = [];
-  game.enPassantManager.clearTarget();
-  game.notation.reset();
-  game.repetitionManager.clear();
-  game.repetitionManager.bumpRepetitionCounts();
+/**
+ * Replace the position.
+ *   pieces: "wKe1 bP*e3 ..." ("*" = has already moved), or null for the standard start.
+ *   gap: a block name such as "e3".
+ */
+export function setPosition(game, pieces, { gap = 'e3', toMove = 'w' } = {}) {
+  game.newMatch(gap);
+  if (pieces !== null) game.match = new Match({ position: makePosition({ pieces, gap, toMove }) });
+  game.gapSelected = true;
   game.redraw();
 }
 

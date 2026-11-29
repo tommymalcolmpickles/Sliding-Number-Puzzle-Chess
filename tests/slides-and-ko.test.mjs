@@ -64,7 +64,7 @@ test('slide legality is judged for the player asked about, not for whoever is to
 });
 
 test('knights jump over the gap but cannot land on it', () => {
-  const g = makeGame({ pieces: 'wKa1 wN*e2 bKa8', gap: 'e3' });
+  const g = makeGame({ pieces: 'wKa1 wN*e2 wP*h2 bKa8 bP*h7', gap: 'e3' });
   const moves = legal(g, 'e2');
   assert.deepEqual(moves, ['c1', 'c3', 'd4', 'g1', 'g3'], 'f4 is a gap square; d4 is reached by jumping past the gap');
 });
@@ -137,7 +137,8 @@ test('without the ko restriction the same position is not mate', () => {
   // The identical final position, reached with no previous slide: Black can slide away.
   const g = makeGame({ pieces: 'wK*a3 wQ*e1 bK*a1', gap: 'a5', toMove: 'b' });
   assert.equal(g.moveGenerator.isKingInCheck('b'), true);
-  assert.equal(g.moveGenerator.hasAnyLegalMove('b'), true);
+  assert.ok(g.match.legal.length > 0, 'Black can slide away');
+  assert.equal(g.over, false);
 });
 
 test('a slide that gives check is recorded with "+"', () => {

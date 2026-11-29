@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { makeGame, move, slide, slides, legal, record, at, gapAt, pieceInGap, boardText } from './helpers/harness.mjs';
 
 test('promotion by move: the record shows the piece', () => {
-  const g = makeGame({ pieces: 'wKa1 wP*d7 bKh1', gap: 'g5' });
+  const g = makeGame({ pieces: 'wKa1 wP*d7 bKh1 bP*a7', gap: 'g5' });
   g.promoChoice = 'n';
   assert.equal(move(g, 'd7', 'd8').ok, true);
   assert.equal(at(g, 'd8'), 'wN');
@@ -20,7 +20,7 @@ test('promotion by move: the record shows the piece', () => {
 test("a slide that promotes the OPPONENT'S pawn: the owner is asked, not the slider", () => {
   // White slides block e3 down into the gap at e1. Black's pawn on e3 lands on e1.
   // The white king on a8 can't be reached from e1 by any piece, so the slide is legal.
-  const g = makeGame({ pieces: 'wK*a8 bP*e3 bK*h8', gap: 'e1' });
+  const g = makeGame({ pieces: 'wK*a8 wP*a2 bP*e3 bK*h8', gap: 'e1' });
   g.promoChoice = 'n';
   assert.ok(slides(g).legal.includes('e3'), boardText(g));
   assert.equal(slide(g, 'e3').ok, true);
@@ -60,7 +60,7 @@ test('a slide that promotes your own pawn: you choose, and it may give check', (
 });
 
 test('a promoting slide creates no ko: sliding the block back is allowed at once', () => {
-  const g = makeGame({ pieces: 'wK*a8 bP*e3 bK*h8', gap: 'e1' });
+  const g = makeGame({ pieces: 'wK*a8 wP*a2 bP*e3 bK*h8', gap: 'e1' });
   g.promoChoice = 'n';
   slide(g, 'e3');
   assert.deepEqual(slides(g).ko, []);
@@ -85,6 +85,15 @@ test('a promoted rook counts as having moved, so it cannot castle', () => {
   g.promoChoice = 'r';
   move(g, 'd7', 'd8');
   assert.equal(g.board.pieceAt({ r: 0, c: 3 }).moved, true);
+});
+
+test('a promotion that leaves too little material to mate ends the game as a draw', () => {
+  const g = makeGame({ pieces: 'wKa1 wP*d7 bKh1', gap: 'g5' });
+  g.promoChoice = 'n';
+  move(g, 'd7', 'd8');
+  assert.equal(g.draw, true);
+  assert.equal(g.drawReason, 'insufficient material');
+  assert.equal(record(g), '1.d8=N 1/2-1/2');
 });
 
 test('a never-moved pawn slid onto its own first rank still moves forward and may double-step', () => {

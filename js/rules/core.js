@@ -30,10 +30,18 @@ const FILES = 'abcdefgh';
 export const CANON = Object.freeze({ id: 'canon-ko', ko: true, maxSlide: 3 });
 
 export const sqName = i => FILES[i & 7] + (8 - (i >> 3));
-export const sqFromName = n => (8 - Number(n[1])) * 8 + FILES.indexOf(n[0]);
+export function sqFromName(n) {
+  const file = typeof n === 'string' ? FILES.indexOf(n[0]) : -1, rank = typeof n === 'string' ? Number(n[1]) : NaN;
+  if (n.length !== 2 || file < 0 || !(rank >= 1 && rank <= 8)) throw new Error('bad square name: ' + JSON.stringify(n));
+  return (8 - rank) * 8 + file;
+}
 export const blockOf = i => ((i >> 4) << 2) | ((i & 7) >> 1);
 export const blockName = b => FILES[(b & 3) * 2] + (7 - (b >> 2) * 2);
-export const blockFromName = n => ((7 - Number(n[1])) / 2) * 4 + FILES.indexOf(n[0]) / 2;
+export function blockFromName(n) {
+  const file = typeof n === 'string' ? FILES.indexOf(n[0]) : -1, rank = typeof n === 'string' ? Number(n[1]) : NaN;
+  if (n.length !== 2 || file < 0 || file % 2 !== 0 || ![1, 3, 5, 7].includes(rank)) throw new Error('bad block name: ' + JSON.stringify(n));
+  return ((7 - rank) / 2) * 4 + file / 2;
+}
 export const opponent = c => (c === 'w' ? 'b' : 'w');
 const blockSquare = b => (b >> 2) * 16 + (b & 3) * 2; // the block's top-left square
 
@@ -241,8 +249,8 @@ function slideSquares(pos, origin, gap) {
   return { squares: S, gaps };
 }
 
-// Pawns standing on their last rank, in file order. After a slide, these must promote.
-function pawnsToPromote(squares) {
+/** Pawns standing on their last rank, in file order. After a slide, these must promote. */
+export function pawnsToPromote(squares) {
   const list = [];
   for (let c = 0; c < 8; c++) {
     const top = squares[c], bottom = squares[56 + c];
@@ -352,6 +360,19 @@ export function apply(pos, a, rules = CANON) {
     }
   }
   return { squares, gaps, toMove: opponent(mover), ep, ko, halfmove, fullmove: pos.fullmove + (mover === 'b' ? 1 : 0) };
+}
+
+/**
+ * The board as it looks after an action but before any promotion piece is chosen: the
+ * pawn stands on its last rank. The page shows this while a player is choosing.
+ * Returns { squares, gaps }.
+ */
+export function previewBeforePromotion(pos, a) {
+  if (a.type === 'slide') return slideSquares(pos, a.origin, a.gap);
+  const squares = pos.squares.slice();
+  squares[a.to] = squares[a.from];
+  squares[a.from] = null;
+  return { squares, gaps: pos.gaps };
 }
 
 /** True if neither side could ever deliver checkmate (the FIDE "dead position" material list). */

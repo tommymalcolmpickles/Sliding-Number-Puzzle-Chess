@@ -174,7 +174,10 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 
 - **Checkmate**: The game ends when a player's king is in check with no legal moves (piece moves or slides) to escape.
 - **Stalemate**: Occurs if a player has no legal moves but is not in check. Stalemate is likely possible but difficult due to sliding options.
-- **Draws**: Possible via standard chess draw conditions (e.g., threefold repetition) or stalemate.
+- **Draws**: The standard chess draws apply, adapted for slides:
+  - **Repetition**: when the same position has appeared three times, the player to move may claim a draw (a "Claim draw" button appears). When it has appeared five times, the game is drawn automatically. Two positions are the same when the pieces, the gap, the player to move, the castling and double-step rights, the en passant possibility and the ko restriction all match.
+  - **The 50-move and 75-move rules**: after 50 turns each with no capture, no pawn move and no promotion, the player to move may claim a draw. After 75 turns each, the game is drawn automatically. Slides count as turns and never reset the count, except a slide that promotes a pawn.
+  - **Insufficient material**: the game is drawn automatically when neither side could ever give checkmate: king against king, king and bishop or king and knight against king, or kings with only bishops that all stand on the same colour of square. King and rook against king is not on this list: it is rarely winnable here, but mates exist.
 
 ### Notation
 
@@ -282,7 +285,8 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 
 #### Draws
 
-- If a stalemate or draw occurs, the status displays "Draw" or the specific condition (e.g., "Stalemate").
+- When a game is drawn, a dialog says why (e.g., "Stalemate", "the same position has appeared five times").
+- When a draw can be claimed (threefold repetition or the 50-move rule), a "Claim draw" button appears next to Copy. The game carries on unless the player to move presses it.
 
 ### Tips for Players
 

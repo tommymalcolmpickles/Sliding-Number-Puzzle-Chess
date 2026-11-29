@@ -67,6 +67,7 @@
         <div class="moves-header">
           <h3>Game Moves</h3>
           <div class="moves-buttons">
+            <button id="claimDraw" class="btn" style="display:none;">Claim draw</button>
             <button id="copyLog" class="btn">Copy</button>
             <button id="reset" class="btn">Reset</button>
             <button id="soundToggle" class="btn sound-toggle-btn">🔊 ON</button>
@@ -419,7 +420,13 @@
         <ul style="margin:0;">
           <li><strong>Checkmate</strong>: The game ends when a player's king is in check with no legal moves (piece moves or slides) to escape.</li>
           <li><strong>Stalemate</strong>: Occurs if a player has no legal moves but is not in check. Stalemate is likely possible but difficult due to sliding options.</li>
-          <li><strong>Draws</strong>: Possible via standard chess draw conditions (e.g., threefold repetition) or stalemate.</li>
+          <li><strong>Draws</strong>: The standard chess draws apply, adapted for slides:
+            <ul>
+              <li><strong>Repetition</strong>: when the same position has appeared three times, the player to move may claim a draw (a &ldquo;Claim draw&rdquo; button appears). When it has appeared five times, the game is drawn automatically. Two positions are the same when the pieces, the gap, the player to move, the castling and double-step rights, the en passant possibility and the ko restriction all match.</li>
+              <li><strong>The 50-move and 75-move rules</strong>: after 50 turns each with no capture, no pawn move and no promotion, the player to move may claim a draw. After 75 turns each, the game is drawn automatically. Slides count as turns and never reset the count, except a slide that promotes a pawn.</li>
+              <li><strong>Insufficient material</strong>: the game is drawn automatically when neither side could ever give checkmate: king against king, king and bishop or king and knight against king, or kings with only bishops that all stand on the same colour of square. King and rook against king is not on this list: it is rarely winnable here, but mates exist.</li>
+            </ul>
+          </li>
         </ul>
 
         <h3 id="notation">Notation</h3>
@@ -536,7 +543,8 @@
 
         <h4 id="draws">Draws</h4>
         <ul style="margin:0;">
-          <li>If a stalemate or draw occurs, the status displays "Draw" or the specific condition (e.g., "Stalemate").</li>
+          <li>When a game is drawn, a dialog says why (e.g., &ldquo;Stalemate&rdquo;, &ldquo;the same position has appeared five times&rdquo;).</li>
+          <li>When a draw can be claimed (threefold repetition or the 50-move rule), a &ldquo;Claim draw&rdquo; button appears next to Copy. The game carries on unless the player to move presses it.</li>
         </ul>
 
         <h3 id="tips-for-players">Tips for Players</h3>

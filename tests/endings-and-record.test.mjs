@@ -4,7 +4,7 @@
 // and NOTE-01 (no piece letters, every castle written O-O-O).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeGame, move, slide, record, boardText } from './helpers/harness.mjs';
+import { makeGame, move, slide, record, boardText, keyOf } from './helpers/harness.mjs';
 
 // ---------- Checkmate and stalemate ----------
 
@@ -81,14 +81,19 @@ test('two pieces that could reach the same square are told apart', () => {
 
 // ---------- Repetition ----------
 
-test('the starting position counts: a knight shuffle is a draw when it appears the third time', () => {
+test('the starting position counts: after a knight shuffle a draw can be claimed the third time it appears', () => {
   const g = makeGame({ gap: 'c5' });
   const shuffle = [['g1', 'f3'], ['g8', 'f6'], ['f3', 'g1'], ['f6', 'g8']];
   for (let ply = 0; ply < 7; ply++) move(g, ...shuffle[ply % 4]);
-  assert.equal(g.draw, false, 'after 7 plies the start has appeared only twice');
+  assert.deepEqual(g.match.claims(), [], 'after 7 plies the start has appeared only twice');
   move(g, ...shuffle[3]);
+  assert.deepEqual(g.match.claims(), ['threefold repetition']);
+  assert.equal(g.draw, false, 'threefold repetition is claimed, not automatic');
+  g.claimDraw();
   assert.equal(g.draw, true);
-  assert.equal(g.drawReason, 'repetition');
+  assert.equal(g.drawReason, 'threefold repetition (claimed)');
+  assert.ok(record(g).endsWith('1/2-1/2'));
+  assert.match(g.notation.fullRecord(), /\[Termination "Threefold repetition \(claimed\)"\]/);
 });
 
 test('positions that look the same are the same, whichever tiles moved', () => {
@@ -99,15 +104,16 @@ test('positions that look the same are the same, whichever tiles moved', () => {
   const g = makeGame({ gap: 'e3' });
   const cycle = ['e5', 'c5', 'c3', 'e3'];
   let plies = 0;
-  while (!g.draw && plies < 40) {
+  while (!g.match.claims().length && plies < 40) {
     assert.equal(slide(g, cycle[plies % 4]).ok, true, `ply ${plies + 1}`);
     plies++;
   }
   assert.equal(plies, 9, 'the position after ply 1 appears for the third time after ply 9');
+  assert.deepEqual(g.match.claims(), ['threefold repetition']);
 });
 
 test('castling rights and double-step rights are part of the position', () => {
-  const key = setup => makeGame(setup).repetitionManager.positionKey();
+  const key = setup => keyOf(makeGame(setup));
   assert.notEqual(key({ pieces: 'wKe1 wRe5 bK*a8', gap: 'a1' }), key({ pieces: 'wKe1 wR*e5 bK*a8', gap: 'a1' }),
     'a vertical castling right makes a different position');
   assert.notEqual(key({ pieces: 'wK*a1 wPd4 bK*h8', gap: 'g1' }), key({ pieces: 'wK*a1 wP*d4 bK*h8', gap: 'g1' }),
@@ -120,9 +126,9 @@ test('the ko restriction is part of the position', () => {
   const afterSlide = makeGame({ gap: 'e3' });
   slide(afterSlide, 'e5');                  // Black to move, gap at e5, e3 is ko-forbidden
   const sameBoardNoKo = makeGame({ gap: 'e5', toMove: 'b' });
-  assert.notEqual(afterSlide.repetitionManager.positionKey(), sameBoardNoKo.repetitionManager.positionKey());
+  assert.notEqual(keyOf(afterSlide), keyOf(sameBoardNoKo));
 });
 
 test('the gap is part of the position', () => {
-  assert.notEqual(makeGame({ gap: 'e3' }).repetitionManager.positionKey(), makeGame({ gap: 'e5' }).repetitionManager.positionKey());
+  assert.notEqual(keyOf(makeGame({ gap: 'e3' })), keyOf(makeGame({ gap: 'e5' })));
 });

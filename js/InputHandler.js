@@ -1,4 +1,4 @@
-import { N, SECTION, squareToSection, secIndex, opponent } from './Constants.js';
+import { N, squareToSection, secIndex } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class InputHandler {
@@ -12,6 +12,9 @@ export default class InputHandler {
     this.resetBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.onResetClick(); });
     this.copyBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.onCopyClick(); });
     this.soundToggleBtn.addEventListener('click', () => this.toggleSound());
+    if (elements.claimDraw) {
+      elements.claimDraw.addEventListener('click', () => { this.game.audioManager.playClick(); this.game.claimDraw(); });
+    }
 
     // Initialize sound toggle button state
     this.updateSoundToggleButton();
@@ -54,13 +57,7 @@ export default class InputHandler {
         const from = this.game.sel, to = { r, c };
         const ok = this.game.selMoves.some(m => m.r === to.r && m.c === to.c);
         if (ok && this.game.tryMakeMove(from, to)) {
-          this.game.sel = null;
-          this.game.selMoves = [];
-          this.game.redraw();
-          // Don't call finishTurnAfterMove() if promotion is pending - the promotion callback will handle it
-          if (this.game.needPromos.length === 0) {
-            this.game.finishTurnAfterMove();
-          }
+          // The game has played the move (or is waiting for a promotion choice)
         } else {
           if (p && p.c === this.game.toMove) {
             this.game.sel = { r, c };

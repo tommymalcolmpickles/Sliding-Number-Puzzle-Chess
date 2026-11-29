@@ -65,7 +65,7 @@ test('a double step onto the last rank promotes and leaves no en passant square'
   assert.deepEqual(legal(g, 'd6'), ['d7', 'd8']);
   assert.equal(move(g, 'd6', 'd8').ok, true);
   assert.equal(at(g, 'd8'), 'wQ');
-  assert.equal(g.enPassantManager.getTarget(), null);
+  assert.equal(g.match.position.ep, null);
   assert.ok(!legal(g, 'e8').includes('d7'), 'the square the pawn passed over is not an en passant square');
   assert.match(record(g), /^1\.d8=Q/);
 });

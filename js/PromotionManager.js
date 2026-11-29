@@ -1,5 +1,7 @@
 import { GLYPH, sqName } from './Constants.js';
 
+// The promotion dialog. It only collects choices: the rules (js/rules/) decide which pawns
+// promote and whether the action that promotes them is legal.
 export default class PromotionManager {
   constructor(game, promoEl, promoTitle, promoChoices, promoHint) {
     this.game = game;
@@ -7,41 +9,21 @@ export default class PromotionManager {
     this.promoTitle = promoTitle;
     this.promoChoices = promoChoices;
     this.promoHint = promoHint;
-    this.promotingSq = null;
   }
 
-  // After a slide: every pawn the slide carried to its last rank promotes, and the pawn's
-  // OWNER chooses the piece, even when the opponent made the slide.
-  // Calls done(promotions), where promotions is a list of { r, c, color, piece }.
-  handleSlidePromotions(done) {
-    const promos = this.game.board.findBackRankPromos();
-    if (promos.length) {
-      this.game.needPromos.push(...promos);
-      const made = [];
-      this.askPromotionQueue(() => {
-        done(made);
-      }, made);
-    } else done([]);
-  }
-
-  askPromotionQueue(done, made = []) {
-    const next = this.game.needPromos[0]; // Peek instead of shift
-    if (!next) { done(); return; }
-    this.promotingSq = { r: next.r, c: next.c };
-    this.showPromotion(next.color, next.r, next.c, piece => {
-      // A promoted piece counts as having moved, so a promoted rook can never castle
-      this.game.board.board[next.r][next.c] = { t: piece, c: next.color, moved: true };
-      made.push({ r: next.r, c: next.c, color: next.color, piece });
-      this.promotingSq = null;
-      // Now actually remove the processed promotion
-      this.game.needPromos.shift();
-      this.askPromotionQueue(done, made);
-    });
+  // Asks for a piece for each pawn in turn. pawns: [{ r, c, color }], where color is the
+  // pawn's OWNER, who may not be the player who just acted (a slide can promote the
+  // opponent's pawn). Calls done(pieces) with one of 'q', 'r', 'b', 'n' per pawn.
+  ask(pawns, done, chosen = []) {
+    if (chosen.length === pawns.length) { done(chosen); return; }
+    const pawn = pawns[chosen.length];
+    this.showPromotion(pawn.color, pawn.r, pawn.c, piece => this.ask(pawns, done, [...chosen, piece]));
   }
 
   showPromotion(color, r, c, cb) {
-    this.promoChoices.innerHTML = '';
-    // Addressed to the pawn's owner, who may not be the player who just acted
+    if (this.promoChoices.replaceChildren) this.promoChoices.replaceChildren();
+    else this.promoChoices.innerHTML = '';
+    // Addressed to the pawn's owner
     this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes`;
     this.promoHint.textContent = 'Choose the piece:';
     this.game.audioManager.playPrompt();

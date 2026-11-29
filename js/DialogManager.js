@@ -1,5 +1,5 @@
-import { ordinal } from './Constants.js';
-
+// The page's dialogs: how the game ended, why a slide was refused, and How to Play.
+// It only reports; the rules (js/rules/) decide results.
 export default class DialogManager {
   constructor(game, elements) {
     this.game = game;
@@ -16,18 +16,7 @@ export default class DialogManager {
     this.howToPlayDlg = elements.howToPlayDlg;
     this.closeHowToPlay = elements.closeHowToPlay;
 
-    // Track which specific positions have had draw offers declined at what repetition counts
-    this.declinedDraws = new Map(); // positionKey -> declinedRepetitionCount
-
-    this.confirmDraw.addEventListener('click', () => {
-      if (this.game.draw) {
-        // If it's already a draw (automatic), just close the dialog
-        this.drawDlg.style.display = 'none';
-      } else {
-        // If it's a manual claim (shouldn't happen with new system), handle normally
-        this.confirmClaimDraw();
-      }
-    });
+    this.confirmDraw.addEventListener('click', () => { this.drawDlg.style.display = 'none'; });
     this.closeIllegalSlide.addEventListener('click', () => { this.illegalSlideDlg.style.display = 'none'; });
     this.closeWin.addEventListener('click', () => { this.winDlg.style.display = 'none'; });
     this.resetWin.addEventListener('click', () => {
@@ -48,10 +37,36 @@ export default class DialogManager {
     }
   }
 
-  showWinDialog() {
-    const how = this.game.wonBySlide ? 'Checkmate by slide' : 'Checkmate';
-    this.winMessage.textContent = `${how}: ${this.game.winner === 'w' ? 'White' : 'Black'} wins!`;
-    this.winDlg.style.display = 'flex';
+  // The game has ended: say who won, or that it's a draw, and why.
+  showResult() {
+    const result = this.game.match.result;
+    if (!result) return;
+    const name = c => (c === 'w' ? 'White' : 'Black');
+    if (result.winner) {
+      const loser = result.winner === 'w' ? 'b' : 'w';
+      this.winMessage.textContent = result.reason === 'resignation'
+        ? `${name(loser)} resigned: ${name(result.winner)} wins!`
+        : `${result.bySlide ? 'Checkmate by slide' : 'Checkmate'}: ${name(result.winner)} wins!`;
+      this.winDlg.style.display = 'flex';
+      return;
+    }
+    const reasons = {
+      'stalemate': `Stalemate: ${name(this.game.toMove)} has no legal move or slide, and is not in check.`,
+      'fivefold repetition': 'Draw: the same position has appeared five times.',
+      '75-move rule': 'Draw: 75 turns each have passed without a capture, a pawn move or a promotion.',
+      'insufficient material': 'Draw: neither side has enough pieces left to give checkmate.',
+      'threefold repetition (claimed)': 'Draw claimed: the same position has appeared three times.',
+      '50-move rule (claimed)': 'Draw claimed: 50 turns each have passed without a capture, a pawn move or a promotion.',
+      'agreed draw': 'Draw agreed.',
+    };
+    this.drawReasons.innerHTML = reasons[result.reason] || 'Draw.';
+    this.drawDlg.style.display = 'flex';
+  }
+
+  // Hides the result dialogs (when a new game starts)
+  closeResult() {
+    this.winDlg.style.display = 'none';
+    this.drawDlg.style.display = 'none';
   }
 
   showIllegalSlideDialog(reason) {
@@ -130,77 +145,5 @@ export default class DialogManager {
       this.howToPlayDlg._closeOnOutsideClick = closeOnOutsideClick;
       this.howToPlayDlg._closeOnEscape = closeOnEscape;
     }
-  }
-
-
-  confirmClaimDraw() {
-    const repetitionCounts = [...this.game.repetitionManager.repetitionCounts.entries()].filter(([, v]) => v >= 3).map(([, v]) => v);
-    const maxOccurrences = repetitionCounts.length > 0 ? Math.max(...repetitionCounts) : 3;
-    const ruleName = maxOccurrences === 3 ? 'threefold' : maxOccurrences === 4 ? 'fourfold' : maxOccurrences === 5 ? 'fivefold' : `${maxOccurrences}-fold`;
-    const explain = `Draw claimed: ${ruleName} repetition (${ordinal(maxOccurrences)} occurrence).`;
-    this.game.notation.moves.push(explain);
-    this.game.draw = true;
-    this.game.drawReason = 'repetition';
-    this.game.notation.appendResultIfNeeded();
-    this.game.notation.renderMoves(); // Ensure the notation display is updated
-    this.drawDlg.style.display = 'none';
-    this.game.redraw();
-  }
-
-  checkAndShowDrawDialog() {
-    if (this.game.repetitionManager.canClaimDraw() && !this.game.winner && !this.game.draw) {
-      // Automatically call a draw on threefold repetition - no need for player to claim
-      this.callAutomaticDraw();
-    }
-  }
-
-  callAutomaticDraw() {
-    // Get the repetition information for the acknowledgment dialog
-    const repetitionCounts = [...this.game.repetitionManager.repetitionCounts.entries()].filter(([, v]) => v >= 3);
-    const maxOccurrences = repetitionCounts.length > 0 ? Math.max(...repetitionCounts.map(([, v]) => v)) : 3;
-    const ruleName = maxOccurrences === 3 ? 'threefold' : maxOccurrences === 4 ? 'fourfold' : maxOccurrences === 5 ? 'fivefold' : `${maxOccurrences}-fold`;
-
-    // Set the draw flag and update notation
-    this.game.draw = true;
-    this.game.drawReason = 'repetition';
-    const explain = `Draw by ${ruleName} repetition.`;
-    this.game.notation.moves.push(explain);
-    this.game.notation.appendResultIfNeeded();
-    this.game.notation.renderMoves();
-
-    // Note: Draw states are handled automatically by the repetition detection
-
-    // Show acknowledgment dialog
-    this.showAutomaticDrawDialog(ruleName, maxOccurrences);
-
-    // Redraw to update the board state
-    this.game.redraw();
-  }
-
-  showAutomaticDrawDialog(ruleName, occurrences) {
-    this.drawReasons.innerHTML = `Draw by ${ruleName} repetition.`;
-    this.drawDlg.style.display = 'flex';
-
-    // Change the buttons for automatic draw acknowledgment
-    this.confirmDraw.textContent = 'OK';
-    // No cancel button to hide since it was removed from the simplified dialog
-  }
-
-  resetDrawDialog() {
-    // Reset dialog buttons to normal state
-    this.confirmDraw.textContent = 'OK';
-    // No cancel button to reset since it was removed from the simplified dialog
-  }
-
-
-  showStalemateDialog() {
-    this.drawReasons.innerHTML = '<div>Stalemate!</div><div>The game is a draw because the player to move has no legal moves but is not in check.</div>';
-    this.confirmDraw.textContent = 'OK';
-    this.drawDlg.style.display = 'flex';
-
-    // Set up the confirm button to just acknowledge the stalemate
-    this.confirmDraw.onclick = () => {
-      this.drawDlg.style.display = 'none';
-    };
   }
 }

@@ -50,7 +50,7 @@ test('the board marks the ko-forbidden slide with its own symbol', () => {
 
 test('tapping a slide that would expose your king shows why', () => {
   const game = startPage({ gap: 'e3' });
-  setPosition(game, 'wK*e1 bR*e8 bK*a8', { gap: block('e3'), toMove: 'w' });
+  setPosition(game, 'wK*e1 bR*e8 bK*a8', { gap: 'e3', toMove: 'w' });
   clickGap(game);
   clickBlock(game, block('c3'));
   assert.equal(showing(game.elements.illegalSlideDlg), true);
@@ -59,7 +59,7 @@ test('tapping a slide that would expose your king shows why', () => {
 
 test('checkmate by a move shows the result, and Reset starts a playable new game', () => {
   const game = startPage({ gap: 'e3' });
-  setPosition(game, 'wK*f6 wQ*g3 bK*h8', { gap: block('a1'), toMove: 'w' });
+  setPosition(game, 'wK*f6 wQ*g3 bK*h8', { gap: 'a1', toMove: 'w' });
   clickSquare(game, 'g3');
   clickSquare(game, 'g7');
   assert.equal(game.winner, 'w');
@@ -79,7 +79,7 @@ test('checkmate by a move shows the result, and Reset starts a playable new game
 
 test('checkmate by a slide shows the result too', () => {
   const game = startPage({ gap: 'e3' });
-  setPosition(game, 'wK*a5 wQ*e1 bK*a3', { gap: block('a1'), toMove: 'w' });
+  setPosition(game, 'wK*a5 wQ*e1 bK*a3', { gap: 'a1', toMove: 'w' });
   clickGap(game);
   clickBlock(game, block('a5'));
   assert.equal(game.winner, 'w');
@@ -90,7 +90,7 @@ test('checkmate by a slide shows the result too', () => {
 
 test("a slide that promotes the opponent's pawn asks the owner by colour", () => {
   const game = startPage({ gap: 'e3' });
-  setPosition(game, 'wK*a8 bP*e3 bK*h8', { gap: block('e1'), toMove: 'w' });
+  setPosition(game, 'wK*a8 wP*a2 bP*e3 bK*h8', { gap: 'e1', toMove: 'w' });
   clickGap(game);
   clickBlock(game, block('e3'));
   assert.equal(showing(game.elements.promo), true);
@@ -103,10 +103,37 @@ test("a slide that promotes the opponent's pawn asks the owner by colour", () =>
 
 test('stalemate shows the draw dialog', () => {
   const game = startPage({ gap: 'e3' });
-  setPosition(game, 'wK*e5 wQ*f5 wR*a8 bK*h6', { gap: block('g7'), toMove: 'w' });
+  setPosition(game, 'wK*e5 wQ*f5 wR*a8 bK*h6', { gap: 'g7', toMove: 'w' });
   clickSquare(game, 'a8');
   clickSquare(game, 'f8');
   assert.equal(game.draw, true);
   assert.equal(showing(game.elements.drawDlg), true);
   assert.match(game.elements.drawReasons.innerHTML, /Stalemate/);
+});
+
+test('"Claim draw" appears only when a draw can be claimed, and claiming ends the game', () => {
+  const game = startPage({ gap: 'e5' });
+  const button = game.elements.claimDraw;
+  assert.equal(button.style.display, 'none');
+  const shuffle = [['g1', 'f3'], ['g8', 'h6'], ['f3', 'g1'], ['h6', 'g8']];
+  for (let i = 0; i < 8; i++) { clickSquare(game, shuffle[i % 4][0]); clickSquare(game, shuffle[i % 4][1]); }
+  assert.notEqual(button.style.display, 'none', 'the start has now appeared three times');
+  assert.equal(button.textContent, 'Claim draw: threefold repetition');
+  assert.equal(game.over, false, 'nothing happens unless a player claims');
+  button.dispatch('click');
+  assert.equal(game.draw, true);
+  assert.equal(showing(game.elements.drawDlg), true);
+  assert.match(game.elements.drawReasons.innerHTML, /appeared three times/);
+  assert.equal(button.style.display, 'none');
+});
+
+test('a capture that leaves too little material to mate shows the draw', () => {
+  const game = startPage({ gap: 'e3' });
+  setPosition(game, 'wK*c2 wN*h1 bK*a8 bN*c1', { gap: 'g5', toMove: 'w' });
+  clickSquare(game, 'c2');
+  clickSquare(game, 'c1');                   // king takes knight: one knight is all that is left
+  assert.equal(game.draw, true);
+  assert.equal(showing(game.elements.drawDlg), true);
+  assert.match(game.elements.drawReasons.innerHTML, /enough pieces/);
+  assert.match(game.notation.fullRecord(), /\[Termination "Insufficient material"\]/);
 });
