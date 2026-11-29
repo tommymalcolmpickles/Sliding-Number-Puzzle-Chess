@@ -89,11 +89,9 @@ export default class InputHandler {
         this.game.selMoves = [];
         this.game.redraw();
 
-        // Animate first, then let the game apply the slide and end the turn
+        // Warn first if the slide would draw, then animate, then play it
         const slideChain = this.game.moveGenerator.determineSlideChain(sr, sc);
-        this.game.renderer.animateMultiSlide(slideChain, () => {
-          this.game.executeSlide(sr, sc);
-        });
+        this.game.confirmSlide(sr, sc, (done) => this.game.renderer.animateMultiSlide(slideChain, done));
       } else if (ko.some(t => t.sr === sr && t.sc === sc)) {
         this.game.dialogManager.showIllegalSlideDialog(STRINGS.REFUSAL_KO);
       } else if (refused) {

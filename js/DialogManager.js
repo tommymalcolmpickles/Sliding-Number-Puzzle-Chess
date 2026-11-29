@@ -15,6 +15,10 @@ export default class DialogManager {
     this.closeIllegalSlide = elements.closeIllegalSlide;
     this.howToPlayDlg = elements.howToPlayDlg;
     this.closeHowToPlay = elements.closeHowToPlay;
+    this.warnDlg = elements.warnDlg;
+    this.warnMessage = elements.warnMessage;
+    this.warnConfirm = elements.warnConfirm;
+    this.warnCancel = elements.warnCancel;
 
     this.confirmDraw.addEventListener('click', () => { this.drawDlg.style.display = 'none'; });
     this.closeIllegalSlide.addEventListener('click', () => { this.illegalSlideDlg.style.display = 'none'; });
@@ -61,6 +65,17 @@ export default class DialogManager {
     };
     this.drawReasons.innerHTML = reasons[result.reason] || 'Draw.';
     this.drawDlg.style.display = 'flex';
+  }
+
+  // Before an action that would end the game in a draw, or let the opponent claim one:
+  // say so, and let the player go ahead or choose something else.
+  showWarning(message, onPlay, onCancel) {
+    if (!this.warnDlg) { onPlay(); return; }
+    this.warnMessage.textContent = message;
+    this.warnDlg.style.display = 'flex';
+    const close = () => { this.warnDlg.style.display = 'none'; this.warnConfirm.onclick = null; this.warnCancel.onclick = null; };
+    this.warnConfirm.onclick = () => { close(); onPlay(); };
+    this.warnCancel.onclick = () => { close(); onCancel(); };
   }
 
   // Hides the result dialogs (when a new game starts)

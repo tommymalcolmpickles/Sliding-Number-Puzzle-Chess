@@ -77,7 +77,8 @@ const ELEMENT_IDS = {
   confirmGapBtn: 'confirmGapBtn', drawDlg: 'drawDlg', drawReasons: 'drawReasons',
   confirmDraw: 'confirmDraw', winDlg: 'winDlg', winMessage: 'winMessage', closeWin: 'closeWin',
   resetWin: 'resetWin', illegalSlideDlg: 'illegalSlideDlg', illegalSlideReason: 'illegalSlideReason',
-  closeIllegalSlide: 'closeIllegalSlide', howToPlayDlg: 'howToPlayDlg', closeHowToPlay: 'closeHowToPlay',
+  closeIllegalSlide: 'closeIllegalSlide', warnDlg: 'warnDlg', warnMessage: 'warnMessage',
+  warnConfirm: 'warnConfirm', warnCancel: 'warnCancel', howToPlayDlg: 'howToPlayDlg', closeHowToPlay: 'closeHowToPlay',
   promo: 'promo', promoTitle: 'promoTitle', promoChoices: 'promoChoices', promoHint: 'promoBoardHint',
 };
 

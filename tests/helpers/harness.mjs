@@ -48,6 +48,14 @@ export function makeGame({ pieces = null, gap = 'e3', toMove = 'w' } = {}) {
       cb(choice);
     });
   };
+  // Draw warnings: recorded in g.warnings and answered "Play it anyway", unless a test
+  // sets g.acceptWarnings = false.
+  g.warnings = [];
+  g.acceptWarnings = true;
+  g.dialogManager.showWarning = (message, onPlay, onCancel) => {
+    g.warnings.push(message);
+    (g.acceptWarnings ? onPlay : onCancel)();
+  };
   return g;
 }
 

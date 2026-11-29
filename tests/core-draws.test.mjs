@@ -165,3 +165,33 @@ test('replaying the action log rebuilds the same game', () => {
   assert.equal(replay.repetitions, g.repetitions);
   assert.equal(generate(startPosition('e5')).length, 26);
 });
+
+// ---------- Looking ahead, for the warnings ----------
+
+test('preview says what an action would lead to, without playing it', () => {
+  const g = new Match({ gap: 'e5' });
+  const shuffle = [mv('g1', 'f3'), mv('g8', 'h6'), mv('f3', 'g1'), mv('h6', 'g8')];
+  for (let i = 0; i < 7; i++) g.play(shuffle[i % 4]);
+  assert.deepEqual(g.preview(shuffle[3]), { result: null, claims: ['threefold repetition'] }, 'the 8th move brings the start back a third time');
+  assert.deepEqual(g.preview(mv('b8', 'c6')), { result: null, claims: [] });
+  assert.equal(g.actions.length, 7, 'previewing plays nothing');
+});
+
+test('preview sees the 50th and 75th quiet turn, and resets on a capture or pawn move', () => {
+  const fifty = game({ pieces: 'wK*a1 wR*h1 wP*c2 bK*a8 bR*h8', gap: 'e3', halfmove: 99 });
+  assert.deepEqual(fifty.preview(mv('h1', 'h2')).claims, ['50-move rule']);
+  assert.deepEqual(fifty.preview(mv('c2', 'c3')).claims, [], 'a pawn move resets the count');
+  assert.deepEqual(fifty.preview(mv('h1', 'h8')).claims, [], 'so does a capture');
+  const seventyFive = game({ pieces: 'wK*a1 wR*h1 bK*a8 bR*h8', gap: 'e3', halfmove: 149 });
+  assert.deepEqual(seventyFive.preview(mv('h1', 'h2')).result, { winner: null, reason: '75-move rule' });
+});
+
+test('preview sees stalemate, insufficient material and fivefold repetition, but checkmate is a win', () => {
+  assert.deepEqual(game({ pieces: 'wK*e5 wQ*f5 wR*a8 bK*h6', gap: 'g7' }).preview(mv('a8', 'f8')).result, { winner: null, reason: 'stalemate' });
+  assert.deepEqual(game({ pieces: 'wK*b2 wB*c1 bK*a8 bN*c2', gap: 'g5' }).preview(mv('b2', 'c2')).result, { winner: null, reason: 'insufficient material' });
+  assert.deepEqual(game({ pieces: 'wK*f6 wQ*g3 bK*h8', gap: 'a1' }).preview(mv('g3', 'g7')).result, { winner: 'w', reason: 'checkmate' });
+  const g = new Match({ gap: 'e5' });
+  const shuffle = [mv('g1', 'f3'), mv('g8', 'h6'), mv('f3', 'g1'), mv('h6', 'g8')];
+  for (let i = 0; i < 15; i++) g.play(shuffle[i % 4]);
+  assert.deepEqual(g.preview(shuffle[3]).result, { winner: null, reason: 'fivefold repetition' });
+});

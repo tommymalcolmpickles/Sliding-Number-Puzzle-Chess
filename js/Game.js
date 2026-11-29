@@ -51,6 +51,10 @@ export default class Game {
       illegalSlideDlg: elements.illegalSlideDlg,
       illegalSlideReason: elements.illegalSlideReason,
       closeIllegalSlide: elements.closeIllegalSlide,
+      warnDlg: elements.warnDlg,
+      warnMessage: elements.warnMessage,
+      warnConfirm: elements.warnConfirm,
+      warnCancel: elements.warnCancel,
       howToPlayDlg: elements.howToPlayDlg,
       closeHowToPlay: elements.closeHowToPlay,
     });
@@ -68,6 +72,7 @@ export default class Game {
         elements.drawDlg.style.display === 'flex' ||
         elements.winDlg.style.display === 'flex' ||
         elements.illegalSlideDlg.style.display === 'flex' ||
+        (elements.warnDlg && elements.warnDlg.style.display === 'flex') ||
         this.isSliding
       );
     };
@@ -112,7 +117,7 @@ export default class Game {
     const options = this.match.legal.filter(a => a.type === 'move' && a.from === f && a.to === t);
     if (!options.length) return false;
     if (options.length === 1) {
-      this.commit(options[0]);
+      this.confirmThen(options, () => this.commit(options[0]), () => this.clearSelection());
       return true;
     }
     // A promotion: one option per piece. Show the pawn on its last rank while its owner chooses.
@@ -122,10 +127,64 @@ export default class Game {
     this.selMoves = [];
     this.redraw();
     this.promotionManager.ask([{ r: to.r, c: to.c, color: owner }], ([piece]) => {
-      this.pending = null;
-      this.commit(options.find(a => a.promo === piece));
+      const chosen = options.find(a => a.promo === piece);
+      this.confirmThen([chosen], () => { this.pending = null; this.commit(chosen); },
+        () => { this.pending = null; this.clearSelection(); });
     });
     return true;
+  }
+
+  // ---------- Warnings before a drawing action ----------
+
+  // If any of these actions would end the game in a draw, or let the opponent claim one,
+  // returns a sentence saying so; otherwise null. `options` are the versions of one action
+  // that differ only in a promotion choice. When the choice isn't the mover's (a slide that
+  // promotes the opponent's pawn), the warning says the outcome depends on it.
+  drawWarning(options) {
+    const them = this.toMove === 'w' ? 'Black' : 'White';
+    const quiet = 'turns each will have passed without a capture, a pawn move or a promotion';
+    const describe = (p) => {
+      if (p.result) {
+        if (p.result.winner) return null; // a win needs no warning
+        switch (p.result.reason) {
+          case 'stalemate': return `${them} would have no legal move or slide. The game would end in a draw (stalemate).`;
+          case 'fivefold repetition': return 'This repeats the position for the fifth time. The game would end in a draw.';
+          case '75-move rule': return `After this, 75 ${quiet}. The game would end in a draw.`;
+          case 'insufficient material': return 'After this, neither side would have enough pieces left to give checkmate. The game would end in a draw.';
+          default: return 'The game would end in a draw.';
+        }
+      }
+      if (p.claims.includes('threefold repetition')) return `This repeats the position for the third time. ${them} could then claim a draw.`;
+      if (p.claims.includes('50-move rule')) return `After this, 50 ${quiet}. ${them} could then claim a draw.`;
+      return null;
+    };
+    const texts = options.map(a => describe(this.match.preview(a)));
+    const first = texts.find(Boolean);
+    if (!first) return null;
+    return texts.every(Boolean) ? first : 'Depending on the piece chosen for the promotion: ' + first[0].toLowerCase() + first.slice(1);
+  }
+
+  // Runs `proceed` at once, or after the player confirms if the action would draw.
+  confirmThen(options, proceed, cancel = () => {}) {
+    const warning = this.drawWarning(options);
+    if (!warning) { proceed(); return; }
+    this.dialogManager.showWarning(warning, proceed, cancel);
+  }
+
+  // The player tapped a legal slide: warn first if needed, then animate and play it.
+  // `animate(done)` runs the slide animation and calls done() at the end.
+  confirmSlide(sr, sc, animate) {
+    const origin = sr * 4 + sc;
+    const options = this.match.legal.filter(a => a.type === 'slide' && a.origin === origin);
+    if (!options.length) return;
+    this.confirmThen(options, () => animate(() => this.executeSlide(sr, sc)), () => this.clearSelection());
+  }
+
+  clearSelection() {
+    this.sel = null;
+    this.selMoves = [];
+    this.mode = STRINGS.MODE_MOVE;
+    this.redraw();
   }
 
   // Plays the slide that pushes block (sr, sc) toward the gap. The caller has already

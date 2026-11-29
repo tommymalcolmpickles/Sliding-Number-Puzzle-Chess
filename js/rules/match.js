@@ -62,6 +62,27 @@ export class Match {
     )) || null;
   }
 
+  /**
+   * What playing an action would lead to, without playing it:
+   *   { result, claims }
+   *   result  how the game would end at once ({ winner, reason }), or null
+   *   claims  the draws the opponent could then claim (e.g. ['threefold repetition'])
+   * Used to warn a player before an action that ends the game or offers the opponent a draw.
+   */
+  preview(a) {
+    const action = this.find(a);
+    if (!action) throw new Error('illegal action');
+    const next = apply(this.position, action, this.rules);
+    const repetitions = (this.counts.get(positionKey(next, this.rules)) || 0) + 1;
+    const s = status(next, this.rules);
+    if (s.over) return { result: { winner: s.winner, reason: s.reason }, claims: [] };
+    if (repetitions >= 5) return { result: { winner: null, reason: 'fivefold repetition' }, claims: [] };
+    const claims = [];
+    if (repetitions >= 3) claims.push('threefold repetition');
+    if (s.canClaimFifty) claims.push('50-move rule');
+    return { result: null, claims };
+  }
+
   /** Plays an action. Throws if the game is over or the action isn't legal. */
   play(a) {
     if (this.result) throw new Error('the game is over');

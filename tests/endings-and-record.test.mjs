@@ -87,6 +87,7 @@ test('the starting position counts: after a knight shuffle a draw can be claimed
   for (let ply = 0; ply < 7; ply++) move(g, ...shuffle[ply % 4]);
   assert.deepEqual(g.match.claims(), [], 'after 7 plies the start has appeared only twice');
   move(g, ...shuffle[3]);
+  assert.deepEqual(g.warnings, ['This repeats the position for the third time. White could then claim a draw.'], 'the player was warned before the move');
   assert.deepEqual(g.match.claims(), ['threefold repetition']);
   assert.equal(g.draw, false, 'threefold repetition is claimed, not automatic');
   g.claimDraw();
