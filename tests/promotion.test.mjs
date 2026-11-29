@@ -94,6 +94,7 @@ test('a promotion that leaves too little material to mate ends the game as a dra
   assert.equal(g.draw, true);
   assert.equal(g.drawReason, 'insufficient material');
   assert.equal(record(g), '1.d8=N 1/2-1/2');
+  assert.deepEqual(g.warnings, [], 'no warning: running out of mating material is visible on the board');
 });
 
 test('a never-moved pawn slid onto its own first rank still moves forward and may double-step', () => {

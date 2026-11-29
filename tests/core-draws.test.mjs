@@ -186,7 +186,7 @@ test('preview sees the 50th and 75th quiet turn, and resets on a capture or pawn
   assert.deepEqual(seventyFive.preview(mv('h1', 'h2')).result, { winner: null, reason: '75-move rule' });
 });
 
-test('preview sees stalemate, insufficient material and fivefold repetition, but checkmate is a win', () => {
+test('preview reports every outcome: stalemate, insufficient material, fivefold repetition, checkmate', () => {
   assert.deepEqual(game({ pieces: 'wK*e5 wQ*f5 wR*a8 bK*h6', gap: 'g7' }).preview(mv('a8', 'f8')).result, { winner: null, reason: 'stalemate' });
   assert.deepEqual(game({ pieces: 'wK*b2 wB*c1 bK*a8 bN*c2', gap: 'g5' }).preview(mv('b2', 'c2')).result, { winner: null, reason: 'insufficient material' });
   assert.deepEqual(game({ pieces: 'wK*f6 wQ*g3 bK*h8', gap: 'a1' }).preview(mv('g3', 'g7')).result, { winner: 'w', reason: 'checkmate' });

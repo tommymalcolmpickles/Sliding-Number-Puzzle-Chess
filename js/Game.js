@@ -137,31 +137,33 @@ export default class Game {
   // ---------- Warnings before a drawing action ----------
 
   // If any of these actions would end the game in a draw, or let the opponent claim one,
-  // returns a sentence saying so; otherwise null. `options` are the versions of one action
-  // that differ only in a promotion choice. When the choice isn't the mover's (a slide that
-  // promotes the opponent's pawn), the warning says the outcome depends on it.
+  // FOR A REASON THE BOARD DOESN'T SHOW, returns a sentence saying so; otherwise null.
+  //
+  // The rule for every assist in this game: show bookkeeping, never tactics.
+  //   Bookkeeping is what only the game's history knows: how often a position has occurred
+  //   (hard to see here, since different tiles can make the same position) and how many
+  //   quiet turns have passed. Those are warned about.
+  //   Tactics is anything a player can see by reading the board, such as stalemate or a
+  //   capture that leaves too little material to mate. Steering an opponent into those is
+  //   part of the game, so they are never warned about.
+  //
+  // `options` are the versions of one action that differ only in a promotion choice. A
+  // promotion resets the quiet-turn count and creates a position that can't have occurred
+  // before, so it never triggers a warning.
   drawWarning(options) {
     const them = this.toMove === 'w' ? 'Black' : 'White';
     const quiet = 'turns each will have passed without a capture, a pawn move or a promotion';
     const describe = (p) => {
       if (p.result) {
-        if (p.result.winner) return null; // a win needs no warning
-        switch (p.result.reason) {
-          case 'stalemate': return `${them} would have no legal move or slide. The game would end in a draw (stalemate).`;
-          case 'fivefold repetition': return 'This repeats the position for the fifth time. The game would end in a draw.';
-          case '75-move rule': return `After this, 75 ${quiet}. The game would end in a draw.`;
-          case 'insufficient material': return 'After this, neither side would have enough pieces left to give checkmate. The game would end in a draw.';
-          default: return 'The game would end in a draw.';
-        }
+        if (p.result.reason === 'fivefold repetition') return 'This repeats the position for the fifth time. The game would end in a draw.';
+        if (p.result.reason === '75-move rule') return `After this, 75 ${quiet}. The game would end in a draw.`;
+        return null; // a win, or a draw the board itself shows (stalemate, insufficient material)
       }
       if (p.claims.includes('threefold repetition')) return `This repeats the position for the third time. ${them} could then claim a draw.`;
       if (p.claims.includes('50-move rule')) return `After this, 50 ${quiet}. ${them} could then claim a draw.`;
       return null;
     };
-    const texts = options.map(a => describe(this.match.preview(a)));
-    const first = texts.find(Boolean);
-    if (!first) return null;
-    return texts.every(Boolean) ? first : 'Depending on the piece chosen for the promotion: ' + first[0].toLowerCase() + first.slice(1);
+    return options.map(a => describe(this.match.preview(a))).find(Boolean) || null;
   }
 
   // Runs `proceed` at once, or after the player confirms if the action would draw.

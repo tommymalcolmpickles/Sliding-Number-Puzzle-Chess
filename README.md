@@ -287,7 +287,7 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 
 - When a game is drawn, a dialog says why (e.g., "Stalemate", "the same position has appeared five times").
 - When a draw can be claimed (threefold repetition or the 50-move rule), a "Claim draw" button appears next to Copy. The game carries on unless the player to move presses it.
-- Before a move or slide that would end the game in a draw (stalemate, fivefold repetition, the 75-move rule, too little material to mate) or let the opponent claim one (threefold repetition, the 50-move rule), the game warns you. Choose "Play it anyway" or "Choose another".
+- Before a move or slide that repeats a position for the third or fifth time, or reaches the 50th or 75th turn each without a capture, pawn move or promotion, the game warns you. Choose "Play it anyway" or "Choose another". These are the draws the board alone doesn't show. There is no warning for stalemate or for running out of mating material: those are on the board for both players to see, and setting them up is part of the game.
 
 ### Tips for Players
 

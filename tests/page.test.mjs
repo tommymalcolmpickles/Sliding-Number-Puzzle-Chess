@@ -106,10 +106,8 @@ test('stalemate shows the draw dialog', () => {
   setPosition(game, 'wK*e5 wQ*f5 wR*a8 bK*h6', { gap: 'g7', toMove: 'w' });
   clickSquare(game, 'a8');
   clickSquare(game, 'f8');
-  // First the warning, because stalemate ends the game in a draw
-  assert.equal(showing(game.elements.warnDlg), true);
-  assert.match(game.elements.warnMessage.textContent, /stalemate/);
-  game.elements.warnConfirm.onclick();       // "Play it anyway"
+  // No warning: stalemate is on the board for both players to see
+  assert.equal(showing(game.elements.warnDlg), false);
   assert.equal(game.draw, true);
   assert.equal(showing(game.elements.drawDlg), true);
   assert.match(game.elements.drawReasons.innerHTML, /Stalemate/);
@@ -140,8 +138,7 @@ test('a capture that leaves too little material to mate shows the draw', () => {
   setPosition(game, 'wK*c2 wN*h1 bK*a8 bN*c1', { gap: 'g5', toMove: 'w' });
   clickSquare(game, 'c2');
   clickSquare(game, 'c1');                   // king takes knight: one knight is all that is left
-  assert.match(game.elements.warnMessage.textContent, /enough pieces left/);
-  game.elements.warnConfirm.onclick();
+  assert.equal(showing(game.elements.warnDlg), false, 'no warning: the material is on the board');
   assert.equal(game.draw, true);
   assert.equal(showing(game.elements.drawDlg), true);
   assert.match(game.elements.drawReasons.innerHTML, /enough pieces/);
@@ -166,7 +163,7 @@ test('choosing another move after a draw warning leaves the game as it was', () 
   assert.equal(game.toMove, 'w');
 });
 
-test('no warning for an ordinary move or for checkmate', () => {
+test('no warning for an ordinary move, for checkmate, or for a draw the board itself shows', () => {
   const game = startPage({ gap: 'e3' });
   clickSquare(game, 'd2'); clickSquare(game, 'd4');
   assert.equal(showing(game.elements.warnDlg), false);
