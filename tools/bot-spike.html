@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot speed test: Sliding Number Puzzle Chess</title>
+<!--
+  Measures how fast this device can search positions, in a Web Worker, the way a bot would.
+  It is a development tool, not part of the game.
+
+  On this computer:  npm start, then open http://localhost:8080/tools/bot-spike.html
+  On a phone on the same Wi-Fi:
+    1. start the server so other devices can reach it:   HOST=0.0.0.0 npm start
+       (PowerShell:  $env:HOST='0.0.0.0'; npm start)
+    2. on the phone, open  http://<this computer's IP address>:8080/tools/bot-spike.html
+    3. stop the server when done; restart it normally with  npm start
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 1.5em auto; padding: 0 1em; background: #1d1f24; color: #e8e8ea; }
+  button { font: inherit; padding: .6em 1.2em; border-radius: 8px; border: 1px solid #555; background: #2f4a33; color: #fff; }
+  pre { white-space: pre-wrap; background: #12152a; padding: 1em; border-radius: 8px; font-size: 14px; }
+  p.note { color: #aab; font-size: 14px; }
+</style>
+<h1 style="font-size:1.3em">Bot speed test</h1>
+<p>Runs for about five seconds. Close other apps first for a fair reading.</p>
+<button id="run">Run the test</button>
+<pre id="out">Not run yet.</pre>
+<p class="note">The number that matters is “per second” on the two <b>search</b> lines. The plan’s warning line is 50,000 positions per second on a mid-range phone.</p>
+<script type="module">
+  const out = document.getElementById('out'), run = document.getElementById('run');
+  run.onclick = () => {
+    out.textContent = 'Running…';
+    run.disabled = true;
+    let worker;
+    try { worker = new Worker('./bot-spike-worker.mjs', { type: 'module' }); }
+    catch (e) { out.textContent = 'This browser cannot start a module worker: ' + e; run.disabled = false; return; }
+    worker.onmessage = (e) => {
+      out.textContent = e.data.text + '\n\n' + navigator.userAgent;
+      run.disabled = false;
+      worker.terminate();
+    };
+    worker.onerror = (e) => { out.textContent = 'The worker failed: ' + (e.message || e); run.disabled = false; };
+    worker.postMessage({ budget: 1500 });
+  };
+</script>
+</html>

@@ -314,7 +314,23 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 - **Why ko.** Without it, every slide could be exactly undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike.
 - **Why multi-slide.** It's the real sliding-puzzle push: a whole row or column of tiles moves at once. Suggested by u/TooLateForMeTF.
 - **What stays chess.** Every standard rule holds, blocks never change a square's colour, and the starting position is the real one.
-- **The rules are tested.** Run `npm test` (Node 20 or newer, nothing to install). The tests cover castling in every direction, en passant, sliding, ko, promotion by slide, endings, repetition and the game record, and they pin the number of legal actions from set positions so a change to the rules can't slip in unnoticed.
+- **The rules are tested.** See "How the Rules Are Tested" below.
+
+## How the Rules Are Tested
+
+The rules live in `js/rules/` as plain functions with no connection to the page, so the same code runs the game and the tests. Run them with `npm test` (Node 20 or newer, nothing to install).
+
+- **Rule tests.** Each rule has tests: castling in every direction, en passant, sliding, ko, promotion by slide, checkmate and stalemate, the draw rules, and the game record. They include the positions where earlier versions went wrong, such as the checkmate a player reported on Reddit.
+- **Two engines must agree.** The rules were rewritten once. The new code is played against a frozen copy of the old over about 1,400 random games, and at every turn both must list the same legal actions and reach the same position.
+- **The page is tested by clicks.** The real game code runs on a stand-in page and is driven by taps on squares and blocks.
+- **Perft.** "Perft" counts every sequence of legal actions to a fixed depth from a fixed position. Chess programmers use it to catch move-generation mistakes: if a change to the rules alters any count, a test fails. A promotion counts once per choice of piece.
+
+| Position | Depth 1 | Depth 2 | Depth 3 | Depth 4 |
+|---|---|---|---|---|
+| Start, gap on White's side (e3-f4) | 21 | 538 | 12,350 | 332,363 |
+| Start, gap on Black's side (e5-f6) | 26 | 558 | 15,101 | 355,126 |
+
+Depth 1 is 15 piece moves plus 6 slides with the gap on White's side, and 20 plus 6 with the gap on Black's side. The deeper counts come from this game's own engine (two versions of it agree on depths 1 to 3); no independent program has confirmed them yet. If you write your own implementation of these rules and get different numbers, please open an issue.
 
 ## Running It Locally
 
