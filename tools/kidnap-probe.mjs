@@ -5,16 +5,18 @@
 // searches a few plies ahead from both starting positions and reports, for every White
 // first action, the best result White can force: checkmate, or material won.
 //
-//   node tools/kidnap-probe.mjs [plies after the first action, default 4]
+//   node tools/kidnap-probe.mjs [plies after the first action, default 4] [exact|line|none]
 //
 // It is a shallow search, so it can only find SHORT forced wins. "Nothing found" means
 // no forced mate or material win within the search depth, not "the opening is balanced".
 // Simplifications: material is the only measure (pawn 1, knight 3, bishop 3, rook 5,
 // queen 9); captures are followed to the end of the exchange so a half-finished trade
 // isn't counted as a win; a slide's promotion choice is treated as the slider's.
-import { startPosition, generate, apply, inCheck, actionCode } from '../js/rules/core.js';
+import { startPosition, generate, apply, inCheck, actionCode, CANON, LINE_KO, NO_KO } from '../js/rules/core.js';
 
 const DEPTH = Number(process.argv[2]) || 4;
+const RULES = { exact: CANON, line: LINE_KO, none: NO_KO }[process.argv[3] || 'exact'];
+if (!RULES) { console.error('ko rule must be exact, line or none'); process.exit(2); }
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const MATE = 1000;
 let nodes = 0;
@@ -28,7 +30,7 @@ function material(pos) {
 // Captures first (biggest victim, smallest attacker), then slides, then quiet moves
 function ordered(pos, capturesOnly = false) {
   const out = [];
-  for (const a of generate(pos)) {
+  for (const a of generate(pos, RULES)) {
     let gain = 0;
     if (a.type === 'slide') gain = 0.5;
     else {
@@ -50,7 +52,7 @@ function quiesce(pos, alpha, beta, depth) {
   if (depth === 0 || stand >= beta) return stand;
   if (stand > alpha) alpha = stand;
   for (const a of ordered(pos, true)) {
-    const v = -quiesce(apply(pos, a), -beta, -alpha, depth - 1);
+    const v = -quiesce(apply(pos, a, RULES), -beta, -alpha, depth - 1);
     if (v >= beta) return v;
     if (v > alpha) alpha = v;
   }
@@ -64,7 +66,7 @@ function search(pos, depth, alpha, beta, ply) {
   if (actions.length === 0) return inCheck(pos, pos.toMove) ? -(MATE - ply) : 0;
   if (depth === 0) return quiesce(pos, alpha, beta, 4);
   for (const a of actions) {
-    const v = -search(apply(pos, a), depth - 1, -beta, -alpha, ply + 1);
+    const v = -search(apply(pos, a, RULES), depth - 1, -beta, -alpha, ply + 1);
     if (v >= beta) return v;
     if (v > alpha) alpha = v;
   }
@@ -78,13 +80,13 @@ function verdict(v) {
   return v > 0 ? `White wins ${v} point(s) of material` : `Black wins ${-v} point(s) of material`;
 }
 
-console.log(`Searching ${DEPTH} plies after each White first action (ko in force).\n`);
+console.log(`Searching ${DEPTH} plies after each White first action (ko rule: ${RULES.ko || 'none'}).\n`);
 let worst = 0;
 for (const gap of ['e3', 'e5']) {
   const start = Date.now();
   const pos = startPosition(gap);
   console.log(`Start with the gap at ${gap}:`);
-  const rows = generate(pos).map(a => ({ a, v: -search(apply(pos, a), DEPTH, -MATE, MATE, 1) }));
+  const rows = generate(pos, RULES).map(a => ({ a, v: -search(apply(pos, a, RULES), DEPTH, -MATE, MATE, 1) }));
   for (const { a, v } of rows.filter(r => r.a.type === 'slide')) console.log(`  slide ${actionCode(a).padEnd(8)} ${verdict(v)}`);
   const moves = rows.filter(r => r.a.type === 'move');
   const notLevel = moves.filter(r => r.v !== 0);

@@ -26,8 +26,30 @@
 
 const FILES = 'abcdefgh';
 
-/** The standard rules: the comic's rules, multi-slide, and ko. */
-export const CANON = Object.freeze({ id: 'canon-ko', ko: true, maxSlide: 3 });
+/**
+ * Rule sets. `ko` says which slides the side to move may not play right after the
+ * opponent slid:
+ *   'exact'  only the slide that exactly reverses it (the current standard rules);
+ *   'line'   any slide that pushes the just-slid blocks back along the same line, which
+ *            includes the longer pushes that bring the blocks home ("partial undos");
+ *   false    none (the comic's original rules).
+ */
+export const CANON = Object.freeze({ id: 'canon-ko', ko: 'exact', maxSlide: 3 });
+export const LINE_KO = Object.freeze({ id: 'line-ko', ko: 'line', maxSlide: 3 });
+export const NO_KO = Object.freeze({ id: 'classic', ko: false, maxSlide: 3 });
+
+// Is the slide that pushes `origin` toward `gap` forbidden by ko in this position?
+// pos.ko records the opponent's last slide as its exact reverse: { origin, gap }.
+function koForbids(pos, origin, gap, rules) {
+  const k = pos.ko;
+  if (!rules.ko || !k || gap !== k.gap) return false;
+  if (origin === k.origin) return true; // the exact reverse
+  if (rules.ko !== 'line') return false;
+  // Line ko: same line, pushing the same way as the exact reverse
+  const dir = (a, b) => [Math.sign((b >> 2) - (a >> 2)), Math.sign((b & 3) - (a & 3))];
+  const [r1, c1] = dir(k.origin, k.gap), [r2, c2] = dir(origin, gap);
+  return r1 === r2 && c1 === c2;
+}
 
 export const sqName = i => FILES[i & 7] + (8 - (i >> 3));
 export function sqFromName(n) {
@@ -286,7 +308,7 @@ function describeSlide(pos, origin, gap, rules, color) {
       if (inCheck({ squares: S, gaps: after.gaps }, color)) { status = 'promotion'; break; }
     }
   }
-  if (status === 'legal' && rules.ko && color === pos.toMove && pos.ko && pos.ko.origin === origin && pos.ko.gap === gap) status = 'ko';
+  if (status === 'legal' && color === pos.toMove && koForbids(pos, origin, gap, rules)) status = 'ko';
   return { origin, gap, distance, status, promotes };
 }
 
@@ -442,7 +464,10 @@ export function positionKey(pos, rules = CANON) {
   }
   // Ko counts only if it really takes a slide away from the side to move
   let koKey = '-';
-  if (pos.ko && describeSlide(pos, pos.ko.origin, pos.ko.gap, rules, pos.toMove).status === 'ko') koKey = pos.ko.origin + '>' + pos.ko.gap;
+  if (pos.ko) {
+    const barred = slideOptions(pos, rules).filter(s => s.status === 'ko').map(s => s.origin + '>' + s.gap);
+    if (barred.length) koKey = barred.join(',');
+  }
   return key + ' ' + pos.toMove + ' ' + epKey + ' ' + koKey;
 }
 

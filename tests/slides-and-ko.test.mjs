@@ -148,3 +148,16 @@ test('a slide that gives check is recorded with "+"', () => {
   assert.equal(g.moveGenerator.isKingInCheck('b'), true);
   assert.match(record(g), /\+$/);
 });
+
+// ---------- Line ko (a candidate rule, not the standard game) ----------
+
+test('line ko also forbids the longer pushes that bring the slid blocks home', async () => {
+  const { startPosition, apply, slideOptions, blockFromName: b, blockName: n, LINE_KO, CANON } = await import('../js/rules/core.js');
+  // Gap e5. White slides e7 down (the "kidnap"); Black may not push that column back up.
+  const after = rules => {
+    const pos = apply(startPosition('e5'), { type: 'slide', origin: b('e7'), gap: b('e5') }, rules);
+    return Object.fromEntries(slideOptions(pos, rules).map(o => [n(o.origin), o.status]));
+  };
+  assert.deepEqual(after(CANON), { e5: 'ko', e3: 'legal', e1: 'legal', g7: 'legal', c7: 'legal', a7: 'legal' });
+  assert.deepEqual(after(LINE_KO), { e5: 'ko', e3: 'ko', e1: 'ko', g7: 'legal', c7: 'legal', a7: 'legal' });
+});
