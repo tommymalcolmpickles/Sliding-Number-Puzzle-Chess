@@ -41,8 +41,8 @@ export default class MoveGenerator {
           const r = from.r + dir, c = from.c + dc;
           if (inBounds(r, c) && !this.game.board.isGapSquare(r, c)) {
             if (enemy(r, c)) add(r, c);
-            const ep = this.enPassantTarget();
-            if (ep && ep.r === r && ep.c === c) {
+            // En passant: only a pawn of the other colour may capture onto the target
+            if (this.game.enPassantManager.canCaptureAt({ r, c }, p.c)) {
               add(r, c);
             }
           }
@@ -172,18 +172,18 @@ export default class MoveGenerator {
       return false;
     }
     const captured = this.game.board.pieceAt(to);
-    this.game.board.movePiece(from, to);
-    if (p.t === 'p' && to.c !== from.c && !captured) {
-      this.game.enPassantManager.handleCapture(to, p.c);
-    }
-    if (p.t === 'k' && Math.abs(to.c - from.c) > 1 && from.r === to.r) {
-      // Horizontal castling
-      const dir = (to.c > from.c) ? 1 : -1;
-      const rookCol = from.c + (dir === 1 ? 3 : -4);
-      const newRookCol = to.c - dir;
-      if (inBounds(from.r, rookCol) && inBounds(from.r, newRookCol)) {
-        this.game.board.board[to.r][newRookCol] = { ...this.game.board.board[to.r][rookCol], moved: true };
-        this.game.board.board[to.r][rookCol] = null;
+    const isCastle = p.t === 'k' && (Math.abs(to.c - from.c) > 1 || Math.abs(to.r - from.r) > 1);
+    if (isCastle) {
+      // Castling in any direction: test the position with BOTH king and rook moved,
+      // using the same function that executes the castle.
+      if (!this.game.board.applyCastle(from, to)) {
+        this.game.board.restore(snap, true);
+        return false;
+      }
+    } else {
+      this.game.board.movePiece(from, to);
+      if (p.t === 'p' && to.c !== from.c && !captured) {
+        this.game.enPassantManager.handleCapture(to, p.c);
       }
     }
     const bad = this.isKingInCheck(p.c);
@@ -273,7 +273,7 @@ export default class MoveGenerator {
     }
 
     // Check for legal slide moves (available in slide mode)
-    const { legal } = this.legalSlideTargets();
+    const { legal } = this.legalSlideTargets(color);
     if (legal.length > 0) {
       return true;
     }
@@ -340,9 +340,18 @@ export default class MoveGenerator {
     return chain;
   }
 
-  legalSlideTargets() {
+  // Classifies the six possible slides for the player `color` (default: the side to move).
+  //   legal:   may be played.
+  //   illegal: would leave `color`'s own king in check. Each entry has a `reason`:
+  //            'check', or 'promotion' when the slide promotes a pawn and at least one
+  //            choice of piece would check `color`'s king (the pawn's owner chooses).
+  //   ko:      would exactly undo the opponent's immediately preceding slide.
+  //            Ko only binds the side to move.
+  legalSlideTargets(color = this.game.toMove) {
     const legal = [];
     const illegal = [];
+    const ko = [];
+    const koOrigin = color === this.game.toMove ? this.game.ko : null;
 
     // Get all valid origins
     const origins = this.findValidSlideOrigins();
@@ -356,16 +365,46 @@ export default class MoveGenerator {
       // Simulate the entire multi-section slide
       const snap = this.game.board.snapshot();
       this.game.board.multiSlideSection(slideChain, true);
+      const reason = this.slideProblem(color);
+      this.game.board.restore(snap, true);
 
-      if (this.isKingInCheck(this.game.toMove)) {
-        illegal.push({ sr, sc });
+      if (reason) {
+        illegal.push({ sr, sc, reason });
+      } else if (koOrigin && koOrigin.sr === sr && koOrigin.sc === sc) {
+        ko.push({ sr, sc });
       } else {
         legal.push({ sr, sc });
       }
-
-      this.game.board.restore(snap, true);
     }
 
-    return { legal, illegal };
+    return { legal, illegal, ko };
+  }
+
+  // Called on a board where a slide has just been simulated. Returns null if `color`'s king
+  // is safe, 'check' if it is in check, or 'promotion' if the slide carried pawns to their
+  // last rank and some choice of promotion piece would check `color`'s king.
+  slideProblem(color) {
+    if (this.isKingInCheck(color)) return 'check';
+    const promos = this.game.board.findBackRankPromos();
+    if (!promos.length) return null;
+    // Try every combination of choices. A slide promotes at most two pawns.
+    const pieces = ['q', 'r', 'b', 'n'];
+    const board = this.game.board.board;
+    const original = promos.map(p => board[p.r][p.c]);
+    let problem = null;
+    const tryFrom = (i) => {
+      if (problem) return;
+      if (i === promos.length) {
+        if (this.isKingInCheck(color)) problem = 'promotion';
+        return;
+      }
+      for (const t of pieces) {
+        board[promos[i].r][promos[i].c] = { t, c: promos[i].color, moved: true };
+        tryFrom(i + 1);
+      }
+    };
+    tryFrom(0);
+    promos.forEach((p, i) => { board[p.r][p.c] = original[i]; });
+    return problem;
   }
 }

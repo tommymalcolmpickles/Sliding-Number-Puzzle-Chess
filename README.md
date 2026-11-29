@@ -117,8 +117,9 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 #### Pawn Rules
 
 - Pawns are allowed a double move (two squares forward) on their first standard chess move, even if their position changes due to slides.
-- En passant is possible on any rank if a pawn uses its double move and lands adjacent to an opponent's pawn.
+- En passant is possible on any rank if a pawn uses its double move and lands adjacent to an opponent's pawn. As in standard chess, it must be played on the very next turn: if the opponent replies with any other move, or with a slide, the right is gone.
 - Pawns promote as in standard chess upon reaching the opponent's back rank (8 for White, 1 for Black).
+- A slide that carries a pawn onto its last rank promotes it at once. The pawn's owner chooses the new piece, even when the opponent made the slide. Such a slide is legal only if no possible choice would leave the sliding player's king in check.
 
 #### Castling
 
@@ -139,7 +140,8 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 - A player may slide any 2x2 section adjacent to the gap (horizontally or vertically) into the gap's position.
 - The entire section, including any pieces, moves to the gap's former position, and the gap moves to the section's original position.
 - Slides that would place the player's own king in check are illegal.
-- Example: If the gap is in section 11, legal slides are from sections 7, 10, 12, or 15 (if they don't cause check).
+- **Ko (no immediate undo):** a player may not make the slide that exactly reverses the opponent's immediately preceding slide. The reverse of a multi-slide is the multi-slide from the other end of the same line. The restriction lasts for that one turn only, and it doesn't apply after a slide that promoted a pawn. Because an attacking slide can't simply be undone, a slide can deliver checkmate.
+- Example: If the gap is in section 11, single slides come from sections 7, 10, 12 or 15, and multi-slides from sections 3 and 9 (if they don't cause check).
 
 #### Multi-Slide
 - Move a section two or three steps away in the same row/column, shifting all sections between it and the gap one position toward the gap simultaneously. The gap moves to the starting section's position. (Special thanks to u/

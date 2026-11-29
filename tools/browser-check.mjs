@@ -1,0 +1,89 @@
+// Opens the locally served game in headless Chrome, plays a few turns by real clicks and
+// reports any page errors. It complements the Node tests: this is the real browser.
+//
+//   node tools/serve.mjs                       (in another terminal)
+//   node tools/browser-check.mjs <path to chrome.exe> [screenshot.png]
+//
+// It uses Chrome's remote-debugging protocol directly, so it needs no dependencies.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const [chrome, shot] = process.argv.slice(2);
+if (!chrome) { console.error('usage: node tools/browser-check.mjs <chrome path> [screenshot.png]'); process.exit(2); }
+const url = process.env.GAME_URL || 'http://localhost:8080/';
+const port = 9338;
+const profile = mkdtempSync(path.join(tmpdir(), 'snpc-check-'));
+const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--window-size=1280,1000',
+  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let target;
+for (let i = 0; i < 50 && !target; i++) {
+  await sleep(300);
+  try { const l = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); target = l.find(t => t.type === 'page'); } catch {}
+}
+if (!target) { console.error('could not reach Chrome'); proc.kill(); process.exit(1); }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r));
+let id = 0; const pend = new Map(); const errors = [];
+ws.addEventListener('message', e => {
+  const m = JSON.parse(e.data);
+  if (pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
+  if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text + ' ' + (m.params.entry.url || ''));
+});
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
+
+await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+await send('Page.navigate', { url });
+await sleep(1500);
+
+// Helpers that run inside the page: click a button by id, or a board square by name.
+await evaluate(`
+  window.__click = id => document.getElementById(id).click();
+  window.__sq = name => {
+    const svg = document.getElementById('board'), r = svg.getBoundingClientRect();
+    const c = 'abcdefgh'.indexOf(name[0]), row = 8 - Number(name[1]);
+    svg.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + (c + 0.5) * r.width / 8, clientY: r.top + (row + 0.5) * r.height / 8 }));
+  };
+  window.__text = id => document.getElementById(id).textContent.trim();
+  window.__shown = id => getComputedStyle(document.getElementById(id)).display !== 'none';
+  true`);
+
+const report = {};
+report.startDialog = await evaluate(`__shown('handSelectionDlg')`);
+await evaluate(`__click('leftHandBtn')`); await sleep(200);
+report.gapMessage = await evaluate(`__text('gapResultMessage')`);
+await evaluate(`__click('confirmGapBtn')`); await sleep(200);
+const gapOnWhiteSide = /section 11/.test(report.gapMessage);
+// The gap is e3-f4 or e5-f6. Play a knight move for each side (legal with either gap),
+// then White slides the empty block on the far side of the gap into it, and Black tries
+// to slide it straight back (ko).
+await evaluate(`__sq('b1'); __sq('c3')`); await sleep(300);
+await evaluate(`__sq('b8'); __sq('c6')`); await sleep(300);
+report.afterMoves = await evaluate(`__text('movesText')`);
+const gapSq = gapOnWhiteSide ? 'e3' : 'e5', otherSq = gapOnWhiteSide ? 'e5' : 'e3';
+await evaluate(`__sq('${gapSq}')`); await sleep(200);          // slide mode
+await evaluate(`__sq('${otherSq}')`); await sleep(1200);       // push the empty block; wait for the animation
+report.afterSlide = await evaluate(`__text('movesText')`);
+await evaluate(`__sq('${otherSq}')`); await sleep(200);        // Black: slide mode (the gap is now here)
+if (shot) {
+  // The six slide markers, including the ko marker
+  const png = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
+}
+await evaluate(`__sq('${gapSq}')`); await sleep(300);          // try to undo
+report.koDialogShown = await evaluate(`__shown('illegalSlideDlg')`);
+report.koMessage = await evaluate(`__text('illegalSlideReason')`);
+await evaluate(`__click('closeIllegalSlide')`);
+// The page has no favicon yet (planned), so the browser's automatic request for one fails.
+report.errors = errors.filter(e => !/favicon.ico/.test(e));
+console.log(JSON.stringify(report, null, 2));
+ws.close(); proc.kill();
+await sleep(500);
+try { rmSync(profile, { recursive: true, force: true }); } catch {}
+process.exit(report.errors.length ? 1 : 0);

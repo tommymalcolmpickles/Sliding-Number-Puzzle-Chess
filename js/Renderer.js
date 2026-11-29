@@ -180,7 +180,7 @@ export default class Renderer {
 
     // Draw slide indicators
     if (game.mode === 'slide' && !game.winner && !game.draw && !game.isLocked()) {
-      const { legal, illegal } = game.moveGenerator.legalSlideTargets();
+      const { legal, illegal, ko } = game.moveGenerator.legalSlideTargets();
 
       // Get all valid origins (including those up to 3 steps away)
       const allValidOrigins = game.moveGenerator.findValidSlideOrigins();
@@ -189,11 +189,16 @@ export default class Renderer {
       const originStatus = new Map();
       legal.forEach(({ sr, sc }) => originStatus.set(`${sr},${sc}`, 'legal'));
       illegal.forEach(({ sr, sc }) => originStatus.set(`${sr},${sc}`, 'illegal'));
+      ko.forEach(({ sr, sc }) => originStatus.set(`${sr},${sc}`, 'ko'));
 
       // Draw indicators for all valid origins
       allValidOrigins.forEach(({ sr, sc }) => {
         const status = originStatus.get(`${sr},${sc}`) || 'illegal'; // Default to illegal if not found
         const isLegal = status === 'legal';
+        const isKo = status === 'ko';
+        // Three states, three shapes: arrow (legal), cross (would expose your king),
+        // barred circle in grey (ko: would undo the opponent's last slide)
+        const indicatorColor = isLegal ? getVar('--accent') : isKo ? '#8a8f98' : getVar('--danger');
 
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         rect.setAttribute('x', (sc * dynamicSectionSize + 6).toString());
@@ -201,9 +206,9 @@ export default class Renderer {
         rect.setAttribute('width', (dynamicSectionSize - 12).toString());
         rect.setAttribute('height', (dynamicSectionSize - 12).toString());
         rect.setAttribute('fill', 'none');
-        rect.setAttribute('stroke', isLegal ? getVar('--accent') : getVar('--danger'));
+        rect.setAttribute('stroke', indicatorColor);
         rect.setAttribute('stroke-width', '4');
-        rect.setAttribute('stroke-dasharray', '10 8');
+        rect.setAttribute('stroke-dasharray', isKo ? '3 9' : '10 8');
         rect.setAttribute('pointer-events', 'none');
         rect.classList.add('slide-indicator');
         this.boardSvg.appendChild(rect);
@@ -215,8 +220,8 @@ export default class Renderer {
         text.setAttribute('text-anchor', 'middle');
         text.setAttribute('dominant-baseline', 'central');
         text.setAttribute('font-size', (dynamicSQ * 1.2).toString());
-        text.setAttribute('fill', isLegal ? getVar('--accent') : getVar('--danger'));
-        text.setAttribute('opacity', '0.5');
+        text.setAttribute('fill', indicatorColor);
+        text.setAttribute('opacity', isKo ? '0.8' : '0.5');
         text.setAttribute('pointer-events', 'none');
         text.classList.add('slide-indicator');
 
@@ -230,6 +235,9 @@ export default class Renderer {
           else if (d_sc > 0) arrow = '→';
           else if (d_sc < 0) arrow = '←';
           text.textContent = arrow;
+        } else if (isKo) {
+          // Barred circle: this slide would undo the opponent's last slide
+          text.textContent = '⊘';
         } else {
           // Show X for illegal moves
           text.textContent = '✗';

@@ -102,6 +102,9 @@ export const STRINGS = {
   NOTATION_CASTLE_QUEENSIDE: 'O-O-O',
   NOTATION_PROMOTION: '=',
 
+  // Refusals
+  REFUSAL_KO: "You can't undo your opponent's last slide this turn.",
+
   // Game results
   RESULT_WHITE_WINS: '1-0',
   RESULT_BLACK_WINS: '0-1',

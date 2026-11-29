@@ -96,10 +96,15 @@ export default class Notation {
       const sectionNum = secIndex(slide.sr, slide.sc);
       let slideNot = `[${sectionNum}]${arrow}`;
 
-      // Add check/checkmate suffixes if applicable
-      if (this.game.moveGenerator.isKingInCheck(opponent(this.game.toMove))) {
-        slideNot += this.game.moveGenerator.hasAnyLegalMove(opponent(this.game.toMove)) ? STRINGS.NOTATION_CHECK : STRINGS.NOTATION_CHECKMATE;
+      // Promotions made by the slide, with the square so the reader can see whose pawn it was
+      for (const promo of slide.promotions || []) {
+        slideNot += STRINGS.NOTATION_PROMOTION + sqName(promo.r, promo.c) + promo.piece.toUpperCase();
       }
+
+      // Check or checkmate. The turn has already passed, so the game's own flags describe
+      // the opponent's situation (including the ko restriction they are under).
+      if (this.game.winner) slideNot += STRINGS.NOTATION_CHECKMATE;
+      else if (this.game.check) slideNot += STRINGS.NOTATION_CHECK;
 
       // Add slide as a separate entry
       this.addMoveToNotation(slideNot);
@@ -122,76 +127,66 @@ export default class Notation {
       return '';
     }
     let move = '';
-    if (p.t === 'k' && (Math.abs(this.game.lastMove.to.c - this.game.lastMove.from.c) > 1 || Math.abs(this.game.lastMove.to.r - this.game.lastMove.from.r) > 1)) {
-      // Castling - determine if short (4 squares) or long (5 squares) based on distance
+    // What stood on the from-square before the move. It differs from the piece now on the
+    // to-square only when a pawn has promoted.
+    const before = preMoveBoardSnap.board[this.game.lastMove.from.r][this.game.lastMove.from.c];
+    const promotedTo = before && before.t === 'p' && p.t !== 'p' ? p.t : null;
+    const mover = before || p;
+    if (mover.t === 'k' && (Math.abs(this.game.lastMove.to.c - this.game.lastMove.from.c) > 1 || Math.abs(this.game.lastMove.to.r - this.game.lastMove.from.r) > 1)) {
+      // Castling. O-O and O-O-O are the standard castles, named by where the king lands:
+      // e1-g1 / e8-g8 and e1-c1 / e8-c8. Every other castle (vertical, mirrored, or from
+      // another square) is written as the king's two-square move, e.g. Ke1-e3.
       const from = this.game.lastMove.from;
       const to = this.game.lastMove.to;
-
-      // Calculate the total span between king and rook
-      let totalSquares = 0;
-      if (Math.abs(to.c - from.c) > 1) {
-        // Horizontal castling
-        const dir = (to.c > from.c) ? 1 : -1;
-        const rookCol = from.c + dir * 3; // Short castling: rook 3 squares away
-        if (this.game.board.pieceAt({ r: from.r, c: rookCol })?.t === 'r') {
-          totalSquares = 4; // King + 2 empty + rook
-        } else {
-          const rookColLong = from.c + dir * 4; // Long castling: rook 4 squares away
-          if (this.game.board.pieceAt({ r: from.r, c: rookColLong })?.t === 'r') {
-            totalSquares = 5; // King + 3 empty + rook
-          }
-        }
-      } else if (Math.abs(to.r - from.r) > 1) {
-        // Vertical castling
-        const dir = (to.r > from.r) ? 1 : -1;
-        const rookRow = from.r + dir * 3; // Short castling: rook 3 squares away
-        if (this.game.board.pieceAt({ r: rookRow, c: from.c })?.t === 'r') {
-          totalSquares = 4; // King + 2 empty + rook
-        } else {
-          const rookRowLong = from.r + dir * 4; // Long castling: rook 4 squares away
-          if (this.game.board.pieceAt({ r: rookRowLong, c: from.c })?.t === 'r') {
-            totalSquares = 5; // King + 3 empty + rook
-          }
-        }
+      const homeRank = mover.c === 'w' ? 7 : 0;
+      if (from.r === homeRank && to.r === homeRank && from.c === 4 && to.c === 6) {
+        move = STRINGS.NOTATION_CASTLE_KINGSIDE;
+      } else if (from.r === homeRank && to.r === homeRank && from.c === 4 && to.c === 2) {
+        move = STRINGS.NOTATION_CASTLE_QUEENSIDE;
+      } else {
+        move = STRINGS.PIECE_KING + sqName(from.r, from.c) + '-' + sqName(to.r, to.c);
       }
-
-      // Short castling (4 total squares) = O-O
-      // Long castling (5 total squares) = O-O-O
-      move = (totalSquares === 4) ? STRINGS.NOTATION_CASTLE_KINGSIDE : STRINGS.NOTATION_CASTLE_QUEENSIDE;
     } else {
       // Short notation logic
       let disambiguator = '';
-      const legal = this.game.moveGenerator.legalMoves(this.game.lastMove.from);
+      const from = this.game.lastMove.from;
+      const to = this.game.lastMove.to;
       const sameType = [];
-      // Use pre-move board snapshot to check for captures
+      // Work on the position BEFORE the move: that's where captures and rivals are decided.
+      // The en passant target the mover could use was cleared by the move, so nothing stale
+      // can leak into the rivals' legal moves except an en passant capture by a second pawn,
+      // which pawn notation never needs (pawn captures always name the file).
       this.game.board.restore(preMoveBoardSnap);
-      const isCapture = this.game.board.pieceAt(this.game.lastMove.to) || (p.t === 'p' && this.game.lastMove.to.c !== this.game.lastMove.from.c);
-      // Restore current board state
-      this.game.board.restore(snap.board);
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const q = this.game.board.pieceAt({ r, c });
-        if (!q || q === p || q.t !== p.t || q.c !== p.c) continue;
-        if (this.game.moveGenerator.legalMoves({ r, c }).some(m => m.r === this.game.lastMove.to.r && m.c === this.game.lastMove.to.c)) {
-          sameType.push({ r, c });
+      const isCapture = !!this.game.board.pieceAt(to) || (mover.t === 'p' && to.c !== from.c);
+      if (mover.t !== 'p') {
+        // Other pieces of the same type and colour that could also have moved to this square
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          if (r === from.r && c === from.c) continue;
+          const q = this.game.board.pieceAt({ r, c });
+          if (!q || q.t !== mover.t || q.c !== mover.c) continue;
+          if (this.game.moveGenerator.legalMoves({ r, c }).some(m => m.r === to.r && m.c === to.c)) {
+            sameType.push({ r, c });
+          }
         }
       }
+      // Restore current board state
+      this.game.board.restore(snap.board);
       if (sameType.length) {
-        const sameFile = sameType.some(q => q.c === this.game.lastMove.from.c);
-        const sameRank = sameType.some(q => q.r === this.game.lastMove.from.r);
-        if (sameFile && sameRank) disambiguator = sqName(this.game.lastMove.from.r, this.game.lastMove.from.c);
-        else if (sameFile) disambiguator = String(8 - this.game.lastMove.from.r);
-        else disambiguator = String.fromCharCode(97 + this.game.lastMove.from.c);
+        // Standard rule: the file if that settles it, else the rank, else the whole square
+        const sameFile = sameType.some(q => q.c === from.c);
+        const sameRank = sameType.some(q => q.r === from.r);
+        if (!sameFile) disambiguator = String.fromCharCode(97 + from.c);
+        else if (!sameRank) disambiguator = String(8 - from.r);
+        else disambiguator = sqName(from.r, from.c);
       }
-      if (isCapture && p.t === 'p') {
-        move += String.fromCharCode(97 + this.game.lastMove.from.c) + STRINGS.NOTATION_CAPTURE;
-      } else if (isCapture && p.t !== 'p') {
-        move += disambiguator + STRINGS.NOTATION_CAPTURE;
-        disambiguator = '';
+      if (mover.t === 'p') {
+        if (isCapture) move += String.fromCharCode(97 + from.c) + STRINGS.NOTATION_CAPTURE;
       } else {
-        move += disambiguator;
+        move += mover.t.toUpperCase() + disambiguator;
+        if (isCapture) move += STRINGS.NOTATION_CAPTURE;
       }
-      move += sqName(this.game.lastMove.to.r, this.game.lastMove.to.c);
-      if (this.game.needPromos.length) move += STRINGS.NOTATION_PROMOTION + this.game.board.pieceAt(this.game.lastMove.to).t.toUpperCase();
+      move += sqName(to.r, to.c);
+      if (promotedTo) move += STRINGS.NOTATION_PROMOTION + promotedTo.toUpperCase();
     }
     this.game.restore(snap);
     if (this.game.moveGenerator.isKingInCheck(opponent(this.game.toMove))) {

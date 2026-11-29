@@ -341,8 +341,9 @@
         <h4 id="pawn-rules">Pawn Rules</h4>
         <ul style="margin:0;">
           <li>Pawns are allowed a double move (two squares forward) on their first standard chess move, even if their position changes due to slides.</li>
-          <li>En passant is possible on any rank if a pawn uses its double move and lands adjacent to an opponent's pawn.</li>
+          <li>En passant is possible on any rank if a pawn uses its double move and lands adjacent to an opponent's pawn. As in standard chess, it must be played on the very next turn: if the opponent replies with any other move, or with a slide, the right is gone.</li>
           <li>Pawns promote as in standard chess upon reaching the opponent's back rank (8 for White, 1 for Black).</li>
+          <li>A slide that carries a pawn onto its last rank promotes it at once. The pawn's owner chooses the new piece, even when the opponent made the slide. Such a slide is legal only if no possible choice would leave the sliding player's king in check.</li>
         </ul>
 
         <h4 id="castling-rules">Castling</h4>
@@ -365,7 +366,8 @@
           <li>A player may slide any 2x2 section adjacent to the gap (horizontally or vertically) into the gap's position.</li>
           <li>The entire section, including any pieces, moves to the gap's former position, and the gap moves to the section's original position.</li>
           <li>Slides that would place the player's own king in check are illegal.</li>
-          <li>Example: If the gap is in section 11, legal slides are from sections 7, 10, 12, or 15 (if they don't cause check).</li>
+          <li><strong>Ko (no immediate undo):</strong> a player may not make the slide that exactly reverses the opponent's immediately preceding slide. The reverse of a multi-slide is the multi-slide from the other end of the same line. The restriction lasts for that one turn only, and it doesn't apply after a slide that promoted a pawn. Because an attacking slide can't simply be undone, a slide can deliver checkmate.</li>
+          <li>Example: If the gap is in section 11, single slides come from sections 7, 10, 12 or 15, and multi-slides from sections 3 and 9 (if they don't cause check).</li>
         </ul>
 
         <h4 id="multi-slide">Multi-Slide</h4>

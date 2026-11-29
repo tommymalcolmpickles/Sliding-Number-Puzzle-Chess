@@ -10,32 +10,39 @@ export default class PromotionManager {
     this.promotingSq = null;
   }
 
+  // After a slide: every pawn the slide carried to its last rank promotes, and the pawn's
+  // OWNER chooses the piece, even when the opponent made the slide.
+  // Calls done(promotions), where promotions is a list of { r, c, color, piece }.
   handleSlidePromotions(done) {
     const promos = this.game.board.findBackRankPromos();
     if (promos.length) {
       this.game.needPromos.push(...promos);
+      const made = [];
       this.askPromotionQueue(() => {
-        done();
-      });
-    } else done();
+        done(made);
+      }, made);
+    } else done([]);
   }
 
-  askPromotionQueue(done) {
+  askPromotionQueue(done, made = []) {
     const next = this.game.needPromos[0]; // Peek instead of shift
     if (!next) { done(); return; }
     this.promotingSq = { r: next.r, c: next.c };
     this.showPromotion(next.color, next.r, next.c, piece => {
+      // A promoted piece counts as having moved, so a promoted rook can never castle
       this.game.board.board[next.r][next.c] = { t: piece, c: next.color, moved: true };
+      made.push({ r: next.r, c: next.c, color: next.color, piece });
       this.promotingSq = null;
       // Now actually remove the processed promotion
       this.game.needPromos.shift();
-      this.askPromotionQueue(done);
+      this.askPromotionQueue(done, made);
     });
   }
 
   showPromotion(color, r, c, cb) {
     this.promoChoices.innerHTML = '';
-    this.promoTitle.textContent = `Promote ${color === 'w' ? 'White' : 'Black'} pawn at ${sqName(r, c)}`;
+    // Addressed to the pawn's owner, who may not be the player who just acted
+    this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes`;
     this.promoHint.textContent = 'Choose the piece:';
     const pieces = ['q', 'r', 'b', 'n'];
     for (const t of pieces) {

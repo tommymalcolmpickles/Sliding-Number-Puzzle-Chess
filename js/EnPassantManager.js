@@ -1,87 +1,51 @@
-import { inBounds } from './Constants.js';
-
+// En passant.
+// The target exists for exactly one turn: the reply to a double step. Any other reply,
+// whether a move or a slide, clears it. Only a pawn of the other colour may capture onto it.
 export default class EnPassantManager {
   constructor(game) {
     this.game = game;
-    this.target = null; // { r, c } or null
+    this.target = null; // { r, c, by }: `by` is the colour of the pawn that double-stepped
   }
 
   getTarget() {
     return this.target;
   }
 
-
   clearTarget() {
     this.target = null;
   }
 
-
-  // Check if en passant is possible at a given position
+  // True if a pawn of `color` may capture en passant onto `to`.
   canCaptureAt(to, color) {
-    if (!this.target || this.game.board.isGapSquare(to.r, to.c)) {
-      return false;
-    }
-    // Check if 'to' is the en passant target
-    if (this.target.r !== to.r || this.target.c !== to.c) {
-      return false;
-    }
-    // The validation that the capturing pawn is adjacent to the target
-    // already happened during move generation. Here we just need to
-    // confirm this is a valid en passant target.
-    return true;
+    if (!this.target || this.game.board.isGapSquare(to.r, to.c)) return false;
+    if (this.target.r !== to.r || this.target.c !== to.c) return false;
+    return this.target.by !== color;
   }
 
-  // Handle en passant capture by removing the captured pawn
+  // Removes the pawn that double-stepped and returns it. Returns null, changing nothing,
+  // if this isn't an en passant capture.
   handleCapture(to, color) {
-    if (!this.canCaptureAt(to, color)) {
-      return null;
-    }
-    // The captured pawn is always in the direction opposite to the capturing pawn's movement
-    // White pawns move up (decreasing row), so captured pawn is below (increasing row)
-    // Black pawns move down (increasing row), so captured pawn is above (decreasing row)
+    if (!this.canCaptureAt(to, color)) return null;
+    // The captured pawn stands one square behind the target, from the capturer's side.
     const dir = color === 'w' ? 1 : -1;
     const capR = to.r + dir;
     const capturedPiece = this.game.board.board[capR][to.c];
+    if (!capturedPiece || capturedPiece.t !== 'p' || capturedPiece.c === color) return null;
     this.game.board.board[capR][to.c] = null;
     return capturedPiece;
   }
 
-  // Set target after double pawn move
-  setAfterDoubleMove(from, to) {
+  // Set the target after a double step by a pawn of `color`.
+  setAfterDoubleMove(from, to, color) {
     const midR = (from.r + to.r) >> 1; // integer midpoint
-    this.target = { r: midR, c: to.c };
+    this.target = { r: midR, c: to.c, by: color };
   }
 
-  // Update target position after slide
-  updateAfterSlide(sr, sc) {
-    if (!this.target) return;
-    this.target = this.game.board.updatePositionAfterSlide(this.target, sr, sc);
-  }
-
-  // Validate and clear target after turn
-  validateAndClearAfterTurn() {
-    if (!this.target) return;
-    const opp = this.game.toMove === 'w' ? 'b' : 'w';
-    const dir = opp === 'w' ? 1 : -1;
-    const pawnR = this.target.r + dir;
-    const hasPawn = [-1, 1].some(dc => {
-      const pawnPos = { r: pawnR, c: this.target.c + dc };
-      if (!inBounds(pawnPos.r, pawnPos.c)) return false;
-      const p = this.game.board.pieceAt(pawnPos);
-      return p && p.t === 'p' && p.c === opp;
-    });
-    if (!hasPawn) {
-      this.clearTarget();
-    }
-  }
-
-  // Snapshot for game state
   snapshot() {
     return { target: this.target ? { ...this.target } : null };
   }
 
-  // Restore from snapshot
   restore(snap) {
-    this.target = snap.target ? { ...snap.target } : null;
+    this.target = snap && snap.target ? { ...snap.target } : null;
   }
 }

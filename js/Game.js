@@ -8,7 +8,7 @@ import Notation from './Notation.js';
 import EnPassantManager from './EnPassantManager.js';
 import RepetitionManager from './RepetitionManager.js';
 import AudioManager from './AudioManager.js';
-import { clone, opponent, inBounds, GLYPH } from './Constants.js';
+import { opponent, GLYPH } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class Game {
@@ -23,6 +23,11 @@ export default class Game {
     this.check = null;
     this.winner = null;
     this.draw = false;
+    this.drawReason = null; // 'stalemate' or 'repetition' once the game is drawn
+    this.wonBySlide = false; // true when the winning action was a slide
+    // Ko: the slide origin { sr, sc } the side to move may not play, because it would exactly
+    // undo the opponent's immediately preceding slide. Null when no slide is forbidden.
+    this.ko = null;
     this.needPromos = [];
     this.board = new Board();
     this.capturedPieces = { [STRINGS.COLOR_WHITE]: [], [STRINGS.COLOR_BLACK]: [] }; // Track captured pieces
@@ -160,31 +165,41 @@ export default class Game {
   }
 
 
+  // Ends a turn in which a piece was moved. The move itself (board, en passant target,
+  // notation) was already applied by tryMakeMove.
   finishTurnAfterMove() {
-    this.repetitionManager.bumpRepetitionCounts();
-    this.dialogManager.checkAndShowDrawDialog();
+    this.ko = null; // a move never creates a ko restriction, and any ko on the mover has expired
+    this.passTurn();
+    this.concludeTurn(false);
+  }
 
-    // Handle en passant target validation after move
-    this.enPassantManager.validateAndClearAfterTurn();
+  // Hands the turn to the other player and works out check, checkmate and stalemate for them.
+  passTurn() {
+    this.toMove = opponent(this.toMove);
+    this.mode = STRINGS.MODE_MOVE;
+    this.sel = null;
+    this.selMoves = [];
+    this.updateCheckFlags();
+  }
 
-    if (!this.winner && !this.draw) {
-      this.toMove = opponent(this.toMove);
-      this.mode = 'move';
-      this.sel = null;
-      this.selMoves = [];
+  // After passTurn: counts the new position for repetition, then announces any result.
+  concludeTurn(wasSlide) {
+    if (this.winner) {
+      this.wonBySlide = wasSlide;
+    } else if (!this.draw) {
+      // The position after the turn counts toward repetition
+      this.repetitionManager.bumpRepetitionCounts();
+      this.dialogManager.checkAndShowDrawDialog(); // sets this.draw and shows its own dialog
+    }
 
-      // Check for checkmate/stalemate after switching turns
-      this.updateCheckFlags();
-    } else if (this.draw) {
-      this.notation.appendResultIfNeeded();
-      // Only show stalemate dialog if it's actually a stalemate (no legal moves, king not in check)
-      // For draws by repetition, the DialogManager.callAutomaticDraw() already shows the dialog
-      if (!this.moveGenerator.hasAnyLegalMove(this.toMove) && !this.moveGenerator.isKingInCheck(this.toMove)) {
-        this.dialogManager.showStalemateDialog();
-      }
-    } else {
+    if (this.winner) {
       this.notation.appendResultIfNeeded();
       this.dialogManager.showWinDialog();
+    } else if (this.draw) {
+      this.notation.appendResultIfNeeded();
+      if (this.drawReason === 'stalemate') {
+        this.dialogManager.showStalemateDialog();
+      }
     }
     this.redraw();
   }
@@ -199,56 +214,53 @@ export default class Game {
     this.redraw();
   }
 
-  finishTurnAfterSlide(slide) {
-    this.repetitionManager.bumpRepetitionCounts();
-    this.notation.appendSlide(slide, slide.originalGap);
-    this.dialogManager.checkAndShowDrawDialog();
-
-    // Handle en passant target validation after slide
-    this.enPassantManager.validateAndClearAfterTurn();
-
-    if (!this.winner && !this.draw) {
-      this.toMove = opponent(this.toMove);
-      this.mode = STRINGS.MODE_MOVE;
-      this.sel = null;
-      this.selMoves = [];
-      this.lastMove = null; // Clear previous move highlighting for slide moves
-      this.lastMoveSlide = slide || null;
-
-      // Check for checkmate/stalemate after switching turns
-      this.updateCheckFlags();
-    } else if (this.draw) {
-      this.notation.appendResultIfNeeded();
-      // Only show stalemate dialog if it's actually a stalemate (no legal moves, king not in check)
-      // For draws by repetition, the DialogManager.callAutomaticDraw() already shows the dialog
-      if (!this.moveGenerator.hasAnyLegalMove(this.toMove) && !this.moveGenerator.isKingInCheck(this.toMove)) {
-        this.dialogManager.showStalemateDialog();
-      }
-    } else {
-      this.notation.appendResultIfNeeded();
-      // No dialog for checkmate - handled by phase display
-    }
-    this.redraw();
+  // Performs a slide that legalSlideTargets() has already classified as legal: moves the
+  // blocks, asks for any promotions, then ends the turn. The caller animates first.
+  executeSlide(sr, sc) {
+    const originalGap = { sr: this.board.gap.sr, sc: this.board.gap.sc };
+    const slideChain = this.moveGenerator.determineSlideChain(sr, sc);
+    this.board.multiSlideSection(slideChain);
+    // A pawn carried to its last rank promotes at once, and its owner chooses the piece.
+    // Legality already covered every possible choice, so no choice can be refused here.
+    this.promotionManager.handleSlidePromotions((promotions) => {
+      this.finishTurnAfterSlide({ sr, sc, originalGap, slideChain, promotions });
+    });
   }
 
+  finishTurnAfterSlide(slide) {
+    // Any slide ends the en passant right created by the previous double step
+    this.enPassantManager.clearTarget();
+
+    // Ko: the opponent may not exactly undo this slide on their next turn. The exact reverse
+    // is the slide whose origin is the block position the gap just left. A promoting slide
+    // has no exact reverse, because sliding back doesn't un-promote the pawn.
+    const promoted = !!(slide.promotions && slide.promotions.length);
+    this.ko = promoted ? null : { sr: slide.originalGap.sr, sc: slide.originalGap.sc };
+
+    this.lastMove = null; // Clear previous move highlighting for slide moves
+    this.lastMoveSlide = slide || null;
+
+    // Pass the turn first, so the "+" or "#" written after the slide describes the
+    // opponent's real situation, including the ko restriction they are now under.
+    this.passTurn();
+    this.notation.appendSlide(slide, slide.originalGap);
+    this.concludeTurn(true);
+  }
+
+  // Sets the check marker, and the winner or stalemate, for the side to move.
   updateCheckFlags() {
-    const w = this.moveGenerator.isKingInCheck('w'), b = this.moveGenerator.isKingInCheck('b');
-    this.check = null;
-    if (w) this.check = this.board.findKing('w');
-    if (b) this.check = this.board.findKing('b');
     const side = this.toMove;
-    const opp = opponent(side);
     const inCheck = this.moveGenerator.isKingInCheck(side);
+    this.check = inCheck ? this.board.findKing(side) : null;
 
     if (!this.moveGenerator.hasAnyLegalMove(side)) {
       if (inCheck) {
-        this.winner = opp;
+        this.winner = opponent(side);
       } else {
         this.winner = null;
         this.draw = true;
+        this.drawReason = 'stalemate';
       }
-    } else if (!this.moveGenerator.hasAnyLegalMove(opp) && this.moveGenerator.isKingInCheck(opp)) {
-      this.winner = side;
     }
   }
 
@@ -285,87 +297,48 @@ export default class Game {
         setTimeout(() => this.updateCapturedPiecesDisplay(), 0);
       }
     }
-    if (p.t === 'k' && (Math.abs(to.c - from.c) > 1 || Math.abs(to.r - from.r) > 1)) {
-      // Castling (horizontal or vertical, short or long)
-      this.board.movePiece(from, to);
-
-      // Calculate direction and distance
-      let dr = 0, dc = 0;
-      if (Math.abs(to.c - from.c) > 1) {
-        dc = (to.c > from.c) ? 1 : -1;
-      } else if (Math.abs(to.r - from.r) > 1) {
-        dr = (to.r > from.r) ? 1 : -1;
-      }
-
-      // Find the rook by checking possible distances (3 for short, 4 for long)
-      const possibleDistances = [3, 4]; // Short and long castling distances
-      let rookFound = false;
-
-      for (const distance of possibleDistances) {
-        const rookRow = from.r + dr * distance;
-        const rookCol = from.c + dc * distance;
-
-        if (inBounds(rookRow, rookCol) && this.board.board[rookRow][rookCol]?.t === 'r') {
-          // Found the rook - move it 3 squares toward the king
-          const newRookRow = to.r - dr;
-          const newRookCol = to.c - dc;
-
-          if (inBounds(newRookRow, newRookCol)) {
-            this.board.board[newRookRow][newRookCol] = { ...this.board.board[rookRow][rookCol], moved: true };
-            this.board.board[rookRow][rookCol] = null;
-            rookFound = true;
-          }
-          break;
-        }
-      }
-
-      if (!rookFound) {
-        // Could not find rook to move - this shouldn't happen in normal gameplay
-      }
+    const isCastle = p.t === 'k' && (Math.abs(to.c - from.c) > 1 || Math.abs(to.r - from.r) > 1);
+    if (isCastle) {
+      // Castling in any direction, through the same function the legality test used
+      this.board.applyCastle(from, to);
     } else {
       this.board.movePiece(from, to);
     }
-    this.lastMove = { from: { ...from }, to: { ...to } };
-    if (p.t === 'p' && Math.abs(to.r - from.r) === 2) {
-      this.enPassantManager.setAfterDoubleMove(from, to);
+    this.lastMove = { from: { ...from }, to: { ...to }, castle: isCastle };
+
+    // En passant: a double step creates a target for the opponent's next turn only.
+    // Every other move clears it. A double step that promotes creates none.
+    const promos = this.board.findBackRankPromos();
+    if (p.t === 'p' && Math.abs(to.r - from.r) === 2 && !promos.length) {
+      this.enPassantManager.setAfterDoubleMove(from, to, p.c);
     } else {
       this.enPassantManager.clearTarget();
     }
-    const promos = this.board.findBackRankPromos();
+
+    if (this.moveGenerator.isKingInCheck(this.toMove)) {
+      // Can't happen: legalMoves() already tested this exact move. Kept as a guard that
+      // leaves the game untouched instead of half-moved.
+      this.restore(preMoveGameSnap, true);
+      this.redraw();
+      return false;
+    }
+
     if (promos.length) {
       this.needPromos.push(...promos);
       this.promotionManager.askPromotionQueue(() => {
-        if (this.moveGenerator.isKingInCheck(this.toMove)) {
-          // Invalid promotion - undo the move
-          this.restore(preMoveGameSnap, true); // true = skip redraw
-          this.redraw();
-          return false;
-        }
-        // Valid promotion - complete the turn
-        this.enPassantManager.validateAndClearAfterTurn();
         this.notation.appendMove.bind(this.notation)(preMoveBoardSnap);
 
         // Play move sound effect
         this.audioManager.playTap();
 
-        // Check for draw by repetition after regular moves too
-        this.dialogManager.checkAndShowDrawDialog();
-
         this.finishTurnAfterMove();
       });
       return true;
     }
-    if (this.moveGenerator.isKingInCheck(this.toMove)) {
-      return false;
-    }
-    this.enPassantManager.validateAndClearAfterTurn();
     this.notation.appendMove.bind(this.notation)(preMoveBoardSnap);
 
     // Play move sound effect
     this.audioManager.playTap();
-
-    // Check for draw by repetition after regular moves too
-    this.dialogManager.checkAndShowDrawDialog();
 
     return true;
   }
@@ -382,11 +355,14 @@ export default class Game {
         mode: this.mode,
         sel: this.sel ? { ...this.sel } : null,
         selMoves: this.selMoves.map(m => ({ ...m })),
-        lastMove: this.lastMove ? { from: { ...this.lastMove.from }, to: { ...this.lastMove.to } } : null,
+        lastMove: this.lastMove ? { ...this.lastMove, from: { ...this.lastMove.from }, to: { ...this.lastMove.to } } : null,
         lastMoveSlide: this.lastMoveSlide ? { ...this.lastMoveSlide } : null,
         check: this.check ? { ...this.check } : null,
         winner: this.winner,
         draw: this.draw,
+        drawReason: this.drawReason,
+        wonBySlide: this.wonBySlide,
+        ko: this.ko ? { ...this.ko } : null,
         needPromos: this.needPromos.map(p => ({ ...p })),
         gapSelected: this.gapSelected,
         initialGapPosition: this.initialGapPosition ? { ...this.initialGapPosition } : null,
@@ -406,6 +382,9 @@ export default class Game {
       this.check = null;
       this.winner = null;
       this.draw = false;
+      this.drawReason = null;
+      this.wonBySlide = false;
+      this.ko = null;
       this.needPromos = [];
       this.capturedPieces = { w: [], b: [] };
       this.board = new Board();
@@ -420,11 +399,14 @@ export default class Game {
     this.mode = snap.game.mode;
     this.sel = snap.game.sel ? { ...snap.game.sel } : null;
     this.selMoves = snap.game.selMoves.map(m => ({ ...m }));
-    this.lastMove = snap.game.lastMove ? { from: { ...snap.game.lastMove.from }, to: { ...snap.game.lastMove.to } } : null;
+    this.lastMove = snap.game.lastMove ? { ...snap.game.lastMove, from: { ...snap.game.lastMove.from }, to: { ...snap.game.lastMove.to } } : null;
     this.lastMoveSlide = snap.game.lastMoveSlide ? { ...snap.game.lastMoveSlide } : null;
     this.check = snap.game.check ? { ...snap.game.check } : null;
     this.winner = snap.game.winner;
     this.draw = snap.game.draw;
+    this.drawReason = snap.game.drawReason || null;
+    this.wonBySlide = snap.game.wonBySlide || false;
+    this.ko = snap.game.ko ? { ...snap.game.ko } : null;
     this.needPromos = snap.game.needPromos.map(p => ({ ...p }));
     this.gapSelected = snap.game.gapSelected || false;
     this.initialGapPosition = snap.game.initialGapPosition ? { ...snap.game.initialGapPosition } : null;
@@ -521,8 +503,10 @@ export default class Game {
     // Mark gap as selected and allow game to start
     this.gapSelected = true;
 
-    // Start recording repetition counts now that gap is selected
+    // Start recording repetition counts now that the gap is chosen.
+    // The starting position counts as its first appearance.
     this.repetitionManager.clear();
+    this.repetitionManager.bumpRepetitionCounts();
 
 
     // Redraw to show new gap position

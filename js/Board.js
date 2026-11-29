@@ -47,6 +47,42 @@ export default class Board {
     this.board[from.r][from.c] = null;
   }
 
+  // Castling: the one place that knows which rook castles and where it lands.
+  // Both the legality test (MoveGenerator.moveIsLegal) and execution (Game.tryMakeMove)
+  // use it, so the two can never disagree.
+  // For a king move of two squares along a rank or file, returns { rookFrom, rookTo }, or null.
+  castleRookMove(from, to) {
+    const king = this.pieceAt(from);
+    if (!king || king.t !== 'k') return null;
+    const dr = Math.sign(to.r - from.r), dc = Math.sign(to.c - from.c);
+    if ((dr !== 0) === (dc !== 0)) return null; // must be along a rank or a file
+    if (Math.abs(to.r - from.r) + Math.abs(to.c - from.c) !== 2) return null;
+    for (const distance of [3, 4]) {
+      const r = from.r + dr * distance, c = from.c + dc * distance;
+      if (!inBounds(r, c)) continue;
+      const rook = this.pieceAt({ r, c });
+      if (!rook || rook.t !== 'r' || rook.c !== king.c || rook.moved) continue;
+      let clear = true;
+      for (let i = 1; i < distance; i++) {
+        const rr = from.r + dr * i, cc = from.c + dc * i;
+        if (this.isGapSquare(rr, cc) || this.pieceAt({ r: rr, c: cc })) { clear = false; break; }
+      }
+      if (!clear) continue;
+      return { rookFrom: { r, c }, rookTo: { r: to.r - dr, c: to.c - dc } };
+    }
+    return null;
+  }
+
+  // Moves the king two squares and the rook to the square the king passed over.
+  // Returns false, changing nothing, if this isn't a castle.
+  applyCastle(from, to) {
+    const rookMove = this.castleRookMove(from, to);
+    if (!rookMove) return false;
+    this.movePiece(from, to);
+    this.movePiece(rookMove.rookFrom, rookMove.rookTo);
+    return true;
+  }
+
   slideSection(sr, sc, dry = false) {
     const gr = this.gap.sr, gc = this.gap.sc;
     const r0 = sr * SECTION, c0 = sc * SECTION;

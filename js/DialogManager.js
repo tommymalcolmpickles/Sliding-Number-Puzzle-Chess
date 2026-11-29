@@ -32,7 +32,7 @@ export default class DialogManager {
     this.closeWin.addEventListener('click', () => { this.winDlg.style.display = 'none'; });
     this.resetWin.addEventListener('click', () => {
       this.winDlg.style.display = 'none';
-      this.game.restore(this.game.initialSnap);
+      this.game.reset(); // a full new game, including choosing the gap again
     });
     if (this.closeHowToPlay) {
       this.closeHowToPlay.addEventListener('click', () => {
@@ -49,7 +49,8 @@ export default class DialogManager {
   }
 
   showWinDialog() {
-    this.winMessage.textContent = this.game.winner === 'w' ? 'White wins!' : 'Black wins!';
+    const how = this.game.wonBySlide ? 'Checkmate by slide' : 'Checkmate';
+    this.winMessage.textContent = `${how}: ${this.game.winner === 'w' ? 'White' : 'Black'} wins!`;
     this.winDlg.style.display = 'flex';
   }
 
@@ -138,6 +139,7 @@ export default class DialogManager {
     const explain = `Draw claimed: ${ruleName} repetition (${ordinal(maxOccurrences)} occurrence).`;
     this.game.notation.moves.push(explain);
     this.game.draw = true;
+    this.game.drawReason = 'repetition';
     this.game.notation.appendResultIfNeeded();
     this.game.notation.renderMoves(); // Ensure the notation display is updated
     this.drawDlg.style.display = 'none';
@@ -159,6 +161,7 @@ export default class DialogManager {
 
     // Set the draw flag and update notation
     this.game.draw = true;
+    this.game.drawReason = 'repetition';
     const explain = `Draw by ${ruleName} repetition.`;
     this.game.notation.moves.push(explain);
     this.game.notation.appendResultIfNeeded();

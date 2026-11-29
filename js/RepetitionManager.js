@@ -12,51 +12,65 @@ export default class RepetitionManager {
   }
 
   combinedGameStateKey() {
-    // Combine position key and section key into a single unique identifier
-    const positionKey = this.positionKey();
-    const sectionKey = this.sectionKey();
-    return positionKey + '|' + sectionKey;
+    return this.positionKey();
   }
 
+  // Two positions are the same when all of these match: the pieces on every square, where
+  // the gap is, who is to move, the castling rights, which pawns still have their double
+  // step, the en passant possibility and the ko restriction. Which physical tile is where
+  // doesn't matter, only what the board shows.
   positionKey() {
-    let rows = [];
+    const board = this.game.board;
+    // A king's unmoved status only matters while it still has an unmoved rook to castle with,
+    // and a rook's only while its king is unmoved.
+    const canStillCastle = {};
+    for (const col of ['w', 'b']) {
+      const k = board.findKing(col);
+      const kingUnmoved = !!k && !board.pieceAt(k).moved;
+      let rookUnmoved = false;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = board.pieceAt({ r, c });
+        if (p && p.t === 'r' && p.c === col && !p.moved) rookUnmoved = true;
+      }
+      canStillCastle[col] = kingUnmoved && rookUnmoved;
+    }
+    const rows = [];
     for (let r = 0; r < 8; r++) {
       let row = '';
-      let empty = 0;
       for (let c = 0; c < 8; c++) {
-        const p = this.game.board.pieceAt({ r, c });
-        if (p) {
-          if (empty) { row += empty; empty = 0; }
-          const ch = p.t === 'p' ? 'p' : p.t;
-          row += p.c === 'w' ? ch.toUpperCase() : ch;
-        } else { empty++; }
+        if (board.isGapSquare(r, c)) { row += '*'; continue; }
+        const p = board.pieceAt({ r, c });
+        if (!p) { row += '.'; continue; }
+        row += p.c === 'w' ? p.t.toUpperCase() : p.t;
+        // "'" marks a right that is still alive: castling for kings and rooks,
+        // the double step for pawns
+        const hasRight = p.t === 'p' ? !p.moved : (p.t === 'k' || p.t === 'r') ? (!p.moved && canStillCastle[p.c]) : false;
+        if (hasRight) row += "'";
       }
-      if (empty) row += empty;
       rows.push(row);
     }
     const side = this.game.toMove;
-    const rights = [['w', 3], ['w', -4], ['b', 3], ['b', -4]].map(([col, offset]) => {
-      const k = this.game.board.findKing(col);
-      if (!k) return '-';
-      const kPiece = this.game.board.pieceAt(k);
-      if (kPiece.moved) return '-';
-      const rookCol = k.c + offset;
-      if (!inBounds(k.r, rookCol)) return '-';
-      const rook = this.game.board.pieceAt({ r: k.r, c: rookCol });
-      if (!rook || rook.t !== 'r' || rook.c !== col || rook.moved) return '-';
-      return '1';
-    }).join('');
-    const ep = this.game.moveGenerator.enPassantTarget();
-    return rows.join('/') + ' ' + side + ' ' + rights + ' ' + (ep ? FILES[ep.c] + RANKS[ep.r] : '-');
-  }
 
-  sectionKey() {
-    const arr = [];
-    // Include section IDs
-    for (let sr = 0; sr < 4; sr++) for (let sc = 0; sc < 4; sc++) arr.push(this.game.board.sectionIdAt[sr][sc]);
-    // Include gap position (critical for slide chess repetition detection)
-    arr.push(`gap_${this.game.board.gap.sr}_${this.game.board.gap.sc}`);
-    return arr.join(',');
+    // En passant counts only if the capture can actually be played
+    let epKey = '-';
+    const ep = this.game.enPassantManager.getTarget();
+    if (ep && ep.by !== side) {
+      const dir = side === 'w' ? 1 : -1; // the capturing pawn stands one rank behind the target
+      for (const dc of [-1, 1]) {
+        const from = { r: ep.r + dir, c: ep.c + dc };
+        if (!inBounds(from.r, from.c)) continue;
+        const p = board.pieceAt(from);
+        if (p && p.t === 'p' && p.c === side && this.game.moveGenerator.legalMoves(from).some(m => m.r === ep.r && m.c === ep.c)) {
+          epKey = FILES[ep.c] + RANKS[ep.r];
+        }
+      }
+    }
+
+    // Ko counts only if it actually takes a slide away from the side to move
+    const { ko } = this.game.moveGenerator.legalSlideTargets(side);
+    const koKey = ko.length ? `${ko[0].sr}${ko[0].sc}` : '-';
+
+    return rows.join('/') + ' ' + side + ' ' + epKey + ' ' + koKey;
   }
 
   canClaimDraw() {

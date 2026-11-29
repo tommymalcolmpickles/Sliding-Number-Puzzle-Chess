@@ -84,61 +84,33 @@ export default class InputHandler {
       // Clear any existing slide indicators when clicking in slide mode
       this.game.renderer.clearSlideIndicators();
 
-      const { legal, illegal } = this.game.moveGenerator.legalSlideTargets();
+      const { legal, illegal, ko } = this.game.moveGenerator.legalSlideTargets();
+      const refused = illegal.find(t => t.sr === sr && t.sc === sc);
 
       if (legal.some(t => t.sr === sr && t.sc === sc)) {
         this.game.sel = null;
         this.game.selMoves = [];
         this.game.redraw();
-        // Capture original gap position before slide
-        const originalGap = { sr: this.game.board.gap.sr, sc: this.game.board.gap.sc };
 
-        // Get the slide chain for this origin
+        // Animate first, then let the game apply the slide and end the turn
         const slideChain = this.game.moveGenerator.determineSlideChain(sr, sc);
-
-        // Start multi-slide animation
         this.game.renderer.animateMultiSlide(slideChain, () => {
-          // Animation completed, now update board state
-          this.game.board.multiSlideSection(slideChain);
-
-          // Update enPassantTarget position after slide for all sections in the chain
-          slideChain.forEach(move => {
-            this.game.enPassantManager.updateAfterSlide(move.fromSr, move.fromSc);
-          });
-
-          this.game.promotionManager.handleSlidePromotions(() => {
-            if (this.game.moveGenerator.isKingInCheck(this.game.toMove)) {
-              // Invalid slide promotion - undo the slide
-              this.game.board.gap.sr = originalGap.sr;
-              this.game.board.gap.sc = originalGap.sc;
-              this.game.redraw();
-              return;
-            }
-            // Pass the origin of the slide chain for turn completion
-            this.game.finishTurnAfterSlide({ sr, sc, originalGap, slideChain });
-          });
+          this.game.executeSlide(sr, sc);
         });
-      } else if (illegal.some(t => t.sr === sr && t.sc === sc)) {
+      } else if (ko.some(t => t.sr === sr && t.sc === sc)) {
+        this.game.dialogManager.showIllegalSlideDialog(STRINGS.REFUSAL_KO);
+      } else if (refused) {
         const sectionNum = secIndex(sr, sc);
-        const reason = `Sliding section ${sectionNum} would put your king in check.`;
+        const reason = refused.reason === 'promotion'
+          ? `Sliding section ${sectionNum} would promote a pawn, and one of the pieces it could become would check your king.`
+          : `Sliding section ${sectionNum} would put your king in check.`;
         this.game.dialogManager.showIllegalSlideDialog(reason);
       } else {
-        // Check if this is a valid origin from our new multi-slide system
-        const validOrigins = this.game.moveGenerator.findValidSlideOrigins();
-        const isValidOrigin = validOrigins.some(origin => origin.sr === sr && origin.sc === sc);
-
-        if (isValidOrigin) {
-          // This is a valid multi-slide origin but it's not in the legal list (must be illegal)
-          const sectionNum = secIndex(sr, sc);
-          const reason = `Sliding section ${sectionNum} would put your king in check.`;
-          this.game.dialogManager.showIllegalSlideDialog(reason);
-        } else {
-          // Clicked on a section that's not a valid slide origin - switch back to move mode
-          this.game.mode = STRINGS.MODE_MOVE;
-          this.game.sel = null;
-          this.game.selMoves = [];
-          this.game.redraw();
-        }
+        // Clicked on a section that's not a valid slide origin - switch back to move mode
+        this.game.mode = STRINGS.MODE_MOVE;
+        this.game.sel = null;
+        this.game.selMoves = [];
+        this.game.redraw();
       }
     }
   }
