@@ -1,4 +1,4 @@
-import { GLYPH, opponent, sqName, secIndex } from './Constants.js';
+import { GLYPH, opponent, sqName, secIndex, VERSION, RULES_ID } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class Notation {
@@ -243,9 +243,41 @@ export default class Notation {
     this.elements.movesText.textContent = this.plainMoves.join(' ');
   }
 
-  copyLogToClipboard() {
-    const text = this.plainMoves.join(' ');
-    navigator.clipboard.writeText(text);
+  // The whole game as text: a header that says which game, rules, starting gap and build
+  // this is, then the moves. With the header, a record can be replayed and compared.
+  fullRecord() {
+    const g = this.game;
+    const result = g.winner === 'w' ? STRINGS.RESULT_WHITE_WINS : g.winner === 'b' ? STRINGS.RESULT_BLACK_WINS : g.draw ? STRINGS.RESULT_DRAW : '*';
+    const termination = g.winner ? (g.wonBySlide ? 'Checkmate by slide' : 'Checkmate')
+      : g.draw ? (g.drawReason === 'stalemate' ? 'Stalemate' : 'Threefold repetition')
+      : 'Unfinished';
+    const now = new Date();
+    const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+    const startGap = g.startGap || '?';
+    const header = [
+      ['Event', 'Casual game'],
+      ['Date', date],
+      ['Variant', 'Sliding Number Puzzle Chess'],
+      ['Rules', RULES_ID],
+      ['GapStart', startGap],
+      ['Build', 'v' + VERSION],
+      ['Result', result],
+      ['Termination', termination],
+    ].map(([tag, value]) => `[${tag} "${value}"]`).join('\n');
+    const moves = this.plainMoves.join(' ') + (result === '*' ? (this.plainMoves.length ? ' *' : '*') : '');
+    return header + '\n\n' + moves + '\n';
+  }
+
+  // Copies the full record. Resolves to true if the clipboard took it, false if the
+  // browser refused (the caller then shows the text for copying by hand).
+  async copyLogToClipboard() {
+    const text = this.fullRecord();
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   snapshot() {

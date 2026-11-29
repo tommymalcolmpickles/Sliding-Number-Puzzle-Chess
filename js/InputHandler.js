@@ -9,8 +9,8 @@ export default class InputHandler {
     this.copyBtn = elements.copyLog;
     this.soundToggleBtn = elements.soundToggle;
     this.boardElement.addEventListener('click', (evt) => this.onBoardClick(evt));
-    this.resetBtn.addEventListener('click', () => this.game.reset());
-    this.copyBtn.addEventListener('click', () => this.game.notation.copyLogToClipboard());
+    this.resetBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.onResetClick(); });
+    this.copyBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.onCopyClick(); });
     this.soundToggleBtn.addEventListener('click', () => this.toggleSound());
 
     // Initialize sound toggle button state
@@ -115,10 +115,31 @@ export default class InputHandler {
     }
   }
 
+  // Reset throws the game away, so ask first when a game is in progress
+  onResetClick() {
+    const inProgress = this.game.notation.plainMoves.length > 0 && !this.game.winner && !this.game.draw;
+    if (inProgress && typeof window.confirm === 'function' && !window.confirm(STRINGS.CONFIRM_RESET)) return;
+    this.game.reset();
+  }
+
+  // Copy the game record and say that it happened
+  async onCopyClick() {
+    const copied = await this.game.notation.copyLogToClipboard();
+    if (copied) {
+      this.copyBtn.textContent = STRINGS.BUTTON_COPIED;
+      clearTimeout(this.copyLabelTimer);
+      this.copyLabelTimer = setTimeout(() => { this.copyBtn.textContent = STRINGS.BUTTON_COPY; }, 1500);
+    } else if (typeof window.prompt === 'function') {
+      // The browser refused clipboard access: show the record so it can be copied by hand
+      window.prompt(STRINGS.PROMPT_COPY_MANUALLY, this.game.notation.fullRecord());
+    }
+  }
+
   async toggleSound() {
     // Resume audio context on user gesture (required for HTTPS sites like GitHub Pages)
     await this.game.audioManager.resume();
     const isEnabled = this.game.audioManager.toggleSound();
+    if (isEnabled) this.game.audioManager.playClick(); // confirms that sound is back on
     this.updateSoundToggleButton();
   }
 

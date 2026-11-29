@@ -1,4 +1,4 @@
-import { SIZE, N, SQ, SECTION, getVar, GLYPH, squareToSection, clone, secIndex, SLIDE_ANIMATION_DURATION, FILES } from './Constants.js';
+import { SIZE, N, SQ, SECTION, getVar, GLYPH, squareToSection, clone, secIndex, slideDuration, FILES } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class Renderer {
@@ -432,8 +432,9 @@ export default class Renderer {
     // Set sliding state
     this.game.isSliding = true;
 
-    // Play slide sound
-    this.game.audioManager.playSlide();
+    // Play the slide sound: one voice per moving block
+    this.game.audioManager.playSlide(slideChain.length);
+    const duration = slideDuration(slideChain.length);
 
     // Get SVG dimensions for dynamic calculations
     const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
@@ -547,10 +548,10 @@ export default class Renderer {
 
     const animate = () => {
       const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / SLIDE_ANIMATION_DURATION, 1);
+      const progress = Math.min(elapsed / duration, 1);
 
-      // Use easing function for smooth animation
-      const easedProgress = this.easeInOutQuad(progress);
+      // Ease out: a push that settles
+      const easedProgress = this.easeOutCubic(progress);
 
       // Update position of each animated element
       animatedElements.forEach(({ element, startX, startY, endX, endY }) => {
@@ -577,6 +578,9 @@ export default class Renderer {
 
         // Restore normal section labels after animation
         this.drawSectionLabels(this.game);
+
+        // The blocks have arrived
+        this.game.audioManager.playLanding();
 
         // Call callback to update board state and redraw
         if (callback) {
@@ -715,6 +719,10 @@ export default class Renderer {
   }
 
   // Easing function for smooth animation
+  easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
   easeInOutQuad(t) {
     return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   }

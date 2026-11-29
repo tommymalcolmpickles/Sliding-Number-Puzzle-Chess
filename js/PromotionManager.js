@@ -44,6 +44,7 @@ export default class PromotionManager {
     // Addressed to the pawn's owner, who may not be the player who just acted
     this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes`;
     this.promoHint.textContent = 'Choose the piece:';
+    this.game.audioManager.playPrompt();
     const pieces = ['q', 'r', 'b', 'n'];
     for (const t of pieces) {
       const btn = document.createElement('button');

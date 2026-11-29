@@ -1,0 +1,21 @@
+# Runs the rules tests on every push and pull request.
+# The rule for this project: nothing goes to main unless these pass.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the tests
+        run: node --test "tests/*.test.mjs"

@@ -8,7 +8,7 @@ import Notation from './Notation.js';
 import EnPassantManager from './EnPassantManager.js';
 import RepetitionManager from './RepetitionManager.js';
 import AudioManager from './AudioManager.js';
-import { opponent, GLYPH } from './Constants.js';
+import { opponent, GLYPH, blockName } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class Game {
@@ -195,11 +195,16 @@ export default class Game {
     if (this.winner) {
       this.notation.appendResultIfNeeded();
       this.dialogManager.showWinDialog();
+      this.audioManager.playEnd();
     } else if (this.draw) {
       this.notation.appendResultIfNeeded();
       if (this.drawReason === 'stalemate') {
         this.dialogManager.showStalemateDialog();
       }
+      this.audioManager.playEnd();
+    } else if (this.check) {
+      // The action gave check: a bright accent on top of its own sound
+      this.audioManager.playCheck();
     }
     this.redraw();
   }
@@ -273,6 +278,7 @@ export default class Game {
 
     // Check for capture before making the move
     const capturedPiece = this.board.pieceAt(to);
+    let wasCapture = !!capturedPiece; // decides which sound the move makes
     if (capturedPiece) {
       // Clone the piece to avoid reference issues
       const pieceCopy = { ...capturedPiece };
@@ -290,6 +296,7 @@ export default class Game {
     if (p.t === 'p' && to.c !== from.c && !this.board.pieceAt(to)) {
       const enPassantCapture = this.enPassantManager.handleCapture(to, p.c);
       if (enPassantCapture) {
+        wasCapture = true;
         // Clone the piece to avoid reference issues
         const pieceCopy = { ...enPassantCapture };
         this.capturedPieces[p.c].push(pieceCopy);
@@ -329,7 +336,7 @@ export default class Game {
         this.notation.appendMove.bind(this.notation)(preMoveBoardSnap);
 
         // Play move sound effect
-        this.audioManager.playTap();
+        this.audioManager.playMove({ capture: wasCapture, castle: isCastle });
 
         this.finishTurnAfterMove();
       });
@@ -338,7 +345,7 @@ export default class Game {
     this.notation.appendMove.bind(this.notation)(preMoveBoardSnap);
 
     // Play move sound effect
-    this.audioManager.playTap();
+    this.audioManager.playMove({ capture: wasCapture, castle: isCastle });
 
     return true;
   }
@@ -502,6 +509,8 @@ export default class Game {
 
     // Mark gap as selected and allow game to start
     this.gapSelected = true;
+    // Where the gap started ("e3" or "e5"), for the game record
+    this.startGap = blockName(this.board.gap.sr, this.board.gap.sc);
 
     // Start recording repetition counts now that the gap is chosen.
     // The starting position counts as its first appearance.

@@ -60,6 +60,9 @@ export const STRINGS = {
   BUTTON_RIGHT_HAND: 'Right Hand',
   BUTTON_RESET: 'Reset',
   BUTTON_COPY: 'Copy',
+  BUTTON_COPIED: 'Copied ✓',
+  CONFIRM_RESET: 'Abandon this game and start a new one?',
+  PROMPT_COPY_MANUALLY: 'Copy the game record:',
 
   // Game state
   GAME_STATE_TO_MOVE_WHITE: 'White to move',
@@ -108,5 +111,5 @@ export const STRINGS = {
   // Game results
   RESULT_WHITE_WINS: '1-0',
   RESULT_BLACK_WINS: '0-1',
-  RESULT_DRAW: '½-½',
+  RESULT_DRAW: '1/2-1/2',
 };

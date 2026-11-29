@@ -34,7 +34,28 @@ test('stalemate: no legal move and no legal slide, and not in check', () => {
   assert.equal(g.winner, null);
   assert.equal(g.draw, true, boardText(g));
   assert.equal(g.drawReason, 'stalemate');
-  assert.match(record(g), /½-½$/);
+  assert.ok(record(g).endsWith('1/2-1/2'), record(g));
+});
+
+test('the copied record starts with a header that makes it replayable', () => {
+  const g = makeGame({ gap: 'e5' });
+  move(g, 'e2', 'e4');
+  const unfinished = g.notation.fullRecord();
+  assert.match(unfinished, /\[Variant "Sliding Number Puzzle Chess"\]/);
+  assert.match(unfinished, /\[Rules "canon-ko"\]/);
+  assert.match(unfinished, /\[GapStart "e5"\]/);
+  assert.match(unfinished, /\[Build "v\d+\.\d+\.\d+"\]/);
+  assert.match(unfinished, /\[Result "\*"\]/);
+  assert.match(unfinished, /\[Termination "Unfinished"\]/);
+  assert.ok(unfinished.trimEnd().endsWith('1.e4 *'), unfinished);
+
+  const mate = makeGame({ pieces: 'wK*a5 wQ*e1 bK*a3', gap: 'a1' });
+  slide(mate, 'a5');
+  const finished = mate.notation.fullRecord();
+  assert.match(finished, /\[Result "1-0"\]/);
+  assert.match(finished, /\[Termination "Checkmate by slide"\]/);
+  assert.match(finished, /\[GapStart "a1"\]/, 'the gap where the game started, not where it is now');
+  assert.ok(finished.trimEnd().endsWith('# 1-0'), finished);
 });
 
 // ---------- The record ----------

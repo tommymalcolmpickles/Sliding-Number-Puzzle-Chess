@@ -1,0 +1,6 @@
+# Local notes and data that must not be published
+redditthread.json
+.claude/settings.local.json
+
+# Local tooling
+node_modules/

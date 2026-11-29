@@ -78,14 +78,32 @@
     font-weight: 600;
     margin: 0;
     text-decoration: none;
-    transition: all 0.2s ease;
-    cursor: pointer;
   }
 
-  .page-header a:hover h1 {
-    background: var(--ui);
-    border-color: var(--accent);
-    transform: translateY(-1px);
+  /* Says how the game is played, right under the title */
+  .tagline {
+    margin: 8px 0 0 0;
+    font-size: 14px;
+    color: #cbd5e0;
+  }
+
+  /* ===== Footer ===== */
+  .page-footer {
+    max-width: 800px;
+    margin: 18px auto 14px auto;
+    padding: 0 12px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #9fb3d9;
+  }
+
+  .page-footer p {
+    margin: 4px 0;
+  }
+
+  .page-footer a {
+    color: var(--accent);
   }
 
   .how-to-play-btn {

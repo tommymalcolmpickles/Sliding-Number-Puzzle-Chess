@@ -1,5 +1,9 @@
 # Sliding Number Puzzle Chess Variant
 
+*Chess, but the board is a sliding puzzle. Each turn: move a piece, or shove a whole 2×2 block (king, bodyguards and all) into the gap.*
+
+**[Play it here](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/)** · Two players, one device · Free forever, no ads, no accounts, no tracking · Based on [xkcd #3139](https://xkcd.com/3139/) · by [u/MrTommyPickles](https://www.reddit.com/user/MrTommyPickles)
+
 ## Table of Contents
 
 - [Rules for Sliding Number Puzzle Chess Variant](#rules-for-sliding-number-puzzle-chess-variant)
@@ -144,8 +148,7 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 - Example: If the gap is in section 11, single slides come from sections 7, 10, 12 or 15, and multi-slides from sections 3 and 9 (if they don't cause check).
 
 #### Multi-Slide
-- Move a section two or three steps away in the same row/column, shifting all sections between it and the gap one position toward the gap simultaneously. The gap moves to the starting section's position. (Special thanks to u/
-TooLateForMeTF for the idea)
+- Move a section two or three steps away in the same row/column, shifting all sections between it and the gap one position toward the gap simultaneously. The gap moves to the starting section's position. (Special thanks to u/TooLateForMeTF for the idea.)
 
 #### Strategic Impact
 
@@ -177,16 +180,19 @@ TooLateForMeTF for the idea)
 
 #### Move Notation
 
-- Uses standard algebraic notation for piece moves (e.g., Nf3, exd5, O-O for castling).
+- Uses standard algebraic notation for piece moves (e.g., Nf3, exd5, e8=Q), with + for check and # for checkmate.
+- O-O and O-O-O are the standard castles (king e1 to g1 or c1, e8 to g8 or c8). Any other castle, vertical or mirrored, is written as the king's two-square move, e.g. Ke1-e3.
 
 #### Slide Notation
 
 - Slides are denoted with brackets and an arrow: [section number] followed by ↑, ↓, ←, or →.
 - Example: "[11]↑" means section 11 slides upward into the gap.
+- A slide that gives check or checkmate gets + or #. A slide that promotes a pawn names the square and the piece, e.g. "[11]↓=e1N".
 
 #### Game Record
 
-- Moves and slides are recorded sequentially (e.g., "1. e4 [11]↑ 1…d5 [7]↓").
+- Each turn is one action, a move or a slide, and the record lists them in order (e.g., "1.e4 d5 2.[11]↑ Nf6"), ending with the result: 1-0, 0-1 or 1/2-1/2.
+- The Copy button copies the record with a header that says where the gap started, which rules and which version of the game were used, the result and how the game ended.
 
 ## Game Instructions
 
@@ -222,7 +228,7 @@ TooLateForMeTF for the idea)
 
 #### Notation Log
 
-- Below the board, a record of moves and slides is shown in algebraic notation (e.g., "1. e4 [11]↑ 1…d5 [7]↓").
+- Below the board, a record of moves and slides is shown in algebraic notation (e.g., "1.e4 d5 2.[11]↑ Nf6").
 - Players can copy the notation to the clipboard by clicking a "Copy" button or reset the game by clicking a "Reset" button.
 
 ### Making a Move
@@ -297,3 +303,38 @@ TooLateForMeTF for the idea)
 
 - Use the "Copy" button to save the game record for analysis or sharing.
 - Use the "Reset" button to start a new game.
+
+## Design Notes
+
+- **One action per turn.** An early prototype allowed a move *and* a slide each turn. It favoured White too much, so each turn is now one or the other, and the tension is what each option costs you.
+- **Why ko.** Without it, every slide could be exactly undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike.
+- **Why multi-slide.** It's the real sliding-puzzle push: a whole row or column of tiles moves at once. Suggested by u/TooLateForMeTF.
+- **What stays chess.** Every standard rule holds, blocks never change a square's colour, and the starting position is the real one.
+- **The rules are tested.** Run `npm test` (Node 20 or newer, nothing to install). The tests cover castling in every direction, en passant, sliding, ko, promotion by slide, endings, repetition and the game record, and they pin the number of legal actions from set positions so a change to the rules can't slip in unnoticed.
+
+## Running It Locally
+
+The game is a static page with no dependencies and no build step. Browsers won't load its scripts from a file, so serve it:
+
+```
+npm start
+```
+
+Then open http://localhost:8080.
+
+## Credits
+
+- Based on [xkcd #3139 "Chess Variant"](https://xkcd.com/3139/) by Randall Munroe. This is an unofficial fan project, not affiliated with xkcd.
+- Multi-slide idea: u/TooLateForMeTF.
+- Sounds: [Kenney](https://kenney.nl), CC0. See `LICENSES/`.
+- Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). Pull requests are not accepted.
+
+## Privacy
+
+The game is free forever, with no tracking, no accounts and no ads. It stores nothing and sends nothing. The host, GitHub Pages, logs IP addresses for security.
+
+## Copyright
+
+Copyright © 2025–2026 MrTommyPickles. All rights reserved. See `LICENSE`.
+
+Third-party assets are licensed separately; see `LICENSES/`.

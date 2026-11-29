@@ -57,6 +57,7 @@ export default class DialogManager {
   showIllegalSlideDialog(reason) {
     this.illegalSlideReason.textContent = reason;
     this.illegalSlideDlg.style.display = 'flex';
+    this.game.audioManager.playRefusal();
   }
 
   initializeTableOfContents() {

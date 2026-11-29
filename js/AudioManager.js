@@ -1,132 +1,125 @@
-import { SOUND_DELAY } from './Constants.js';
+// Sound. Every game event has its own sound, so a player can tell a move from a capture
+// from a check without looking. Sound is never required: each one has a visible equivalent.
+//
+// The files are small mono WAVs in assets/sounds/, built from Kenney's CC0 sounds by
+// tools/convert-sounds.mjs (leading silence already removed). Volumes are the starting
+// levels chosen on the soundboard.
+const SOUND_FILES = {
+  'move-1': 0.34, 'move-2': 0.33,                           // light wood, two takes in turn
+  'capture-1': 0.42, 'capture-2': 0.35, 'capture-3': 0.35,  // book thump, three takes in rotation
+  check: 0.43,                                              // glass tink, layered on the move
+  slide: 0.37,                                              // plate slide, one voice per moving block
+  land: 0.57,                                               // chip clack when the blocks seat
+  refuse: 0.23,                                             // soft error blip
+  prompt: 0.26,                                             // "your choice, please"
+  end: 0.75,                                                // neutral jingle: both players share the device
+  click: 0.10,                                              // buttons
+};
 
 export default class AudioManager {
   constructor() {
     this.audioContext = null;
-    this.tapBuffer = null;
-    this.slideBuffer = null;
+    this.buffers = {};
     this.isInitialized = false;
+    this.initializing = null;
     this.soundEnabled = true;
-    this.tapGainNode = null;
-    this.slideGainNode = null;
-    this.tapVolume = 0.8; // Louder tap sound
-    this.slideVolume = 0.3; // Softer slide sound
+    this.moveTake = 0;
+    this.captureTake = 0;
   }
 
-  async initialize() {
-    if (this.isInitialized) return;
-
-    try {
-      // Create audio context
-      this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-      // Load both audio files in parallel
-      const [tapResponse, slideResponse] = await Promise.all([
-        fetch('./js/tap.wav'),
-        fetch('./js/slide.wav')
-      ]);
-
-      if (!tapResponse.ok || !slideResponse.ok) {
-        throw new Error(`HTTP error! tap: ${tapResponse.status}, slide: ${slideResponse.status}`);
+  // Creates the audio context and loads every sound. Browsers only allow audio after a
+  // tap or click, so main.js calls this on the first one; the sounds are then ready
+  // before the first move.
+  initialize() {
+    if (this.isInitialized) return Promise.resolve();
+    if (this.initializing) return this.initializing;
+    this.initializing = (async () => {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return; // no audio support: stay silent
+        this.audioContext = new Ctx();
+        await Promise.all(Object.keys(SOUND_FILES).map(async (name) => {
+          try {
+            const response = await fetch(`./assets/sounds/${name}.wav`);
+            if (!response.ok) return;
+            this.buffers[name] = await this.audioContext.decodeAudioData(await response.arrayBuffer());
+          } catch (error) {
+            // One missing sound must not silence the rest
+          }
+        }));
+        this.isInitialized = true;
+      } catch (error) {
+        this.isInitialized = false;
+      } finally {
+        this.initializing = null;
       }
+    })();
+    return this.initializing;
+  }
 
-      const [tapArrayBuffer, slideArrayBuffer] = await Promise.all([
-        tapResponse.arrayBuffer(),
-        slideResponse.arrayBuffer()
-      ]);
-
-      [this.tapBuffer, this.slideBuffer] = await Promise.all([
-        this.audioContext.decodeAudioData(tapArrayBuffer.slice()),
-        this.audioContext.decodeAudioData(slideArrayBuffer.slice())
-      ]);
-
-      // Create gain nodes for volume control
-      this.tapGainNode = this.audioContext.createGain();
-      this.slideGainNode = this.audioContext.createGain();
-      this.tapGainNode.gain.value = this.tapVolume;
-      this.slideGainNode.gain.value = this.slideVolume;
-
-      this.isInitialized = true;
+  // Plays one sound. delayMs schedules it on the audio clock, so layered sounds stay in
+  // step. rate changes the pitch slightly (1 = as recorded).
+  async play(name, { delayMs = 0, rate = 1, volume = SOUND_FILES[name] } = {}) {
+    if (!this.soundEnabled) return;
+    if (!this.isInitialized) await this.initialize();
+    const buffer = this.buffers[name];
+    if (!this.isInitialized || !this.audioContext || !buffer) return;
+    try {
+      if (this.audioContext.state === 'suspended') await this.audioContext.resume();
+      const source = this.audioContext.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      const gain = this.audioContext.createGain();
+      gain.gain.value = volume;
+      source.connect(gain);
+      gain.connect(this.audioContext.destination);
+      source.start(this.audioContext.currentTime + delayMs / 1000);
     } catch (error) {
-      this.isInitialized = false;
+      // A sound that fails to play is not worth interrupting the game for
     }
   }
 
-  async playTap() {
-    if (!this.soundEnabled) return;
-
-    if (!this.isInitialized) {
-      await this.initialize();
-    }
-
-    if (!this.isInitialized || !this.audioContext || !this.tapBuffer || !this.tapGainNode) {
+  // A piece was moved. Captures get the heavier sound; castling is two taps (king, then rook).
+  playMove({ capture = false, castle = false } = {}) {
+    if (capture) {
+      this.captureTake = (this.captureTake % 3) + 1;
+      this.play(`capture-${this.captureTake}`);
       return;
     }
-
-    try {
-      // Resume audio context if suspended (required by some browsers)
-      if (this.audioContext.state === 'suspended') {
-        await this.audioContext.resume();
-      }
-
-      // Apply sound delay - negative values play immediately
-      const delay = Math.max(0, SOUND_DELAY);
-
-      setTimeout(() => {
-        try {
-          // Create and play the sound with volume control
-          const source = this.audioContext.createBufferSource();
-          source.buffer = this.tapBuffer;
-          source.connect(this.tapGainNode);
-          this.tapGainNode.connect(this.audioContext.destination);
-          source.start(0);
-        } catch (playError) {
-          // Failed to play tap sound
-        }
-      }, delay);
-    } catch (error) {
-      // Try to reinitialize on next play attempt
-      this.isInitialized = false;
+    this.moveTake = (this.moveTake % 2) + 1;
+    this.play(`move-${this.moveTake}`);
+    if (castle) {
+      this.moveTake = (this.moveTake % 2) + 1;
+      this.play(`move-${this.moveTake}`, { delayMs: 70 });
     }
   }
 
-  async playSlide() {
-    if (!this.soundEnabled) return;
-
-    if (!this.isInitialized) {
-      await this.initialize();
-    }
-
-    if (!this.isInitialized || !this.audioContext || !this.slideBuffer || !this.slideGainNode) {
-      return;
-    }
-
-    try {
-      // Resume audio context if suspended (required by some browsers)
-      if (this.audioContext.state === 'suspended') {
-        await this.audioContext.resume();
-      }
-
-      // Apply sound delay - negative values play immediately
-      const delay = Math.max(0, SOUND_DELAY);
-
-      setTimeout(() => {
-        try {
-          // Create and play the sound with volume control
-          const source = this.audioContext.createBufferSource();
-          source.buffer = this.slideBuffer;
-          source.connect(this.slideGainNode);
-          this.slideGainNode.connect(this.audioContext.destination);
-          source.start(0);
-        } catch (playError) {
-          // Failed to play slide sound
-        }
-      }, delay);
-    } catch (error) {
-      // Try to reinitialize on next play attempt
-      this.isInitialized = false;
-    }
+  // The action just played gave check: a bright accent just after its own sound.
+  playCheck() {
+    this.play('check', { delayMs: 15 });
   }
+
+  // Blocks start to slide: one voice per moving block, 60 ms apart. Each extra voice is
+  // pitched a little lower, so identical copies don't blur into each other.
+  playSlide(blocks = 1) {
+    const rates = [1.0, 0.96, 0.92];
+    for (let i = 0; i < blocks; i++) this.play('slide', { delayMs: i * 60, rate: rates[i] || 0.92 });
+  }
+
+  // The blocks have arrived.
+  playLanding() { this.play('land'); }
+
+  // An action was refused (an illegal or ko-forbidden slide).
+  playRefusal() { this.play('refuse'); }
+
+  // A player is asked to choose a promotion piece.
+  playPrompt() { this.play('prompt'); }
+
+  // The game is over, by any result. It follows the last action's own sound.
+  playEnd() { this.play('end', { delayMs: 500 }); }
+
+  // A button was pressed.
+  playClick() { this.play('click'); }
 
   // Toggle sound on/off
   toggleSound() {
@@ -154,29 +147,4 @@ export default class AudioManager {
       }
     }
   }
-
-  // Set tap volume (0.0 to 1.0)
-  setTapVolume(volume) {
-    this.tapVolume = Math.max(0, Math.min(1, volume));
-    if (this.tapGainNode) {
-      this.tapGainNode.gain.value = this.tapVolume;
-    }
-  }
-
-  // Set slide volume (0.0 to 1.0)
-  setSlideVolume(volume) {
-    this.slideVolume = Math.max(0, Math.min(1, volume));
-    if (this.slideGainNode) {
-      this.slideGainNode.gain.value = this.slideVolume;
-    }
-  }
-
-  // Get current volumes
-  getVolumes() {
-    return {
-      tap: this.tapVolume,
-      slide: this.slideVolume
-    };
-  }
-
 }

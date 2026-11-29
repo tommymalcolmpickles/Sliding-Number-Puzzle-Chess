@@ -71,7 +71,7 @@ export function makeGame({ pieces = null, gap = 'e3', toMove = 'w' } = {}) {
   const dm = Object.create(DialogManager.prototype);
   Object.assign(dm, { game: g, drawDlg: el(), drawReasons: el(), confirmDraw: el(), winDlg: el(), winMessage: el(), declinedDraws: new Map() });
   g.dialogManager = dm;
-  g.audioManager = { playTap() {}, playSlide() {} };
+  g.audioManager = new Proxy({}, { get: () => () => {} }); // every sound call is a no-op
   g.redraw = () => {};
   g.updateCapturedPiecesDisplay = () => {};
   g.elements = {};
@@ -80,6 +80,7 @@ export function makeGame({ pieces = null, gap = 'e3', toMove = 'w' } = {}) {
   g.board.sectionIdAt = Array.from({ length: 4 }, (_, a) => Array.from({ length: 4 }, (_, b) => secIndex(a, b)));
   g.board.sectionIdAt[sr][sc] = 0;
   g.board.gap = { sr, sc };
+  g.startGap = gap;
   if (pieces !== null) {
     g.board.board = Array.from({ length: 8 }, () => Array(8).fill(null));
     for (const tok of pieces.trim().split(/\s+/)) {

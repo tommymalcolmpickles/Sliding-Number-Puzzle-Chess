@@ -56,6 +56,16 @@ await evaluate(`
 
 const report = {};
 report.startDialog = await evaluate(`__shown('handSelectionDlg')`);
+// Every sound file must load and decode in this browser
+report.soundsDecoded = await evaluate(`(async () => {
+  const names = ['move-1','move-2','capture-1','capture-2','capture-3','check','slide','land','refuse','prompt','end','click'];
+  const ctx = new OfflineAudioContext(1, 44100, 44100);
+  let ok = 0;
+  for (const n of names) {
+    try { const r = await fetch('assets/sounds/' + n + '.wav'); if (r.ok) { await ctx.decodeAudioData(await r.arrayBuffer()); ok++; } } catch (e) {}
+  }
+  return ok + ' of ' + names.length;
+})()`);
 await evaluate(`__click('leftHandBtn')`); await sleep(200);
 report.gapMessage = await evaluate(`__text('gapResultMessage')`);
 await evaluate(`__click('confirmGapBtn')`); await sleep(200);

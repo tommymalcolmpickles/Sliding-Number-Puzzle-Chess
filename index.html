@@ -4,16 +4,27 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sliding Number Puzzle Chess</title>
+  <meta name="description" content="Chess, but the board is a sliding puzzle. Each turn: move a piece, or shove a whole 2×2 block (king, bodyguards and all) into the gap." />
+  <meta property="og:title" content="Sliding Number Puzzle Chess" />
+  <meta property="og:description" content="Chess, but the board is a sliding puzzle. Each turn: move a piece, or shove a whole 2×2 block (king, bodyguards and all) into the gap." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/" />
+  <meta property="og:image" content="https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/assets/preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A chessboard cut into 2×2 blocks with one block missing. Arrows show which blocks can slide into the gap." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" />
   <link rel="stylesheet" href="chess.css" />
 </head>
 <body>
   <header class="page-header">
     <div class="title-wrapper">
-      <a href="https://xkcd.com/3139/" target="_blank" rel="noopener noreferrer" class="title-link">
       <h1>Sliding Number Puzzle Chess</h1>
-    </a>
       <button id="howToPlayBtn" class="btn how-to-play-btn">How to Play</button>
     </div>
+    <p class="tagline">Two players, one device</p>
   </header>
 
   <div class="app">
@@ -79,6 +90,12 @@
 
   </div>
 
+  <footer class="page-footer">
+    <p>Based on <a href="https://xkcd.com/3139/" target="_blank" rel="noopener noreferrer">xkcd #3139 &ldquo;Chess Variant&rdquo;</a> by Randall Munroe. An unofficial fan project, not affiliated with xkcd.</p>
+    <p>Multi-slide idea: u/TooLateForMeTF &middot; Sounds: <a href="https://kenney.nl" target="_blank" rel="noopener noreferrer">Kenney</a> (CC0) &middot; No tracking, no accounts, no ads</p>
+    <p>by <a href="https://www.reddit.com/user/MrTommyPickles" target="_blank" rel="noopener noreferrer">u/MrTommyPickles</a> &middot; &copy; 2025&ndash;2026 MrTommyPickles. All rights reserved. &middot; <a href="https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues" target="_blank" rel="noopener noreferrer">Report a rules bug</a> &middot; <span id="version"></span></p>
+  </footer>
+
   <!-- Promotion dialog -->
   <div class="promo" id="promo" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); z-index:20;">
     <div class="card" style="background:#0f1220; border:1px solid #2a2f45; padding:14px; border-radius:14px; width:min(460px,92vw);">
@@ -92,6 +109,7 @@
   <!-- Hand selection dialog -->
   <div id="handSelectionDlg" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.8); z-index:40;">
     <div class="card" style="background:#0f1220; border:1px solid #2a2f45; padding:20px; border-radius:14px; width:min(480px,90vw); text-align:center;">
+      <p style="margin:0 0 14px; font-size:14px; color:#cbd5e0;"><strong>Two players, one device.</strong> Playing alone? You control both sides.</p>
       <h3 style="margin:0 0 16px; color:#eef2ff;">Choose a Hand</h3>
       <div class="row" style="gap:16px; justify-content:center;">
         <button id="leftHandBtn" class="btn" style="min-width:120px;">Left Hand</button>

@@ -3,10 +3,14 @@ export const N = 8;
 export const SQ = SIZE / N;
 export const SECTION = 2;
 export const MAX_HISTORY = 50;
-export const SOUND_DELAY = 0; // Sound delay in milliseconds (can be negative to play early)
-export const SLIDE_ANIMATION_DURATION = 600; // Slide animation duration in milliseconds
+// How long a slide takes, in milliseconds: a quick push, a little longer for each extra block
+export function slideDuration(blocks) { return 320 + 60 * (Math.max(1, blocks) - 1); }
 export const GLYPH = { w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' }, b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' } };
 export const FILES = 'abcdefgh';
+// The version shown in the footer and written into copied game records
+export const VERSION = '1.1.0';
+// The name written into game records for the standard rules (the comic's rules, multi-slide and ko)
+export const RULES_ID = 'canon-ko';
 export const RANKS = '87654321';
 
 export function clone(o, depth = 0, maxDepth = 50) {
@@ -39,6 +43,8 @@ export function clone(o, depth = 0, maxDepth = 50) {
 }
 
 export function secIndex(sr, sc) { return sr * 4 + sc + 1; }
+// A block (2x2 section) is named by its lower-left square from White's side: a1, c1 ... g7
+export function blockName(sr, sc) { return FILES[sc * 2] + (7 - sr * 2); }
 export function squareToSection(r, c) { return { sr: Math.floor(r / SECTION), sc: Math.floor(c / SECTION) }; }
 export function sqName(r, c) { return FILES[c] + RANKS[r]; }
 export function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }

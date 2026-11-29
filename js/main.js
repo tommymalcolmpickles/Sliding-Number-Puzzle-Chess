@@ -1,5 +1,6 @@
 import Game from './Game.js';
 import { STRINGS } from './Strings.js';
+import { VERSION } from './Constants.js';
 
 function startGame() {
   const elements = {
@@ -53,6 +54,13 @@ function startGame() {
       game.dialogManager.showHowToPlayDialog();
     });
   }
+
+  // Browsers only allow audio after a tap or click. Load the sounds on the first one,
+  // so they are ready before the first move.
+  document.addEventListener('pointerdown', () => { game.audioManager.initialize(); }, { once: true });
+
+  const versionEl = document.getElementById('version');
+  if (versionEl) versionEl.textContent = 'v' + VERSION;
 
   game.start();
 }
