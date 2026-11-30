@@ -2,9 +2,10 @@
   "name": "sliding-number-puzzle-chess",
   "private": true,
   "type": "module",
-  "description": "Chess on a board that is a sliding puzzle. No dependencies and no build step: this file only names the test command.",
+  "description": "Chess on a board that is a sliding puzzle. No dependencies and no build step: this file only names the commands.",
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "start": "node tools/serve.mjs"
+    "start": "node tools/serve.mjs",
+    "howto": "node tools/build-howto.mjs"
   }
 }

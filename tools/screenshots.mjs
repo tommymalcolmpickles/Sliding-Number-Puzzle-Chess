@@ -1,5 +1,5 @@
 // Takes screenshots of the game's screens in headless Chrome, for checking layout by eye:
-// the New game card, the board in play, the end card, and the replay view, each at a
+// the New game card, the board in play, How to Play, the end card, and the replay view, each at a
 // desktop and a phone size.
 //
 //   node tools/serve.mjs                       (in another terminal)
@@ -55,6 +55,11 @@ for (const [label, width, height, mobile] of sizes) {
   await evaluate(`['d4', 'd5', 'Nc3', 'Nc6', 'Bf4', 'Bf5', 'Qd2', 'Qd7'].forEach(t => game.playTyped(t)); true`);
   await sleep(400);
   await shot(`${label}-play`);
+  await evaluate(`game.dialogManager.showHowToPlayDialog(); true`); await sleep(300);
+  await shot(`${label}-howto`);
+  await evaluate(`document.querySelector('.rules-part').open = true; document.querySelector('.rules-part').scrollIntoView(); true`); await sleep(300);
+  await shot(`${label}-howto-rules`);
+  await evaluate(`game.dialogManager.hideHowToPlay(); true`);
   await evaluate(`game.resign(); true`); await sleep(200); await press('Resign'); await sleep(1200);
   await shot(`${label}-end-card`);
   const link = await evaluate(`game.gameLink()`);

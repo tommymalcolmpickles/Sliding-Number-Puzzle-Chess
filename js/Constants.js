@@ -8,7 +8,7 @@ export function slideDuration(blocks) { return 320 + 60 * (Math.max(1, blocks) -
 export const GLYPH = { w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' }, b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' } };
 export const FILES = 'abcdefgh';
 // The version shown in the footer and written into copied game records
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 // The name written into game records for the standard rules (the comic's rules, multi-slide and
 // line ko). Records from v1.2 and earlier say "canon-ko": the same rules with exact ko.
 export const RULES_ID = 'line-ko';
