@@ -2,7 +2,7 @@
 
 *Chess, but the board is a sliding puzzle. Each turn: move a piece, or shove a whole 2×2 block (king, bodyguards and all) into the gap.*
 
-**[Play it here](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/)** · Two players, one device · Free forever, no ads, no accounts, no tracking · Based on [xkcd #3139](https://xkcd.com/3139/) · by [u/MrTommyPickles](https://www.reddit.com/user/MrTommyPickles)
+**[Play it here](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/)** · Two players, one device · Based on [xkcd #3139](https://xkcd.com/3139/) · by [u/MrTommyPickles](https://www.reddit.com/user/MrTommyPickles)
 
 ## Table of Contents
 
@@ -352,7 +352,7 @@ Then open http://localhost:8080.
 
 ## Privacy
 
-The game is free forever, with no tracking, no accounts and no ads. It stores nothing and sends nothing. The host, GitHub Pages, logs IP addresses for security.
+The current version stores nothing on your device and sends nothing anywhere. The host, GitHub Pages, logs IP addresses for security.
 
 ## Copyright
 
