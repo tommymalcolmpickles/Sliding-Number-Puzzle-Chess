@@ -9,6 +9,8 @@ export class BoardView {
 
   /** The gap's block position { sr, sc }. (The standard game has one gap.) */
   get gap() {
+    // During the gap reveal the board is drawn full, as if there were no gap yet
+    if (this.game.revealing) return { sr: -1, sc: -1 };
     const b = this.game.viewPosition.gaps[0];
     return { sr: b >> 2, sc: b & 3 };
   }

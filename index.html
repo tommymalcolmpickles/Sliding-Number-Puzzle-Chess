@@ -22,9 +22,12 @@
   <header class="page-header">
     <div class="title-wrapper">
       <h1>Sliding Number Puzzle Chess</h1>
-      <button id="howToPlayBtn" class="btn how-to-play-btn">How to Play</button>
+      <div class="header-buttons">
+        <button id="howToPlayBtn" class="btn how-to-play-btn">How to Play</button>
+        <button id="menuBtn" class="btn how-to-play-btn" aria-haspopup="dialog">Menu</button>
+      </div>
     </div>
-    <p class="tagline">Two players, one device</p>
+    <p class="tagline" id="modeLabel">Local · 2 players</p>
   </header>
 
   <div class="app">
@@ -63,13 +66,20 @@
         <div id="phase-below" class="pill">Loading…</div>
       </div>
 
+      <div class="replay-bar" id="replayBar" style="display:none;" role="group" aria-label="Replay controls">
+        <button class="btn" id="replayStart" aria-label="Go to the start">⏮</button>
+        <button class="btn" id="replayBack" aria-label="Back one move">◀</button>
+        <span class="replay-status" id="replayStatus" aria-live="polite"></span>
+        <button class="btn" id="replayForward" aria-label="Forward one move">▶</button>
+        <button class="btn" id="replayEnd" aria-label="Go to the end">⏭</button>
+        <button class="btn" id="replayExit">New game</button>
+      </div>
+
       <div class="moves" id="movesBox">
         <div class="moves-header">
           <h3>Game Moves</h3>
           <div class="moves-buttons">
             <button id="claimDraw" class="btn" style="display:none;">Claim draw</button>
-            <button id="copyLog" class="btn">Copy</button>
-            <button id="reset" class="btn">Reset</button>
             <button id="soundToggle" class="btn sound-toggle-btn">🔊 ON</button>
           </div>
         </div>
@@ -86,6 +96,12 @@
           </table>
           <pre id="movesText" style="display: none;"></pre>
         </div>
+        <form class="type-move" id="typeForm" autocomplete="off">
+          <label for="typeInput" class="visually-hidden">Type a move or a slide</label>
+          <input id="typeInput" type="text" spellcheck="false" autocapitalize="off" placeholder="Type a move: Nf3, O-O, @e5-e3" />
+          <button class="btn" type="submit">Play</button>
+        </form>
+        <div class="type-message" id="typeMessage" role="status" aria-live="polite"></div>
       </div>
     </div>
 
@@ -105,42 +121,18 @@
     </div>
   </div>
 
-  <!-- Hand selection dialog -->
-  <div id="handSelectionDlg" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.8); z-index:40;">
-    <div class="card" style="background:#0f1220; border:1px solid #2a2f45; padding:20px; border-radius:14px; width:min(480px,90vw); text-align:center;">
-      <p style="margin:0 0 14px; font-size:14px; color:#cbd5e0;"><strong>Two players, one device.</strong> Playing alone? You control both sides.</p>
-      <h3 style="margin:0 0 16px; color:#eef2ff;">Choose a Hand</h3>
-      <div class="row" style="gap:16px; justify-content:center;">
-        <button id="leftHandBtn" class="btn" style="min-width:120px;">Left Hand</button>
-        <button id="rightHandBtn" class="btn" style="min-width:120px;">Right Hand</button>
-      </div>
+  <!-- One card dialog for the New game card, Resume, the menu, confirmations, draw offers
+       and the end card. js/DialogManager.js fills it in. -->
+  <div id="cardDlg" class="card-dlg" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="card game-card">
+      <h3 id="cardTitle"></h3>
+      <div id="cardBody"></div>
+      <div id="cardButtons" class="card-buttons"></div>
     </div>
   </div>
 
-  <!-- Gap result dialog -->
-  <div id="gapResultDlg" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.8); z-index:40;">
-    <div class="card" style="background:#0f1220; border:1px solid #2a2f45; padding:20px; border-radius:14px; width:min(480px,90vw); text-align:center;">
-      <h3 style="margin:10px 0 16px; color:#eef2ff;">Gap Position</h3>
-      <p id="gapResultMessage" style="font-size:16px; color:#cbd5e0; margin-bottom:20px;"></p>
-      <div style="width: 64px; height: 64px; background-color: #f0d9b5; border: 1px solid #b58863; border-radius: 4px; margin: 10px auto; display: flex; align-items: center; justify-content: center;">
-        <div id="gapResultPawn" style="font-size:48px; margin:0;" class="black-pawn-glyph">♟</div>
-      </div>
-      <div class="row" style="justify-content:center;">
-        <button id="confirmGapBtn" class="btn" style="min-width:120px;">Start Game</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Draw dialog -->
-  <div id="drawDlg" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); z-index:30;">
-    <div class="card" style="background:#0f1220; border:1px solid #2a2f45; padding:14px; border-radius:14px; width:min(520px,92vw);">
-      <h3 style="margin:0 0 8px;">Draw</h3>
-      <div id="drawReasons" style="font-size:14px; color:#cbd5e0; margin-bottom:12px;"></div>
-      <div class="row" style="justify-content:center;">
-        <button id="confirmDraw" class="btn">OK</button>
-      </div>
-    </div>
-  </div>
+  <!-- Short messages: "Copied ✓", the gap reveal caption, "Draw declined" -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Illegal Slide dialog -->
   <div id="illegalSlideDlg" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); z-index:30;">
@@ -161,17 +153,6 @@
       <div class="row" style="gap:8px;">
         <button id="warnCancel" class="btn">Choose another</button>
         <button id="warnConfirm" class="btn">Play it anyway</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Win dialog -->
-  <div id="winDlg" style="position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); z-index:30;">
-    <div class="card" style="background:#0f1220; border:1px solid #2a2f45; padding:14px; border-radius:14px; width:min(520px,92vw);">
-      <h3 id="winMessage" style="margin:0 0 8px;"></h3>
-      <div class="row">
-        <button id="closeWin" class="btn">Close</button>
-        <button id="resetWin" class="btn">Reset</button>
       </div>
     </div>
   </div>

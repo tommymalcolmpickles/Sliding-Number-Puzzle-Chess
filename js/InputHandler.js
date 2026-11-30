@@ -5,13 +5,28 @@ export default class InputHandler {
   constructor(game, elements) {
     this.game = game;
     this.boardElement = elements.boardSvg;
-    this.resetBtn = elements.reset;
-    this.copyBtn = elements.copyLog;
     this.soundToggleBtn = elements.soundToggle;
     this.boardElement.addEventListener('click', (evt) => this.onBoardClick(evt));
-    this.resetBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.onResetClick(); });
-    this.copyBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.onCopyClick(); });
     this.soundToggleBtn.addEventListener('click', () => this.toggleSound());
+    if (elements.menuBtn) {
+      elements.menuBtn.addEventListener('click', () => { this.game.audioManager.playClick(); this.game.showMenu(); });
+    }
+    // The typed-move box
+    if (elements.typeForm) {
+      elements.typeForm.addEventListener('submit', (evt) => {
+        if (evt && evt.preventDefault) evt.preventDefault();
+        const input = elements.typeInput;
+        const message = this.game.playTyped(input.value);
+        elements.typeMessage.textContent = message;
+        if (!message) input.value = '';
+      });
+    }
+    // Replay controls
+    const replay = { replayStart: () => 0, replayBack: i => i - 1, replayForward: i => i + 1, replayEnd: () => Infinity };
+    for (const [id, step] of Object.entries(replay)) {
+      if (elements[id]) elements[id].addEventListener('click', () => { if (this.game.replay) this.game.replayGo(step(this.game.replay.index)); });
+    }
+    if (elements.replayExit) elements.replayExit.addEventListener('click', () => this.game.exitReplay());
     if (elements.claimDraw) {
       elements.claimDraw.addEventListener('click', () => { this.game.audioManager.playClick(); this.game.claimDraw(); });
     }
@@ -29,8 +44,10 @@ export default class InputHandler {
   }
 
   onBoardClick(evt) {
-    // Block all board interaction when game has ended (except reset)
+    if (this.game.replay) return; // a replay is watched, not played
+    // After the game, a tap on the board brings the end card back
     if (this.game.winner || this.game.draw) {
+      if (this.game.gapSelected && !this.game.isLocked()) this.game.dialogManager.showResult();
       return;
     }
     if (this.game.isLocked()) {
@@ -107,26 +124,6 @@ export default class InputHandler {
         this.game.selMoves = [];
         this.game.redraw();
       }
-    }
-  }
-
-  // Reset throws the game away, so ask first when a game is in progress
-  onResetClick() {
-    const inProgress = this.game.notation.plainMoves.length > 0 && !this.game.winner && !this.game.draw;
-    if (inProgress && typeof window.confirm === 'function' && !window.confirm(STRINGS.CONFIRM_RESET)) return;
-    this.game.reset();
-  }
-
-  // Copy the game record and say that it happened
-  async onCopyClick() {
-    const copied = await this.game.notation.copyLogToClipboard();
-    if (copied) {
-      this.copyBtn.textContent = STRINGS.BUTTON_COPIED;
-      clearTimeout(this.copyLabelTimer);
-      this.copyLabelTimer = setTimeout(() => { this.copyBtn.textContent = STRINGS.BUTTON_COPY; }, 1500);
-    } else if (typeof window.prompt === 'function') {
-      // The browser refused clipboard access: show the record so it can be copied by hand
-      window.prompt(STRINGS.PROMPT_COPY_MANUALLY, this.game.notation.fullRecord());
     }
   }
 

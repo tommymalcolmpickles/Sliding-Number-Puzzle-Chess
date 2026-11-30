@@ -61,55 +61,69 @@ globalThis.document = {
   createElement: tag => new FakeEl(tag),
   addEventListener() {}, removeEventListener() {},
 };
-globalThis.window = { addEventListener() {}, removeEventListener() {} }; // no AudioContext: sound switches itself off
+// A browser storage that forgets between games (see createGame)
+export class FakeStorage {
+  constructor() { this.m = new Map(); }
+  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  setItem(k, v) { this.m.set(k, String(v)); }
+  removeItem(k) { this.m.delete(k); }
+}
+globalThis.window = { addEventListener() {}, removeEventListener() {}, localStorage: new FakeStorage() }; // no AudioContext: sound switches itself off
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
 globalThis.requestAnimationFrame = f => setTimeout(f, 0);
 
 const { default: Game } = await import('../../js/Game.js');
+const { ELEMENT_IDS } = await import('../../js/Elements.js');
 
-const ELEMENT_IDS = {
-  boardSvg: 'board', phaseAbove: 'phase-above', phaseBelow: 'phase-below',
-  capturedBlack: 'captured-black', capturedWhite: 'captured-white', reset: 'reset',
-  copyLog: 'copyLog', soundToggle: 'soundToggle', claimDraw: 'claimDraw', movesContainer: 'movesContainer',
-  movesTable: 'movesTable', movesTableBody: 'movesTableBody', movesText: 'movesText',
-  handSelectionDlg: 'handSelectionDlg', leftHandBtn: 'leftHandBtn', rightHandBtn: 'rightHandBtn',
-  gapResultDlg: 'gapResultDlg', gapResultPawn: 'gapResultPawn', gapResultMessage: 'gapResultMessage',
-  confirmGapBtn: 'confirmGapBtn', drawDlg: 'drawDlg', drawReasons: 'drawReasons',
-  confirmDraw: 'confirmDraw', winDlg: 'winDlg', winMessage: 'winMessage', closeWin: 'closeWin',
-  resetWin: 'resetWin', illegalSlideDlg: 'illegalSlideDlg', illegalSlideReason: 'illegalSlideReason',
-  closeIllegalSlide: 'closeIllegalSlide', warnDlg: 'warnDlg', warnMessage: 'warnMessage',
-  warnConfirm: 'warnConfirm', warnCancel: 'warnCancel', howToPlayDlg: 'howToPlayDlg', closeHowToPlay: 'closeHowToPlay',
-  promo: 'promo', promoTitle: 'promoTitle', promoChoices: 'promoChoices', promoHint: 'promoBoardHint',
-};
 
 const FILES = 'abcdefgh';
 const sq = n => ({ r: 8 - Number(n[1]), c: FILES.indexOf(n[0]) });
 
-/** A real Game on a fresh fake page, not yet started. */
-export function createGame() {
+/**
+ * A real Game on a fresh fake page, not yet started. The browser storage starts empty
+ * except that the first-run coach counts as seen (pass coachSeen: false to see it), or
+ * pass a storage to share one between page loads.
+ */
+export function createGame({ coachSeen = true, storage = null } = {}) {
   for (const k of Object.keys(byId)) delete byId[k];
+  if (storage) window.localStorage = storage;
+  else {
+    window.localStorage = new FakeStorage();
+    if (coachSeen) window.localStorage.setItem('snpc.coachSeen', '1');
+  }
   const elements = {};
   for (const [key, id] of Object.entries(ELEMENT_IDS)) elements[key] = document.getElementById(id);
   const game = new Game(elements);
-  game.renderer.animateMultiSlide = (chain, cb) => cb(); // skip the animation only
+  game.renderer.animateMultiSlide = (chain, cb) => cb(); // skip the animations only
+  game.renderer.pulseBlocks = null;
   return game;
 }
 
 /** Start a real game on a fresh fake page. gap: "e3" (White's side) or "e5" (Black's side). */
-export function startPage({ gap = 'e3' } = {}) {
-  const game = createGame();
-  game.start();
-  chooseGap(game, gap);
+export function startPage({ gap = 'e3', ...options } = {}) {
+  const game = createGame(options);
+  withGap(gap, () => game.start());
+  pressButton(game, 'Start');
   return game;
 }
 
-/** Answer the two start dialogs so the gap lands where the test wants it. */
-export function chooseGap(game, gap) {
+/** Runs fn with the random starting gap forced to the one a test wants. */
+export function withGap(gap, fn) {
   const realRandom = Math.random;
   Math.random = () => (gap === 'e3' ? 0.1 : 0.9);
-  game.elements.leftHandBtn.onclick();
-  Math.random = realRandom;
-  game.elements.confirmGapBtn.onclick();
+  try { return fn(); } finally { Math.random = realRandom; }
+}
+
+/** The labels of the buttons on the card dialog, or [] if it's closed. */
+export function cardButtons(game) {
+  return game.dialogManager.cardOpen ? game.elements.cardButtons.children.map(b => b.textContent) : [];
+}
+
+/** Presses the card dialog's button whose label starts with `label`. Throws if there's none. */
+export function pressButton(game, label) {
+  const btn = game.dialogManager.cardOpen && game.elements.cardButtons.children.find(b => b.textContent.startsWith(label));
+  if (!btn) throw new Error(`no "${label}" button; the card shows: ${JSON.stringify(cardButtons(game))}`);
+  btn.onclick();
 }
 
 /**

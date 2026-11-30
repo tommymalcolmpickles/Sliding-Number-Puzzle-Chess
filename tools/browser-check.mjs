@@ -43,7 +43,8 @@ await send('Page.navigate', { url });
 await sleep(1500);
 
 // Helpers that run inside the page: click a button by id, or a board square by name.
-await evaluate(`
+// A reload or navigation clears them, so they are added again after each one.
+const HELPERS = `
   window.__click = id => document.getElementById(id).click();
   window.__sq = name => {
     const svg = document.getElementById('board'), r = svg.getBoundingClientRect();
@@ -52,10 +53,14 @@ await evaluate(`
   };
   window.__text = id => document.getElementById(id).textContent.trim();
   window.__shown = id => getComputedStyle(document.getElementById(id)).display !== 'none';
-  true`);
+  // The card dialog: its title, and pressing the button whose label starts with a text
+  window.__card = () => (__shown('cardDlg') ? __text('cardTitle') : null);
+  window.__press = label => [...document.querySelectorAll('#cardButtons button')].find(b => b.textContent.startsWith(label)).click();
+  true`;
+await evaluate(HELPERS);
 
 const report = {};
-report.startDialog = await evaluate(`__shown('handSelectionDlg')`);
+report.startCard = await evaluate(`__card()`);
 // Every sound file must load and decode in this browser
 report.soundsDecoded = await evaluate(`(async () => {
   const names = ['move-1','move-2','capture-1','capture-2','capture-3','check','slide','land','refuse','prompt','end','click'];
@@ -66,10 +71,12 @@ report.soundsDecoded = await evaluate(`(async () => {
   }
   return ok + ' of ' + names.length;
 })()`);
-await evaluate(`__click('leftHandBtn')`); await sleep(200);
-report.gapMessage = await evaluate(`__text('gapResultMessage')`);
-await evaluate(`__click('confirmGapBtn')`); await sleep(200);
-const gapOnWhiteSide = /section 11/.test(report.gapMessage);
+report.gapLine = await evaluate(`document.querySelector('.gap-line').textContent`);
+await evaluate(`__press('Start')`); await sleep(1600);          // the gap reveal
+// A fresh browser profile: the first-run coach shows three cards
+report.coach = [];
+for (const label of ['Next', 'Next', 'Play']) { report.coach.push(await evaluate(`__card()`)); await evaluate(`__press('${label}')`); await sleep(150); }
+const gapOnWhiteSide = /e3/.test(report.gapLine);
 // The gap is e3-f4 or e5-f6. Play a knight move for each side (legal with either gap),
 // then White slides the empty block on the far side of the gap into it, and Black tries
 // to slide it straight back (ko).
@@ -82,14 +89,35 @@ await evaluate(`__sq('${otherSq}')`); await sleep(1200);       // push the empty
 report.afterSlide = await evaluate(`__text('movesText')`);
 await evaluate(`__sq('${otherSq}')`); await sleep(200);        // Black: slide mode (the gap is now here)
 if (shot) {
-  // The six slide markers, including the ko marker
+  // The six slide markers, including the ko markers
   const png = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
 }
-await evaluate(`__sq('${gapSq}')`); await sleep(300);          // try to undo
+await evaluate(`__sq('${gapSq}')`); await sleep(300);          // try to push it back
 report.koDialogShown = await evaluate(`__shown('illegalSlideDlg')`);
 report.koMessage = await evaluate(`__text('illegalSlideReason')`);
 await evaluate(`__click('closeIllegalSlide')`);
+// A typed move
+await evaluate(`document.getElementById('typeInput').value = 'a6'; document.getElementById('typeForm').requestSubmit()`); await sleep(300);
+report.afterTyped = await evaluate(`__text('movesText')`);
+
+// Reload: the game was saved, and is offered back
+await send('Page.reload', {}); await sleep(1500); await evaluate(HELPERS);
+report.onReload = await evaluate(`__card()`);
+await evaluate(`__press('Resume')`); await sleep(300);
+report.resumed = (await evaluate(`__text('movesText')`)) === report.afterTyped;
+
+// Resign from the menu: the end card
+await evaluate(`__click('menuBtn')`); await sleep(150);
+report.menu = await evaluate(`[...document.querySelectorAll('#cardButtons button')].map(b => b.textContent)`);
+await evaluate(`__press('Resign')`); await sleep(150);
+await evaluate(`__press('Resign')`); await sleep(700);
+report.endCard = await evaluate(`__card()`);
+
+// The game's link opens the replay view
+const link = await evaluate(`game.gameLink()`);
+await send('Page.navigate', { url: link }); await sleep(1500); await evaluate(HELPERS);
+report.replay = await evaluate(`__text('replayStatus')`);
 // The page has no favicon yet (planned), so the browser's automatic request for one fails.
 report.errors = errors.filter(e => !/favicon.ico/.test(e));
 console.log(JSON.stringify(report, null, 2));

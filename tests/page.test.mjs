@@ -1,9 +1,12 @@
 // The page wiring: the real Game, InputHandler, Renderer and DialogManager driven by
 // clicks on a stand-in page. These check that the rules reach the player: a ko refusal
-// shows its message, every checkmate shows the result, and "Reset" after a win works.
+// shows its message, every ending shows the end card, and Rematch after a win works.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startPage, setPosition, chooseGap, clickSquare, clickGap, clickBlock, showing } from './helpers/fake-page.mjs';
+import { startPage, setPosition, withGap, pressButton, cardButtons, clickSquare, clickGap, clickBlock, showing } from './helpers/fake-page.mjs';
+
+const cardTitle = game => (game.dialogManager.cardOpen ? game.elements.cardTitle.textContent : null);
+const cardText = game => game.elements.cardBody.children.map(ch => ch.textContent).join(' ');
 import { block } from './helpers/harness.mjs';
 
 test('a move by clicks: select, move, turn passes, record updates', () => {
@@ -57,19 +60,18 @@ test('tapping a slide that would expose your king shows why', () => {
   assert.match(game.elements.illegalSlideReason.textContent, /would put your king in check/);
 });
 
-test('checkmate by a move shows the result, and Reset starts a playable new game', () => {
+test('checkmate by a move shows the end card, and Rematch starts a playable new game', () => {
   const game = startPage({ gap: 'e3' });
   setPosition(game, 'wK*f6 wQ*g3 bK*h8', { gap: 'a1', toMove: 'w' });
   clickSquare(game, 'g3');
   clickSquare(game, 'g7');
   assert.equal(game.winner, 'w');
-  assert.equal(showing(game.elements.winDlg), true);
-  assert.equal(game.elements.winMessage.textContent, 'Checkmate: White wins!');
+  assert.equal(cardTitle(game), 'Checkmate: White wins');
+  assert.deepEqual(cardButtons(game), ['Rematch', 'Copy game link', 'View board']);
 
-  game.elements.resetWin.dispatch('click');   // "Reset" inside the win dialog
-  assert.equal(showing(game.elements.winDlg), false);
-  assert.equal(showing(game.elements.handSelectionDlg), true, 'the new game starts by choosing the gap');
-  chooseGap(game, 'e5');
+  withGap('e5', () => pressButton(game, 'Rematch'));   // a new random gap at once, no card
+  assert.equal(cardTitle(game), null);
+  assert.deepEqual(game.board.gap, block('e5'));
   assert.equal(game.winner, null);
   clickSquare(game, 'e2');
   clickSquare(game, 'e4');
@@ -83,8 +85,7 @@ test('checkmate by a slide shows the result too', () => {
   clickGap(game);
   clickBlock(game, block('a5'));
   assert.equal(game.winner, 'w');
-  assert.equal(showing(game.elements.winDlg), true);
-  assert.equal(game.elements.winMessage.textContent, 'Checkmate by slide: White wins!');
+  assert.equal(cardTitle(game), 'Checkmate by slide: White wins');
   assert.match(game.notation.plainMoves.join(' '), /# 1-0$/);
 });
 
@@ -94,14 +95,14 @@ test("a slide that promotes the opponent's pawn asks the owner by colour", () =>
   clickGap(game);
   clickBlock(game, block('e3'));
   assert.equal(showing(game.elements.promo), true);
-  assert.equal(game.elements.promoTitle.textContent, 'Black chooses: your pawn on e1 promotes');
+  assert.equal(game.elements.promoTitle.textContent, 'Black chooses: your pawn on e1 promotes.');
   game.elements.promoChoices.children[3].onclick();   // the fourth button is the knight
   assert.equal(game.board.pieceAt({ r: 7, c: 4 }).t, 'n');
   assert.equal(game.board.pieceAt({ r: 7, c: 4 }).c, 'b');
   assert.equal(game.toMove, 'b');
 });
 
-test('stalemate shows the draw dialog', () => {
+test('stalemate shows the end card', () => {
   const game = startPage({ gap: 'e3' });
   setPosition(game, 'wK*e5 wQ*f5 wR*a8 bK*h6', { gap: 'g7', toMove: 'w' });
   clickSquare(game, 'a8');
@@ -109,8 +110,7 @@ test('stalemate shows the draw dialog', () => {
   // No warning: stalemate is on the board for both players to see
   assert.equal(showing(game.elements.warnDlg), false);
   assert.equal(game.draw, true);
-  assert.equal(showing(game.elements.drawDlg), true);
-  assert.match(game.elements.drawReasons.innerHTML, /Stalemate/);
+  assert.equal(cardTitle(game), 'Stalemate: Black has no legal move or slide');
 });
 
 test('"Claim draw" appears only when a draw can be claimed, and claiming ends the game', () => {
@@ -128,8 +128,8 @@ test('"Claim draw" appears only when a draw can be claimed, and claiming ends th
   assert.equal(game.over, false, 'nothing happens unless a player claims');
   button.dispatch('click');
   assert.equal(game.draw, true);
-  assert.equal(showing(game.elements.drawDlg), true);
-  assert.match(game.elements.drawReasons.innerHTML, /appeared three times/);
+  assert.equal(cardTitle(game), 'Draw: threefold repetition claimed');
+  assert.match(cardText(game), /appeared three times/);
   assert.equal(button.style.display, 'none');
 });
 
@@ -140,8 +140,8 @@ test('a capture that leaves too little material to mate shows the draw', () => {
   clickSquare(game, 'c1');                   // king takes knight: one knight is all that is left
   assert.equal(showing(game.elements.warnDlg), false, 'no warning: the material is on the board');
   assert.equal(game.draw, true);
-  assert.equal(showing(game.elements.drawDlg), true);
-  assert.match(game.elements.drawReasons.innerHTML, /enough pieces/);
+  assert.equal(cardTitle(game), 'Draw: insufficient material');
+  assert.match(cardText(game), /enough pieces/);
   assert.match(game.notation.fullRecord(), /\[Termination "Insufficient material"\]/);
 });
 

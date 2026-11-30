@@ -85,7 +85,8 @@ export function machineCode(a) {
 /**
  * The legal action that a typed text describes, or an explanation of why there isn't one:
  *   { action }                 exactly one legal action matches
- *   { error, candidates? }     none, or more than one (candidates lists their notation)
+ *   { error, candidates?, actions? }  none, or more than one (candidates lists their
+ *                              notation, actions the actions themselves)
  * Accepted: the display notation (forgiving about check marks, "e.p.", "0-0", and the case
  * and hyphen of slides), the v1.2 section style ([11]↑, or [11]^ v < > for the arrows),
  * and the machine form (g1f3, @e5e3).
@@ -103,7 +104,17 @@ export function matchTyped(pos, text, rules = CANON, legal = generate(pos, rules
     if (spellings.some(s => normalise(s, a.type === 'slide') === typed || s === raw)) found.push(a);
   }
   if (found.length === 1) return { action: found[0] };
-  if (found.length > 1) return { error: 'That could mean more than one action.', candidates: found.map(a => displayNotation(pos, a, { legal })) };
+  if (!found.length) {
+    // A promotion typed without its piece ("d8", "@e3-e1"): the same action for each choice
+    const bare = s => s.replace(/(=[a-h]?[1-8]?[QRBN])+$/i, '');
+    for (const a of legal) {
+      if (!a.promo && !a.promos) continue;
+      const spellings = [machineCode(a).replace(/[qrbn]+$/, ''), bare(displayNotation(pos, a, { legal }))];
+      if (spellings.some(s => normalise(s, a.type === 'slide') === typed)) found.push(a);
+    }
+    if (found.length) return { error: 'Choose the piece to promote to.', needsPiece: true, actions: found };
+  }
+  if (found.length > 1) return { error: 'That could mean more than one action.', candidates: found.map(a => displayNotation(pos, a, { legal })), actions: found };
   return { error: `"${raw}" isn't a legal move or slide here.` };
 }
 

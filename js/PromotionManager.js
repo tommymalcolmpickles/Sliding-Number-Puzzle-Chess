@@ -23,8 +23,12 @@ export default class PromotionManager {
   showPromotion(color, r, c, cb) {
     if (this.promoChoices.replaceChildren) this.promoChoices.replaceChildren();
     else this.promoChoices.innerHTML = '';
-    // Addressed to the pawn's owner
-    this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes`;
+    // Addressed to the pawn's owner, and placed on their side: White's at the bottom of
+    // the screen, Black's at the top (the side of the board each player sits at)
+    this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes.`;
+    this.promoEl.style.alignItems = color === 'w' ? 'flex-end' : 'flex-start';
+    this.promoEl.style.padding = '24px 0';
+    this.promoEl.setAttribute('aria-label', `${color === 'w' ? 'White' : 'Black'} chooses a piece`);
     this.promoHint.textContent = 'Choose the piece:';
     this.game.audioManager.playPrompt();
     const pieces = ['q', 'r', 'b', 'n'];
@@ -35,6 +39,7 @@ export default class PromotionManager {
       btn.style.width = '100%';
       btn.style.padding = '10px 6px';
       btn.textContent = GLYPH[color][t];
+      btn.setAttribute('aria-label', { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[t]);
       btn.onclick = () => {
         this.promoEl.style.display = 'none';
         cb(t);

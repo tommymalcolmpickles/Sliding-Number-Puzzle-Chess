@@ -39,6 +39,7 @@ export default class Renderer {
 
     const gapSr = game.board.gap.sr;
     const gapSc = game.board.gap.sc;
+    this.gapOverlay.style.display = gapSr < 0 ? 'none' : '';
 
     // Position the overlay over the gap section
     this.gapOverlay.style.left = `${gapSc * dynamicSectionSize}px`;
@@ -295,8 +296,9 @@ export default class Renderer {
         text.classList.add(p.c === 'w' ? 'whiteGlyph' : 'blackGlyph');
         text.textContent = GLYPH[p.c][p.t];
 
-        // Rotate checkmated king 90 degrees to the left
-        if (game.winner && p.t === 'k' && p.c !== game.winner) {
+        // The losing king lies on its side (in a replay, only at the final position)
+        const atEnd = !game.replay || game.replay.index === game.replay.positions.length - 1;
+        if (game.winner && atEnd && p.t === 'k' && p.c !== game.winner) {
           text.setAttribute('transform', `rotate(-90 ${x} ${y})`);
         }
 
@@ -306,24 +308,16 @@ export default class Renderer {
   }
 
   setPhaseText(game) {
-    // Handle game end states first
-    if (game.winner) {
-      const text = game.winner === 'w' ? STRINGS.GAME_STATE_CHECKMATE_WHITE_WINS : STRINGS.GAME_STATE_CHECKMATE_BLACK_WINS;
-
-      // Show winner message in both phase displays
-      this.phaseAbove.textContent = text;
-      this.phaseBelow.textContent = text;
-      this.phaseAbove.classList.add('active');
-      this.phaseBelow.classList.add('active');
+    // A replay, or no game under way yet: the same neutral text above and below
+    if (game.replay || !game.gapSelected) {
+      const text = game.replay ? 'Replay' : game.revealing ? 'The gap starts here' : 'New game';
+      for (const el of [this.phaseAbove, this.phaseBelow]) { el.textContent = text; el.classList.remove('active'); }
       return;
     }
-
-    if (game.draw) {
-      // Show simple "Draw" message in both phase displays
-      this.phaseAbove.textContent = 'Draw';
-      this.phaseBelow.textContent = 'Draw';
-      this.phaseAbove.classList.add('active');
-      this.phaseBelow.classList.add('active');
+    // The game is over: the result and its cause, above and below the board
+    if (game.winner || game.draw) {
+      const text = game.dialogManager.resultTitle();
+      for (const el of [this.phaseAbove, this.phaseBelow]) { el.textContent = text; el.classList.add('active'); }
       return;
     }
 
@@ -380,6 +374,29 @@ export default class Renderer {
     });
   }
 
+  // The gap reveal: the named blocks pulse once, then done() runs
+  pulseBlocks(names, done) {
+    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
+    const size = parseInt(viewBox[2]) / 4;
+    const rects = names.map(name => {
+      const file = FILES.indexOf(name[0]), rank = Number(name[1]);
+      const sr = (7 - rank) / 2, sc = file / 2;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', String(sc * size + 3));
+      rect.setAttribute('y', String(sr * size + 3));
+      rect.setAttribute('width', String(size - 6));
+      rect.setAttribute('height', String(size - 6));
+      rect.setAttribute('class', 'reveal-pulse');
+      rect.setAttribute('pointer-events', 'none');
+      this.boardSvg.appendChild(rect);
+      return rect;
+    });
+    setTimeout(() => {
+      rects.forEach(r => { if (r.parentNode) r.parentNode.removeChild(r); });
+      done();
+    }, 1100);
+  }
+
   clearSlideIndicators() {
     // Remove all slide indicator elements from the SVG
     const slideIndicators = this.boardSvg.querySelectorAll('.slide-indicator');
@@ -396,6 +413,7 @@ export default class Renderer {
     // Draw section number label only for the gap section, centered
     const sr = game.board.gap.sr;
     const sc = game.board.gap.sc;
+    if (sr < 0) return; // no gap shown yet (the gap reveal)
 
     const sectionNum = blockName(sr, sc);
     const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');

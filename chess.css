@@ -280,29 +280,6 @@
   }
 
   /* Black pawn glyph styling */
-  .black-pawn-glyph {
-    color: black;
-    text-shadow: -1px -1px 0 white, 1px -1px 0 white, -1px 1px 0 white, 1px 1px 0 white;
-  }
-
-  /* Modal dialog styling */
-  #handSelectionDlg,
-  #gapResultDlg {
-    backdrop-filter: blur(2px);
-  }
-
-  #handSelectionDlg .card,
-  #gapResultDlg .card {
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    border: 2px solid #63b3ed;
-  }
-
-  /* Disable board interaction during modal dialogs */
-  .board-modal-disabled {
-    pointer-events: none !important;
-    opacity: 0.7;
-  }
-  
   /* ===== Status Bar ===== */
   .statusbar {
     display: flex;
@@ -987,6 +964,120 @@
   fill: black;
 }
 
-#gapResultPawn{
-  -webkit-text-stroke: .25px black;
+/* ===== Header buttons: How to Play and Menu ===== */
+.header-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.header-buttons .how-to-play-btn {
+  position: static;
+  margin: 0;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* ===== The card dialog (New game, Resume, menu, confirmations, end card) ===== */
+.card-dlg {
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .7);
+  z-index: 40;
+}
+.card-dlg.light { background: rgba(0, 0, 0, .25); }
+.game-card {
+  background: var(--ui);
+  border: 1px solid var(--uiBorder);
+  padding: 18px;
+  border-radius: 14px;
+  width: min(420px, 92vw);
+  text-align: center;
+  box-shadow: var(--shadow-primary);
+}
+.game-card h3 { margin: 0 0 10px; font-size: 18px; color: var(--uiText); }
+.card-message { margin: 0 0 12px; font-size: 15px; color: var(--ui-secondary); line-height: 1.45; }
+.card-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.card-buttons .btn { min-height: 44px; font-size: 15px; }
+.btn-primary { background: #1e4f7a; border-color: var(--accent); }
+.btn-primary:hover:not([disabled]) { background: #24608f; }
+.gap-line { margin: 4px 0 10px; font-size: 15px; color: var(--uiText); }
+.mini-map {
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 3px;
+  justify-content: center;
+  margin: 0 auto 4px;
+}
+.mini-block { width: 22px; height: 22px; border-radius: 3px; background: linear-gradient(135deg, var(--light) 50%, var(--dark) 50%); }
+.mini-gap { background: var(--gap); outline: 2px solid var(--accent); }
+.copy-box { width: 100%; min-height: 90px; font: 13px ui-monospace, monospace; background: var(--moves-bg); color: var(--uiText); border: 1px solid var(--uiBorder); border-radius: 8px; padding: 8px; box-sizing: border-box; }
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(20px);
+  max-width: min(420px, 90vw);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--status-bg);
+  border: 1px solid var(--accent);
+  color: var(--uiText);
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== The gap reveal ===== */
+.reveal-pulse {
+  fill: var(--accent);
+  fill-opacity: 0;
+  stroke: var(--accent);
+  stroke-width: 4;
+  animation: reveal-pulse 1.1s ease-in-out 1;
+}
+@keyframes reveal-pulse {
+  0%, 100% { fill-opacity: 0; stroke-opacity: 0; }
+  50% { fill-opacity: .35; stroke-opacity: 1; }
+}
+
+/* ===== Replay controls ===== */
+.replay-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+.replay-bar .btn { min-width: 44px; min-height: 40px; font-size: 16px; }
+.replay-status { min-width: 160px; text-align: center; font-size: 14px; color: var(--ui-secondary); }
+
+/* ===== The typed-move box ===== */
+.type-move { display: flex; gap: 6px; margin-top: 8px; }
+.type-move input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--uiBorder);
+  background: var(--moves-bg);
+  color: var(--uiText);
+  font: 15px ui-monospace, monospace;
+}
+.type-move input:focus { outline: 2px solid var(--accent); }
+.type-message { min-height: 1.2em; margin-top: 4px; font-size: 13px; color: var(--ui-secondary); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pulse { animation: none; }
+  .toast { transition: none; }
 }
