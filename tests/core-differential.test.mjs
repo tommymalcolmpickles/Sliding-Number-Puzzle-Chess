@@ -3,10 +3,12 @@
 // Hundreds of random games are played through both at once. At every turn the two must
 // list exactly the same legal actions, and after every action they must hold exactly the
 // same position: pieces, rights, gap, en passant square, ko restriction and check.
-// The reference is a frozen copy of the v1.1.0 rule code (tests/reference-engine/).
+// The reference is a frozen copy of the v1.1.0 rule code (tests/reference-engine/), which
+// played exact ko, so the core is compared under EXACT_KO. Line ko, the standard rule since
+// v1.3, is checked against an independent definition in core-line-ko.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startPosition, makePosition, generate, apply, inCheck, isGapSquare, actionCode, sqName, blockName, perft } from '../js/rules/core.js';
+import { startPosition, makePosition, generate, apply, inCheck, isGapSquare, actionCode, sqName, blockName, perft, EXACT_KO } from '../js/rules/core.js';
 import { makeReference, referenceActions, referenceApply, referenceState } from './reference-engine/reference.mjs';
 
 // A small seeded random number generator, so a failure can be replayed exactly
@@ -37,7 +39,7 @@ function playTogether(setup, seed, maxPlies) {
   const stats = { plies: 0, castles: 0, enPassants: 0, promotions: 0, slidePromotions: 0, slides: 0 };
   assert.equal(coreState(pos), referenceState(ref), 'starting positions differ');
   for (let ply = 0; ply < maxPlies; ply++) {
-    const actions = generate(pos);
+    const actions = generate(pos, EXACT_KO);
     const coreList = [...new Set(actions.map(withoutPromotion))].sort();
     assert.deepEqual(coreList, referenceActions(ref), `legal actions differ after: ${log.join(' ')} (seed ${seed})`);
     if (!actions.length) break;
@@ -49,7 +51,7 @@ function playTogether(setup, seed, maxPlies) {
     if (a.promos) stats.slidePromotions++;
     if (a.type === 'slide') stats.slides++;
     referenceApply(ref, withoutPromotion(a), a.promo ? [a.promo] : a.promos || []);
-    pos = apply(pos, a);
+    pos = apply(pos, a, EXACT_KO);
     assert.equal(coreState(pos), referenceState(ref), `positions differ after: ${log.join(' ')} (seed ${seed})`);
     stats.plies++;
   }
@@ -95,7 +97,7 @@ test('random endgames agree (few pieces, so checks, ko and stalemate come up oft
 
 test('the core counts the same number of action sequences as the old engine did', () => {
   // Depths 1-3 from the two starts, as pinned in perft.test.mjs for the old engine
-  assert.deepEqual([1, 2, 3].map(d => perft(startPosition('e3'), d)), [21, 538, 12350]);
-  assert.deepEqual([1, 2, 3].map(d => perft(startPosition('e5'), d)), [26, 558, 15101]);
-  assert.deepEqual([1, 2, 3].map(d => perft(makePosition({ pieces: 'wK*a5 wQ*e1 bK*a3', gap: 'a1' }), d)), [27, 97, 2749]);
+  assert.deepEqual([1, 2, 3].map(d => perft(startPosition('e3'), d, EXACT_KO)), [21, 538, 12350]);
+  assert.deepEqual([1, 2, 3].map(d => perft(startPosition('e5'), d, EXACT_KO)), [26, 558, 15101]);
+  assert.deepEqual([1, 2, 3].map(d => perft(makePosition({ pieces: 'wK*a5 wQ*e1 bK*a3', gap: 'a1' }), d, EXACT_KO)), [27, 97, 2749]);
 });

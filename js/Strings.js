@@ -106,7 +106,7 @@ export const STRINGS = {
   NOTATION_PROMOTION: '=',
 
   // Refusals
-  REFUSAL_KO: "You can't undo your opponent's last slide this turn.",
+  REFUSAL_KO: "Your opponent just slid these blocks, so you can't slide them back this turn.",
 
   // Game results
   RESULT_WHITE_WINS: '1-0',

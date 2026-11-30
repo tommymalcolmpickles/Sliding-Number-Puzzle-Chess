@@ -31,7 +31,7 @@ test('tapping the ko-forbidden slide shows the reason and does not slide', () =>
   clickGap(game);                           // Black enters slide mode
   clickBlock(game, block('e3'));            // ...and tries to push the block straight back
   assert.equal(showing(game.elements.illegalSlideDlg), true);
-  assert.equal(game.elements.illegalSlideReason.textContent, "You can't undo your opponent's last slide this turn.");
+  assert.equal(game.elements.illegalSlideReason.textContent, "Your opponent just slid these blocks, so you can't slide them back this turn.");
   assert.deepEqual(game.board.gap, block('e5'), 'nothing moved');
   assert.equal(game.toMove, 'b');
 });
@@ -44,7 +44,7 @@ test('the board marks the ko-forbidden slide with its own symbol', () => {
   const symbols = game.elements.boardSvg.children
     .filter(ch => ch.classList.contains('slide-indicator') && ch.tagName === 'text')
     .map(ch => ch.textContent);
-  assert.equal(symbols.filter(s => s === '⊘').length, 1, symbols.join(' '));
+  assert.equal(symbols.filter(s => s === '⊘').length, 2, 'pushes back from e3 and e1: ' + symbols.join(' '));
   assert.equal(symbols.length, 6);
 });
 

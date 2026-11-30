@@ -81,7 +81,7 @@ test('ko: you may not undo the opponent\'s single slide on your very next turn',
   const g = makeGame({ gap: 'e3' });
   slide(g, 'e5');                           // White: the empty block e5 slides down; gap now e5
   const s = slides(g);
-  assert.deepEqual(s.ko, ['e3'], 'pushing the block straight back is the forbidden reverse');
+  assert.deepEqual(s.ko.sort(), ['e1', 'e3'], 'pushing the block straight back, or from further down the line, is forbidden');
   assert.ok(!s.legal.includes('e3'));
   assert.equal(slide(g, 'e3').why, 'ko');
   assert.equal(g.toMove, 'b');
@@ -103,12 +103,20 @@ test('ko does not stop the player who slid from reversing their own slide later'
   assert.equal(slide(g, 'e3').ok, true, 'White reverses their own slide a turn later');
 });
 
-test('ko: the reverse of a multi-slide is the multi-slide from the opposite end', () => {
+test('ko after a multi-slide: neither of the slid blocks may be pushed back', () => {
   const g = makeGame({ gap: 'e3' });
   slide(g, 'e7');                           // e7 -> e5 -> e3; the gap ends at e7
   const s = slides(g);
-  assert.deepEqual(s.ko, ['e3'], 'pushing from e3 moves both blocks back');
-  assert.ok(s.legal.includes('e5'), 'pushing only the nearer block is a different slide, so it is allowed');
+  assert.deepEqual(s.ko.sort(), ['e1', 'e3', 'e5'], 'every push up the e-file moves slid blocks back');
+  assert.deepEqual(s.legal.sort(), ['a7', 'c7', 'g7'], 'sideways slides into the gap are allowed');
+});
+
+test('ko after a single slide: the longer pushes back along the line are forbidden too', () => {
+  const g = makeGame({ gap: 'e5' });
+  slide(g, 'e7');                           // the "kidnap": Black's king block slides down; gap now e7
+  const s = slides(g);
+  assert.deepEqual(s.ko.sort(), ['e1', 'e3', 'e5'], 'every push up the e-file moves the slid block back');
+  assert.equal(slide(g, 'e3').why, 'ko');
 });
 
 test('ko applies only after a slide, not after a move', () => {
@@ -149,15 +157,15 @@ test('a slide that gives check is recorded with "+"', () => {
   assert.match(record(g), /\+$/);
 });
 
-// ---------- Line ko (a candidate rule, not the standard game) ----------
+// ---------- Exact ko (the rule up to v1.2) against line ko ----------
 
-test('line ko also forbids the longer pushes that bring the slid blocks home', async () => {
-  const { startPosition, apply, slideOptions, blockFromName: b, blockName: n, LINE_KO, CANON } = await import('../js/rules/core.js');
+test('exact ko forbids only the exact reverse; line ko forbids every push back', async () => {
+  const { startPosition, apply, slideOptions, blockFromName: b, blockName: n, LINE_KO, EXACT_KO } = await import('../js/rules/core.js');
   // Gap e5. White slides e7 down (the "kidnap"); Black may not push that column back up.
   const after = rules => {
     const pos = apply(startPosition('e5'), { type: 'slide', origin: b('e7'), gap: b('e5') }, rules);
     return Object.fromEntries(slideOptions(pos, rules).map(o => [n(o.origin), o.status]));
   };
-  assert.deepEqual(after(CANON), { e5: 'ko', e3: 'legal', e1: 'legal', g7: 'legal', c7: 'legal', a7: 'legal' });
+  assert.deepEqual(after(EXACT_KO), { e5: 'ko', e3: 'legal', e1: 'legal', g7: 'legal', c7: 'legal', a7: 'legal' });
   assert.deepEqual(after(LINE_KO), { e5: 'ko', e3: 'ko', e1: 'ko', g7: 'legal', c7: 'legal', a7: 'legal' });
 });

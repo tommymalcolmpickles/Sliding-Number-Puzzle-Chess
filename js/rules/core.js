@@ -29,13 +29,16 @@ const FILES = 'abcdefgh';
 /**
  * Rule sets. `ko` says which slides the side to move may not play right after the
  * opponent slid:
- *   'exact'  only the slide that exactly reverses it (the current standard rules);
- *   'line'   any slide that pushes the just-slid blocks back along the same line, which
- *            includes the longer pushes that bring the blocks home ("partial undos");
+ *   'line'   the blocks the opponent just slid can't be slid: no push back along that
+ *            line, including the longer pushes that bring the blocks home ("partial
+ *            undos"). The standard rules since v1.3.
+ *   'exact'  only the slide that exactly reverses it (the standard rules up to v1.2,
+ *            recorded as "canon-ko");
  *   false    none (the comic's original rules).
  */
-export const CANON = Object.freeze({ id: 'canon-ko', ko: 'exact', maxSlide: 3 });
-export const LINE_KO = Object.freeze({ id: 'line-ko', ko: 'line', maxSlide: 3 });
+export const CANON = Object.freeze({ id: 'line-ko', ko: 'line', maxSlide: 3 });
+export const LINE_KO = CANON;
+export const EXACT_KO = Object.freeze({ id: 'canon-ko', ko: 'exact', maxSlide: 3 });
 export const NO_KO = Object.freeze({ id: 'classic', ko: false, maxSlide: 3 });
 
 // Is the slide that pushes `origin` toward `gap` forbidden by ko in this position?
@@ -292,7 +295,8 @@ function promotionCombos(n) {
 //   status   'legal'      it may be played
 //            'check'      it would leave the slider's own king in check
 //            'promotion'  it promotes a pawn, and some choice of piece would check the slider
-//            'ko'         it would exactly undo the opponent's immediately preceding slide
+//            'ko'         ko forbids it: it would slide blocks the opponent just slid
+//                         (under exact ko: it would exactly undo that slide)
 //   promotes the squares of pawns the slide would promote
 function describeSlide(pos, origin, gap, rules, color) {
   const after = slideSquares(pos, origin, gap);

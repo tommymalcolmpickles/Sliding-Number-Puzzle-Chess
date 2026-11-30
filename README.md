@@ -144,7 +144,7 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 - A player may slide any 2x2 section adjacent to the gap (horizontally or vertically) into the gap's position.
 - The entire section, including any pieces, moves to the gap's former position, and the gap moves to the section's original position.
 - Slides that would place the player's own king in check are illegal.
-- **Ko (no immediate undo):** a player may not make the slide that exactly reverses the opponent's immediately preceding slide. The reverse of a multi-slide is the multi-slide from the other end of the same line. The restriction lasts for that one turn only, and it doesn't apply after a slide that promoted a pawn. Because an attacking slide can't simply be undone, a slide can deliver checkmate.
+- **Ko (no pushing back):** the blocks your opponent just slid can't be slid on your next turn. So you can't push them back along the line they came from, whether by the exact reverse or by a longer push from further along the line. Slides in any other direction are allowed. The restriction lasts for that one turn only, and it doesn't apply after a slide that promoted a pawn. Because an attacking slide can't simply be undone, a slide can deliver checkmate.
 - Example: If the gap is in section 11, single slides come from sections 7, 10, 12 or 15, and multi-slides from sections 3 and 9 (if they don't cause check).
 
 #### Multi-Slide
@@ -312,7 +312,7 @@ Sliding Number Puzzle Chess is a chess variant that integrates standard chess ru
 ## Design Notes
 
 - **One action per turn.** An early prototype allowed a move *and* a slide each turn. It favoured White too much, so each turn is now one or the other, and the tension is what each option costs you.
-- **Why ko.** Without it, every slide could be exactly undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike.
+- **Why ko.** Without it, every slide could be undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike. Up to v1.2 ko forbade only the exact reverse slide, but in nearly half of slide-for-slide replies players simply pushed the blocks home by a longer route, so since v1.3 ko covers the whole line.
 - **Why multi-slide.** It's the real sliding-puzzle push: a whole row or column of tiles moves at once. Suggested by u/TooLateForMeTF.
 - **What stays chess.** Every standard rule holds, blocks never change a square's colour, and the starting position is the real one.
 - **The rules are tested.** See "How the Rules Are Tested" below.

@@ -197,7 +197,7 @@ export default class Renderer {
         const isLegal = status === 'legal';
         const isKo = status === 'ko';
         // Three states, three shapes: arrow (legal), cross (would expose your king),
-        // barred circle in grey (ko: would undo the opponent's last slide)
+        // barred circle in grey (ko: would slide back the blocks the opponent just slid)
         const indicatorColor = isLegal ? getVar('--accent') : isKo ? '#8a8f98' : getVar('--danger');
 
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -236,7 +236,7 @@ export default class Renderer {
           else if (d_sc < 0) arrow = '←';
           text.textContent = arrow;
         } else if (isKo) {
-          // Barred circle: this slide would undo the opponent's last slide
+          // Barred circle: this slide would push back the blocks the opponent just slid
           text.textContent = '⊘';
         } else {
           // Show X for illegal moves

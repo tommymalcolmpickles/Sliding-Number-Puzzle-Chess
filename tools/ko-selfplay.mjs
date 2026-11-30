@@ -11,7 +11,7 @@
 // Reported per rule: how games end; game length; how often players slide; how often a
 // slide is answered by pushing the same blocks back ("partial undo"); how often a slide
 // gives check, and how often a slide delivers mate.
-import { generate, apply, inCheck, CANON, LINE_KO, NO_KO } from '../js/rules/core.js';
+import { generate, apply, inCheck, EXACT_KO, LINE_KO, NO_KO } from '../js/rules/core.js';
 import { Match } from '../js/rules/match.js';
 
 const GAMES = Number(process.argv[2]) || 200;
@@ -109,6 +109,6 @@ function run(label, rules) {
 }
 
 const ONLY = process.argv[4] || 'all'; // none | exact | line | all
-for (const [key, label, rules] of [['none', 'no ko (classic)', NO_KO], ['exact', 'exact ko (current rule)', CANON], ['line', 'line ko (candidate)', LINE_KO]]) {
+for (const [key, label, rules] of [['none', 'no ko (classic)', NO_KO], ['exact', 'exact ko (rules up to v1.2)', EXACT_KO], ['line', 'line ko (standard rules)', LINE_KO]]) {
   if (ONLY === 'all' || ONLY === key) run(label, rules);
 }
