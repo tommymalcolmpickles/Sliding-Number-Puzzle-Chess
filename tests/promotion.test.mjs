@@ -13,7 +13,7 @@ test('promotion by move: the record shows the piece', () => {
   g.promoChoice = 'n';
   assert.equal(move(g, 'd7', 'd8').ok, true);
   assert.equal(at(g, 'd8'), 'wN');
-  assert.equal(record(g), '1.d8=N');
+  assert.equal(record(g), '1. d8=N');
   assert.equal(g.toMove, 'b');
 });
 
@@ -56,7 +56,7 @@ test('a slide that promotes your own pawn: you choose, and it may give check', (
   assert.deepEqual(g.promoAsked, [{ color: 'w', square: 'e8', choice: 'q' }]);
   assert.equal(at(g, 'e8'), 'wQ');
   assert.equal(g.moveGenerator.isKingInCheck('b'), true);
-  assert.match(record(g), /=e8Q\+$/);
+  assert.equal(record(g), '1. @e5-e7=Q+', 'the slider\'s own single pawn: written like a move\'s promotion');
 });
 
 test('a promoting slide creates no ko: sliding the block back is allowed at once', () => {
@@ -93,7 +93,7 @@ test('a promotion that leaves too little material to mate ends the game as a dra
   move(g, 'd7', 'd8');
   assert.equal(g.draw, true);
   assert.equal(g.drawReason, 'insufficient material');
-  assert.equal(record(g), '1.d8=N 1/2-1/2');
+  assert.equal(record(g), '1. d8=N 1/2-1/2');
   assert.deepEqual(g.warnings, [], 'no warning: running out of mating material is visible on the board');
 });
 

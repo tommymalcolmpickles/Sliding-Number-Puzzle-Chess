@@ -1,4 +1,4 @@
-import { N, squareToSection, secIndex } from './Constants.js';
+import { N, squareToSection, blockName } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class InputHandler {
@@ -95,10 +95,10 @@ export default class InputHandler {
       } else if (ko.some(t => t.sr === sr && t.sc === sc)) {
         this.game.dialogManager.showIllegalSlideDialog(STRINGS.REFUSAL_KO);
       } else if (refused) {
-        const sectionNum = secIndex(sr, sc);
+        const name = blockName(sr, sc);
         const reason = refused.reason === 'promotion'
-          ? `Sliding section ${sectionNum} would promote a pawn, and one of the pieces it could become would check your king.`
-          : `Sliding section ${sectionNum} would put your king in check.`;
+          ? `Sliding block ${name} would promote a pawn, and one of the pieces it could become would check your king.`
+          : `Sliding block ${name} would put your king in check.`;
         this.game.dialogManager.showIllegalSlideDialog(reason);
       } else {
         // Clicked on a section that's not a valid slide origin - switch back to move mode

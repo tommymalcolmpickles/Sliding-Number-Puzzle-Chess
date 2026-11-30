@@ -13,7 +13,7 @@ test('the Reddit regression: Qg7 is checkmate, the game ends and the record says
   assert.equal(move(g, 'g3', 'g7').ok, true);
   assert.equal(g.winner, 'w', boardText(g));
   assert.equal(g.wonBySlide, false);
-  assert.equal(record(g), '1.Qg7# 1-0');
+  assert.equal(record(g), '1. Qg7# 1-0');
   assert.equal(move(g, 'h8', 'g8').why, 'game over');
 });
 
@@ -24,7 +24,7 @@ test('a check that a slide can answer is not mate', () => {
   assert.equal(move(g, 'a7', 'a8').ok, true);
   assert.equal(g.moveGenerator.isKingInCheck('b'), true);
   assert.equal(g.winner, null, boardText(g));
-  assert.match(record(g), /^1\.Ra8\+$/);
+  assert.equal(record(g), '1. Ra8+');
 });
 
 test('stalemate: no legal move and no legal slide, and not in check', () => {
@@ -47,14 +47,15 @@ test('the copied record starts with a header that makes it replayable', () => {
   assert.match(unfinished, /\[Build "v\d+\.\d+\.\d+"\]/);
   assert.match(unfinished, /\[Result "\*"\]/);
   assert.match(unfinished, /\[Termination "Unfinished"\]/);
-  assert.ok(unfinished.trimEnd().endsWith('1.e4 *'), unfinished);
+  assert.ok(unfinished.trimEnd().endsWith('1. e4 *'), unfinished);
 
   const mate = makeGame({ pieces: 'wK*a5 wQ*e1 bK*a3', gap: 'a1' });
   slide(mate, 'a5');
   const finished = mate.notation.fullRecord();
   assert.match(finished, /\[Result "1-0"\]/);
   assert.match(finished, /\[Termination "Checkmate by slide"\]/);
-  assert.match(finished, /\[GapStart "a1"\]/, 'the gap where the game started, not where it is now');
+  // A game from a set-up position records that position (with the gap where it started)
+  assert.ok(finished.includes('[FEN "8/8/8/K7/8/k7/**6/**2Q3 w - - - - 0 1"]'), finished);
   assert.ok(finished.trimEnd().endsWith('# 1-0'), finished);
 });
 
@@ -67,16 +68,16 @@ test('moves are written in standard notation, with piece letters and captures', 
   move(g, 'b1', 'c3'); move(g, 'd5', 'a5');
   move(g, 'g1', 'f3'); move(g, 'c8', 'g4');
   move(g, 'f1', 'e2'); move(g, 'g4', 'f3');
-  assert.equal(record(g), '1.e4 d5 2.exd5 Qxd5 3.Nc3 Qa5 4.Nf3 Bg4 5.Be2 Bxf3');
+  assert.equal(record(g), '1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Nf3 Bg4 5. Be2 Bxf3');
 });
 
 test('two pieces that could reach the same square are told apart', () => {
   const byFile = makeGame({ pieces: 'wK*a1 wN*b1 wN*f3 bK*h8', gap: 'g5' });
   move(byFile, 'b1', 'd2');
-  assert.equal(record(byFile), '1.Nbd2');
+  assert.equal(record(byFile), '1. Nbd2');
   const byRank = makeGame({ pieces: 'wK*h1 wR*a1 wR*a5 bK*h8', gap: 'g5' });
   move(byRank, 'a1', 'a3');
-  assert.equal(record(byRank), '1.R1a3');
+  assert.equal(record(byRank), '1. R1a3');
 });
 
 // ---------- Repetition ----------

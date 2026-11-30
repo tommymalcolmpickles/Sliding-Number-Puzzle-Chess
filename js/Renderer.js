@@ -1,4 +1,4 @@
-import { SIZE, N, SQ, SECTION, getVar, GLYPH, squareToSection, clone, secIndex, slideDuration, FILES } from './Constants.js';
+import { SIZE, N, SQ, SECTION, getVar, GLYPH, squareToSection, clone, blockName, slideDuration, FILES } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
 export default class Renderer {
@@ -397,7 +397,7 @@ export default class Renderer {
     const sr = game.board.gap.sr;
     const sc = game.board.gap.sc;
 
-    const sectionNum = secIndex(sr, sc);
+    const sectionNum = blockName(sr, sc);
     const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
 
     // Get SVG size for dynamic calculations
@@ -615,7 +615,7 @@ export default class Renderer {
     // Draw current gap section label (the one being covered)
     const currentGapSr = this.game.board.gap.sr;
     const currentGapSc = this.game.board.gap.sc;
-    const currentSectionNum = secIndex(currentGapSr, currentGapSc);
+    const currentSectionNum = blockName(currentGapSr, currentGapSc);
     const currentLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
 
     const currentCenterX = currentGapSc * dynamicSectionSize + dynamicSectionSize / 2;
@@ -636,7 +636,7 @@ export default class Renderer {
     const firstMove = slideChain[0];
     const targetGapSr = firstMove.fromSr;
     const targetGapSc = firstMove.fromSc;
-    const targetSectionNum = secIndex(targetGapSr, targetGapSc);
+    const targetSectionNum = blockName(targetGapSr, targetGapSc);
     const targetLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
 
     const targetCenterX = targetGapSc * dynamicSectionSize + dynamicSectionSize / 2;

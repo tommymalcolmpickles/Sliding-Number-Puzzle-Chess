@@ -11,7 +11,7 @@ test('en passant works on the very next turn', () => {
   assert.equal(move(g, 'e4', 'd3').ok, true);
   assert.equal(at(g, 'd3'), 'bP');
   assert.equal(at(g, 'd4'), null, 'the pawn that double-stepped is removed');
-  assert.equal(record(g), '1.d4 exd3');
+  assert.equal(record(g), '1. d4 exd3');
 });
 
 test('en passant works on an unusual rank, after a pawn was slid forward', () => {
@@ -67,7 +67,7 @@ test('a double step onto the last rank promotes and leaves no en passant square'
   assert.equal(at(g, 'd8'), 'wQ');
   assert.equal(g.match.position.ep, null);
   assert.ok(!legal(g, 'e8').includes('d7'), 'the square the pawn passed over is not an en passant square');
-  assert.match(record(g), /^1\.d8=Q/);
+  assert.match(record(g), /^1. d8=Q/);
 });
 
 test('a double step is blocked when either square is part of the gap', () => {

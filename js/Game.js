@@ -7,7 +7,6 @@ import AudioManager from './AudioManager.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
 import { inCheck, kingSquare, previewBeforePromotion, pawnsToPromote } from './rules/core.js';
-import { displayNotation } from './rules/notation.js';
 import { GLYPH } from './Constants.js';
 import { STRINGS } from './Strings.js';
 
@@ -216,7 +215,6 @@ export default class Game {
   // Plays a legal action and updates everything on the page that follows from it.
   commit(action) {
     const before = this.match.position;
-    const legal = this.match.legal;
     const mover = before.toMove;
     const played = this.match.play(action);
     const after = this.match.position;
@@ -242,9 +240,8 @@ export default class Game {
     this.sel = null;
     this.selMoves = [];
 
-    const mate = this.match.over && this.match.result.reason === 'checkmate';
     const check = inCheck(after, after.toMove);
-    this.notation.append(displayNotation(before, played, { legal, check, mate }));
+    this.notation.refresh();
 
     if (this.match.over) this.announceResult();
     else if (check) this.audioManager.playCheck(); // a bright accent on top of the action's own sound
@@ -253,7 +250,7 @@ export default class Game {
 
   // The game has just ended, by any route: write the result and tell the players.
   announceResult() {
-    this.notation.appendResultIfNeeded();
+    this.notation.refresh();
     this.dialogManager.showResult();
     this.audioManager.playEnd();
   }

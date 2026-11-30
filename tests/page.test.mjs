@@ -11,7 +11,7 @@ test('a move by clicks: select, move, turn passes, record updates', () => {
   clickSquare(game, 'g1');
   clickSquare(game, 'f3');
   assert.equal(game.toMove, 'b');
-  assert.equal(game.notation.plainMoves.join(' '), '1.Nf3');
+  assert.equal(game.notation.plainMoves.join(' '), '1. Nf3');
 });
 
 test('a slide by clicks: tap the gap, then a block', () => {
@@ -74,7 +74,7 @@ test('checkmate by a move shows the result, and Reset starts a playable new game
   clickSquare(game, 'e2');
   clickSquare(game, 'e4');
   assert.equal(game.toMove, 'b', 'the board responds again after a reset');
-  assert.equal(game.notation.plainMoves.join(' '), '1.e4');
+  assert.equal(game.notation.plainMoves.join(' '), '1. e4');
 });
 
 test('checkmate by a slide shows the result too', () => {

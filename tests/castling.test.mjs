@@ -12,7 +12,7 @@ test('standard short castling: king e1-g1, rook h1-f1, written O-O', () => {
   assert.equal(at(g, 'g1'), 'wK');
   assert.equal(at(g, 'f1'), 'wR');
   assert.equal(at(g, 'h1'), null);
-  assert.equal(record(g), '1.O-O');
+  assert.equal(record(g), '1. O-O');
 });
 
 test('standard long castling: king e1-c1, rook a1-d1, written O-O-O', () => {
@@ -21,7 +21,7 @@ test('standard long castling: king e1-c1, rook a1-d1, written O-O-O', () => {
   assert.equal(at(g, 'c1'), 'wK');
   assert.equal(at(g, 'd1'), 'wR');
   assert.equal(at(g, 'a1'), null);
-  assert.equal(record(g), '1.O-O-O');
+  assert.equal(record(g), '1. O-O-O');
 });
 
 test('black castles too: O-O and O-O-O on rank 8', () => {
@@ -40,7 +40,7 @@ test('vertical castling: king e1-e3, rook e5-e2, written as the king move', () =
   assert.equal(at(g, 'e3'), 'wK');
   assert.equal(at(g, 'e2'), 'wR');
   assert.equal(at(g, 'e5'), null);
-  assert.equal(record(g), '1.Ke1-e3');
+  assert.equal(record(g), '1. Ke1-e3');
 });
 
 test('mirrored castling: king g1-e1 with the rook on d1', () => {
@@ -49,7 +49,7 @@ test('mirrored castling: king g1-e1 with the rook on d1', () => {
   assert.equal(move(g, 'g1', 'e1').ok, true);
   assert.equal(at(g, 'e1'), 'wK');
   assert.equal(at(g, 'f1'), 'wR');
-  assert.equal(record(g), '1.Kg1-e1');
+  assert.equal(record(g), '1. Kg1-e1');
 });
 
 test('vertical castling INTO check is not offered (the rook leaves the file it was blocking)', () => {
