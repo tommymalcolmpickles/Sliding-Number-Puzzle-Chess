@@ -36,7 +36,7 @@ export default class PromotionManager {
     for (const t of ['q', 'r', 'b', 'n']) {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.appendChild(pieceIcon({ c: color, t }));
+      btn.appendChild(pieceIcon({ c: color, t }, this.game.renderer.set));
       const label = document.createElement('span');
       label.textContent = names[t];
       btn.appendChild(label);

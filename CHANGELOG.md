@@ -2,6 +2,10 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.5.3 (2026-12-01)
+
+- **A Bold piece set** (Settings → Piece set): solid shapes with a strong outline, easier to see on a small screen or with low vision. Made from Kenney's Board Game Icons.
+
 ## 1.5.2 (2026-12-01)
 
 - **Describe board** (in the Menu, and a button just before the board for keyboard players) reads the position out in words: whose turn it is, check, the gap, any slides ko forbids, the last action, then every block and its pieces.

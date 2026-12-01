@@ -254,6 +254,24 @@ test('the board behind the New game card is full: the gap appears after Start', 
 
 // ---------- Settings ----------
 
+test('the Bold piece set is used everywhere pieces are drawn: board, captured strips and promotion', () => {
+  const game = startPage({ gap: 'e5' });
+  clickSquare(game, 'e2'); clickSquare(game, 'e4');
+  clickSquare(game, 'd7'); clickSquare(game, 'd5');
+  clickSquare(game, 'e4'); clickSquare(game, 'd5');
+  game.showSettings();
+  const select = game.elements.cardBody.children[0].children[0].children[1];
+  assert.equal(select.value, 'standard');
+  select.value = 'bold'; select.onchange();
+  pressButton(game, 'Done');
+  const hrefs = withClass(game.renderer.pieces, 'piece').map(ch => ch.attrs.href);
+  assert.ok(hrefs.length > 0 && hrefs.every(h => h.startsWith('#pc-bold-')), 'the board');
+  assert.equal(game.elements.capturedWhite.children[0].children[0].attrs.href, '#pc-bold-bP', 'the captured strip');
+  setPosition(game, 'wK*a1 wP*b7 bK*h1', { gap: 'e3', toMove: 'w' });
+  clickSquare(game, 'b7'); clickSquare(game, 'b8');
+  assert.equal(game.elements.promoChoices.children[0].children[0].children[0].attrs.href, '#pc-bold-wQ', 'the promotion choices');
+});
+
 test('Settings lists the preferences, and a change is applied at once and kept for the next visit', () => {
   const storage = new FakeStorage();
   const game = visit(storage);
@@ -262,16 +280,16 @@ test('Settings lists the preferences, and a change is applied at once and kept f
   assert.equal(game.elements.cardTitle.textContent, 'Settings');
   assert.deepEqual(cardButtons(game), ['Done', 'Clear saved data']);
   const rows = game.elements.cardBody.children[0].children;
-  assert.deepEqual(rows.slice(0, 8).map(r => r.children[0].textContent), ['Sound', 'Animation', 'Confirm slides', 'Show block names',
+  assert.deepEqual(rows.slice(0, 9).map(r => r.children[0].textContent), ['Piece set', 'Sound', 'Animation', 'Confirm slides', 'Show block names',
     'Show castling and double-step rights', 'Show block seams', 'High-contrast highlights', 'Allow takebacks']);
-  assert.equal(rows[8].textContent, 'Your game and settings are saved in this browser.');
+  assert.equal(rows[9].textContent, 'Your game and settings are saved in this browser.');
   // Sound off
-  const sound = rows[0].children[1];
+  const sound = rows[1].children[1];
   assert.equal(sound.checked, true);
   sound.checked = false; sound.onchange();
   assert.equal(game.audioManager.getSoundEnabled(), false);
   // Block names and seams on
-  const names = rows[3].children[1];
+  const names = rows[4].children[1];
   names.checked = true; names.onchange();
   assert.equal(withClass(game.renderer.squares, 'block-name').length, 15, 'every block but the gap');
   game.applySetting('seams', true);

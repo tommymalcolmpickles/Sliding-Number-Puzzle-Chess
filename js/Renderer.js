@@ -82,7 +82,8 @@ export default class Renderer {
     this.flash.setAttribute('pointer-events', 'none');
   }
 
-  get set() { return 'standard'; }
+  /** The piece set in use: 'standard' or 'bold'. */
+  get set() { return this.game.settings.get('pieceSet'); }
   get tints() { return TINTS[this.game.settings.get('highContrast') ? 'high' : 'normal']; }
 
   // ---------- The whole board ----------

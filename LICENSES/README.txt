@@ -30,6 +30,15 @@ The "Cburnett" set by Colin M.L. Burnett, used under the BSD licence: see
 cburnett-BSD.txt. The piece symbols in index.html are built from these files by
 tools/build-pieces.mjs.
 
+Bold chess pieces (assets/pieces/bold/*.svg)
+--------------------------------------------
+Made from the six chess silhouettes in "Board Game Icons" (1.1) by Kenney
+(https://kenney.nl), released under Creative Commons Zero (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+tools/import-kenney-pieces.mjs scales them, puts them on a common base line and
+colours them (white with a dark outline, near-black with a light outline).
+CC0 asks for nothing. The credit is a courtesy. Kenney does not endorse this game.
+
 The idea
 --------
 The game is based on xkcd #3139 "Chess Variant" by Randall Munroe

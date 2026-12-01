@@ -4,6 +4,7 @@ import { storage } from './Storage.js';
 
 // 'auto' means "whatever suits this device": see animation and confirmSlides below.
 const DEFAULTS = {
+  pieceSet: 'standard',     // 'standard' (Cburnett) | 'bold' (Kenney: solid shapes, for small screens and low vision)
   sound: true,
   animation: 'auto',       // 'normal' | 'fast' | 'off'; auto = off if the device asks for reduced motion, else normal
   confirmSlides: 'auto',   // 'multi' | 'all' | 'off'; auto = multi on a touch screen, off with a mouse
@@ -32,6 +33,7 @@ export class Settings {
     const v = this.values[key];
     if (key === 'animation' && v === 'auto') return media('(prefers-reduced-motion: reduce)') ? 'off' : 'normal';
     if (key === 'confirmSlides' && v === 'auto') return media('(pointer: coarse)') ? 'multi' : 'off';
+    if (key === 'pieceSet' && !['standard', 'bold'].includes(v)) return 'standard';
     return v;
   }
 

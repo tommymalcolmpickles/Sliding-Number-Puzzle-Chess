@@ -13,9 +13,11 @@ test('the piece symbols in index.html are the ones made from assets/pieces/ (run
   assert.equal(index.slice(start, end + '<!-- PIECES:END -->'.length), buildPieces());
 });
 
-test('the standard set has all twelve pieces, each a 45 × 45 symbol', () => {
-  for (const piece of PIECES) {
-    assert.match(index, new RegExp(`<symbol id="pc-standard-${piece}" viewBox="0 0 45 45">`), piece);
+test('both sets, Standard and Bold, have all twelve pieces, each a 45 × 45 symbol', () => {
+  for (const set of ['standard', 'bold']) {
+    for (const piece of PIECES) {
+      assert.match(index, new RegExp(`<symbol id="pc-${set}-${piece}" viewBox="0 0 45 45">`), set + ' ' + piece);
+    }
   }
 });
 

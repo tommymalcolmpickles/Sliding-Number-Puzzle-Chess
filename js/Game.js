@@ -551,6 +551,7 @@ export default class Game {
       select.onchange = () => this.applySetting(key, select.value);
       row(label, select);
     };
+    choice('pieceSet', 'Piece set', [['standard', 'Standard'], ['bold', 'Bold (high visibility)']]);
     toggle('sound', 'Sound');
     choice('animation', 'Animation', [['normal', 'Normal'], ['fast', 'Fast'], ['off', 'Off']]);
     choice('confirmSlides', 'Confirm slides', [['multi', 'Multi-slides only'], ['all', 'All slides'], ['off', 'Off']]);
@@ -979,7 +980,7 @@ export default class Game {
       if (!container) continue;
       const pieces = [...this.capturedPieces[color]].sort((x, y) => order.indexOf(x.t) - order.indexOf(y.t));
       const icons = pieces.map((p, i) => {
-        const icon = pieceIcon(p);
+        const icon = pieceIcon(p, this.renderer.set);
         if (i && pieces[i - 1].t !== p.t) icon.setAttribute('class', 'piece-icon new-kind');
         return icon;
       });

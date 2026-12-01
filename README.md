@@ -313,6 +313,7 @@ Ko needs no notation: which slide is forbidden always follows from the previous 
 
 Settings are in the Menu and are saved in this browser.
 
+- **Piece set:** Standard, or Bold: solid shapes with a strong outline that are easier to see on a small screen or with low vision.
 - **Sound**, **Animation** (Normal, Fast or Off) and **Confirm slides** (Multi-slides only, All slides or Off).
 - **Show block names** labels every block, not only the gap.
 - **Show castling and double-step rights** marks kings and rooks that may still castle with a small square, and pawns that may still double-step with a small dot.
@@ -410,7 +411,7 @@ The animation above and the link-preview image are recorded from the game itself
 
 - Based on [xkcd #3139 "Chess Variant"](https://xkcd.com/3139/) by Randall Munroe. This is an unofficial fan project, not affiliated with xkcd.
 - Multi-slide idea: u/TooLateForMeTF.
-- Chess pieces: the Cburnett set by Colin M.L. Burnett, used under the BSD licence. See `LICENSES/`.
+- Chess pieces: the Cburnett set by Colin M.L. Burnett, used under the BSD licence. The Bold set is made from [Kenney](https://kenney.nl)'s Board Game Icons, CC0. See `LICENSES/`.
 - Sounds: [Kenney](https://kenney.nl), CC0. See `LICENSES/`.
 - Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). **Report a rules bug**, at the foot of the game page, opens a new issue with your game's replay link and record filled in. Pull requests are not accepted.
 
