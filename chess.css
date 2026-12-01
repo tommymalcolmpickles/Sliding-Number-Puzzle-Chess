@@ -1,6 +1,16 @@
 /* Sliding Number Puzzle Chess.
-   One column on a phone (the board fills the width; the controls are a bar along the
-   bottom); board and move list side by side on a wide screen. */
+
+   The layout follows the screen's shape, and the board is as big as the screen allows:
+   - Portrait (phones and tablets held upright, tall windows): one column. Black's row
+     above the board, White's below, then the move list. On a phone the controls are a
+     bar along the bottom; on a larger screen they sit under White's row.
+   - Landscape (phones turned sideways, tablets lying flat, laptops, desktops, ultrawide):
+     the board on the left, sized to the height; beside it a panel as tall as the board,
+     with Black's row at its top, then the move list and the controls, and White's row at
+     its bottom.
+   - Short landscape screens (a phone turned sideways) hide the title bar, so the board
+     can use the full height. How to Play stays in the Menu.
+   --board is the board's side; every layout sets it from the width and the height. */
 
 :root {
   --light: #f0d9b5;
@@ -18,11 +28,14 @@
   --button-bg: #151a2b;
   --ui-secondary: #cbd5e0;
   --bar-height: 60px;
-  /* The board's side. Phone: the full width, but never more than 60% of the height. */
-  --board: min(calc(100vw - 8px), 60vh);
+  /* The screen's height, without the browser's own bars where it can tell */
+  --vh: 100vh;
+  /* Phone held upright: the full width, leaving room for the title, both players' rows
+     and the bottom bar */
+  --board: min(calc(100vw - 8px), calc(var(--vh) - 196px));
 }
 @supports (height: 1svh) {
-  :root { --board: min(calc(100vw - 8px), 60svh); }
+  :root { --vh: 100svh; }
 }
 
 * { box-sizing: border-box; }
@@ -84,9 +97,21 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .page-footer a { color: var(--accent); }
 
 /* ===== Layout ===== */
-.app { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 4px; }
-.board-col { display: flex; flex-direction: column; align-items: center; gap: 4px; width: var(--board); max-width: 100%; }
-.side-col { width: var(--board); max-width: 100%; }
+.app {
+  display: grid;
+  grid-template-columns: var(--board);
+  grid-template-areas: "black" "board" "white" "notice" "replay" "controls" "moves";
+  justify-content: center;
+  row-gap: 4px;
+  padding: 0 4px;
+}
+.row-black { grid-area: black; }
+.board-wrap { grid-area: board; }
+.row-white { grid-area: white; }
+.notice-row { grid-area: notice; }
+.replay-bar { grid-area: replay; }
+.controls { grid-area: controls; }
+.moves { grid-area: moves; margin-top: 8px; }
 
 .board-wrap {
   width: var(--board);
@@ -100,7 +125,7 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 #board text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; pointer-events: none; }
 
 /* ===== A player's row: the turn banner and the pieces that player has captured ===== */
-.player-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; }
+.player-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; min-height: 36px; }
 .banner {
   flex: none;
   max-width: 100%;
@@ -140,7 +165,8 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .captured .piece-icon.new-kind { margin-left: 8px; }
 .captured .piece-icon:first-child { margin-left: 0; }
 
-.notice-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 0; }
+.notice-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.notice-row.empty { display: none; }
 .progress-line { font-size: 15px; color: var(--ui-secondary); }
 .progress-line:empty { display: none; }
 
@@ -180,12 +206,12 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .bar-btn span { white-space: nowrap; }
 
 /* ===== Replay controls ===== */
-.replay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 4px; }
-.replay-status { flex: 1; min-width: 150px; text-align: center; font-size: 14px; color: var(--ui-secondary); }
+.replay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+.replay-status { flex: 1; min-width: 140px; text-align: center; font-size: 14px; color: var(--ui-secondary); }
 
 /* ===== The move list ===== */
-.moves { background: var(--ui); border: 1px solid var(--uiBorder); border-radius: 12px; padding: 10px; }
-.moves-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ui-secondary); }
+.moves { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ui); border: 1px solid var(--uiBorder); border-radius: 12px; padding: 10px; }
+.moves-title { flex: none; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ui-secondary); }
 #movesContainer { max-height: 232px; overflow-y: auto; background: var(--moves-bg); border-radius: 8px; }
 .moves-table { width: 100%; border-collapse: collapse; font: 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 /* Each action is a tap target: 44px tall where fingers are used */
@@ -195,7 +221,9 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .moves-table td.action { cursor: pointer; border-radius: 6px; }
 .moves-table td.action:hover { background: rgba(99, 179, 237, .18); }
 .moves-table td.current { background: #1e4f7a; color: #fff; }
-.type-move { display: flex; gap: 6px; margin-top: 8px; }
+/* With a mouse the rows can be compact */
+@media (pointer: fine) { .moves-table td { padding: 6px 8px; } }
+.type-move { flex: none; display: flex; gap: 6px; margin-top: 8px; }
 .type-move input {
   flex: 1;
   min-width: 0;
@@ -324,31 +352,82 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .rules-part pre { background: var(--moves-bg); border: 1px solid var(--uiBorder); border-radius: 8px; padding: 8px; overflow-x: auto; }
 .rules-part pre code { background: none; padding: 0; }
 
-/* ===== Wider than a phone: the controls sit under the board ===== */
+/* ===== Larger screens held upright (tablets, tall windows) =====
+   The controls sit under White's row; the board leaves room for them and a little of the
+   move list. */
 @media (min-width: 600px) {
-  :root { --board: min(calc(100vw - 32px), calc(100vh - 250px), 720px); --bar-height: 0px; }
+  :root { --bar-height: 0px; --board: min(calc(100vw - 32px), calc(var(--vh) - 236px), 900px); }
   body { padding-bottom: 0; }
   .top-bar { padding: 10px 16px; }
   .top-bar h1 { font-size: 20px; }
-  .top-btn { display: inline-flex; }
+  .top-btn { display: inline-flex; margin-left: auto; }
   .mode-label { margin-left: 4px; }
   .mode-label::before { content: "· "; }
-  .top-btn { margin-left: auto; }
-  .app { padding: 0 16px; }
-  .board-col { gap: 6px; }
-  .controls { position: static; height: auto; width: 100%; padding: 0; margin-top: 4px; background: none; border: 0; }
+  .app { padding: 0 16px; row-gap: 6px; }
+  .controls { position: static; height: auto; padding: 0; margin-top: 4px; background: none; border: 0; }
   .mode-switch { flex: 2; }
   .bar-btn { flex-direction: row; gap: 6px; padding: 8px 12px; font-size: 15px; }
+  #movesContainer { max-height: 232px; }
   /* Clear of the board and the controls: at the top of the page */
   .toast { top: 8px; bottom: auto; transform: translateX(-50%) translateY(-20px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
 }
 
-/* ===== Wide: board on the left, move list on the right ===== */
-@media (min-width: 960px) {
-  :root { --board: min(calc(100vw - 400px), calc(100vh - 210px), 760px); }
-  .app { flex-direction: row; align-items: flex-start; justify-content: center; gap: 20px; }
-  .side-col { width: 320px; padding-top: 42px; }
-  .moves-table td { padding: 6px 8px; }
-  #movesContainer { max-height: calc(var(--board) - 150px); min-height: 160px; }
+/* ===== Landscape: the board on the left, the panel beside it =====
+   From a phone turned sideways to an ultrawide monitor. The board takes the height (less
+   the title bar); the panel takes what width is left, between --side and 420px. */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) {
+  :root {
+    --bar-height: 0px;
+    --top: 60px;
+    --side: clamp(200px, 30vw, 280px);
+    /* 72px: the gap, the page's padding and room for a scroll bar */
+    --board: min(calc(var(--vh) - var(--top) - 20px), calc(100vw - var(--side) - 72px), 1200px);
+  }
+  body { padding-bottom: 0; }
+  .app {
+    grid-template-columns: var(--board) minmax(var(--side), 420px);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas:
+      "board black"
+      "board moves"
+      "board notice"
+      "board replay"
+      "board controls"
+      "board white";
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: start;
+    padding: 0 16px;
+    /* Exactly as tall as the board: the move list scrolls rather than push the controls off */
+    box-sizing: content-box;
+    height: var(--board);
+  }
+  .board-wrap { align-self: start; }
+  .row-black { padding-bottom: 8px; }
+  .row-white { padding-top: 8px; align-self: end; }
+  .moves { margin-top: 0; height: 100%; }
+  #movesContainer { flex: 1 1 auto; min-height: 48px; max-height: none; }
+  .notice-row, .replay-bar { margin-top: 8px; }
+  .replay-status { min-width: 0; flex-basis: 100%; order: -1; }
+  .controls { position: static; height: auto; flex-wrap: wrap; padding: 0; margin-top: 8px; background: none; border: 0; }
+  .mode-switch { flex: 1 1 100%; }
+  .bar-btn { flex: 1 1 0; flex-direction: row; gap: 6px; padding: 8px 10px; font-size: 15px; }
+}
+
+/* A short landscape screen (a phone turned sideways): no title bar, a tighter panel */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  :root { --top: 0px; }
+  .top-bar { display: none; }
+  .app { padding-top: 8px; }
+  .moves { padding: 6px; }
+  .moves-title, .type-message:empty { display: none; }
+  .type-move { margin-top: 6px; }
+  .player-row { min-height: 32px; }
+  .banner { padding: 3px 10px; font-size: 15px; }
+  .controls .btn, .seg { min-height: 40px; }
+  .moves-table td { padding: 8px; }
+  /* The message appears over the top of the move list, clear of the board and the controls */
+  .toast { top: 52px; bottom: auto; left: auto; right: 16px; max-width: min(400px, 44vw); transform: translateY(-20px); }
+  .toast.show { transform: translateY(0); }
 }

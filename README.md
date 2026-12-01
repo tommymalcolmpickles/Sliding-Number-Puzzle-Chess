@@ -275,14 +275,15 @@ Ko needs no notation: which slide is forbidden always follows from the previous 
 
 ## The screen
 
-- **The turn banners** sit on each player's side of the board: Black's above it, White's below. The banner of the player to move is lit and reads "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check.
+- **The turn banners** sit on each player's side: Black's at the top, White's at the bottom. The banner of the player to move is lit and reads "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check.
 - **The gap** is the dark recess, labelled with its block name ("e3").
 - **The last action** stays marked until the next one. After a move, its two squares are tinted. After a slide, each block that moved is outlined where it now stands, with an arrow along the way it went.
 - **Captured pieces** appear beside the banner of the player who took them.
-- **The controls** are **Move | Slide**, **New game** and **Menu**. They sit under the board on a wide screen and along the bottom on a phone.
+- **The controls** are **Move | Slide**, **New game** and **Menu**.
+- **The layout follows your screen.** On a phone held upright, the controls are a bar along the bottom. On a tablet held upright they sit under the board. On a phone turned sideways, a tablet lying flat or a computer, the board fills the height of the screen and a panel beside it holds the banners, the move list and the controls.
 - **The move list** shows the game in notation. Tap an action to see the board as it stood after it, and **Back to game** to return. Under the list you can **type** a move or a slide instead of tapping, for example `Nf3`, `O-O` or `@e5-e3`.
-- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, How to Play and Settings. **Claim draw** appears under the board when you may claim one.
-- **"Moves without progress: 43 / 50"** appears under the board once 40 turns each have passed without a capture, a pawn move or a promotion.
+- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, How to Play and Settings. **Claim draw** appears above the controls when you may claim one.
+- **"Moves without progress: 43 / 50"** appears above the controls once 40 turns each have passed without a capture, a pawn move or a promotion.
 
 ## Moving a piece
 
@@ -321,7 +322,7 @@ Settings are in the Menu and are saved in this browser.
 - Its buttons: **Rematch** (a new random gap, at once), **Copy game link** and **View board**. After View board, tap the board to bring the card back.
 - **Game links** open the game in a replay view, with buttons to step through it.
 - **Resign** and **Offer draw** are in the Menu. A draw offer asks the other player to accept or decline.
-- **Draws you can claim** (threefold repetition, the 50-move rule) appear as a **Claim draw** button under the board when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.
+- **Draws you can claim** (threefold repetition, the 50-move rule) appear as a **Claim draw** button above the controls when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.
 - **Before a move or slide that repeats a position for the third or fifth time, or reaches the 50th or 75th turn each without progress,** the game warns you and lets you choose another action. These are the draws the board alone doesn't show. There is no warning for stalemate or for running out of mating material: those are on the board for both players to see, and setting them up is part of the game.
 
 ---

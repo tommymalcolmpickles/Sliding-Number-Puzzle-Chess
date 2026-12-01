@@ -42,70 +42,67 @@
     <button id="howToPlayBtn" class="btn top-btn">How to Play</button>
   </header>
 
+  <!-- The layout is a grid (chess.css). Portrait: one column, Black's row above the board
+       and White's below. Landscape: the board on the left and a panel beside it, with
+       Black's row at its top and White's at its bottom, where each player sits. -->
   <main class="app">
-    <section class="board-col" aria-label="The game">
-      <!-- Black sits at the top of the board, White at the bottom. Each side's row holds
-           that player's turn banner and the pieces they have captured. -->
-      <div class="player-row">
-        <div id="phase-above" class="banner banner-black" role="status" aria-live="polite">Black</div>
-        <div id="captured-black" class="captured" aria-label="Pieces captured by Black"></div>
-      </div>
+    <div class="player-row row-black">
+      <div id="phase-above" class="banner banner-black" role="status" aria-live="polite">Black</div>
+      <div id="captured-black" class="captured" aria-label="Pieces captured by Black"></div>
+    </div>
 
-      <div class="board-wrap">
-        <svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The board. To play without it, type moves in the box under the move list."></svg>
-      </div>
+    <div class="board-wrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The board. To play without it, type moves in the box under the move list."></svg>
+    </div>
 
-      <div class="player-row">
-        <div id="phase-below" class="banner banner-white" role="status" aria-live="polite">White</div>
-        <div id="captured-white" class="captured" aria-label="Pieces captured by White"></div>
-      </div>
+    <div class="player-row row-white">
+      <div id="phase-below" class="banner banner-white" role="status" aria-live="polite">White</div>
+      <div id="captured-white" class="captured" aria-label="Pieces captured by White"></div>
+    </div>
 
-      <div class="notice-row">
-        <span id="progressLine" class="progress-line"></span>
-        <button id="claimDraw" class="btn" style="display:none;">Claim draw</button>
-      </div>
+    <div class="notice-row empty">
+      <span id="progressLine" class="progress-line"></span>
+      <button id="claimDraw" class="btn" style="display:none;">Claim draw</button>
+    </div>
 
-      <div class="replay-bar" id="replayBar" style="display:none;" role="group" aria-label="Replay controls">
-        <button class="btn icon-only" id="replayStart" aria-label="Go to the start"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
-        <button class="btn icon-only" id="replayBack" aria-label="Back one action"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l-9 7 9 7z"/></svg></button>
-        <span class="replay-status" id="replayStatus" aria-live="polite"></span>
-        <button class="btn icon-only" id="replayForward" aria-label="Forward one action"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l9 7-9 7z"/></svg></button>
-        <button class="btn icon-only" id="replayEnd" aria-label="Go to the end"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
-        <button class="btn" id="replayExit">New game</button>
-      </div>
+    <div class="replay-bar" id="replayBar" style="display:none;" role="group" aria-label="Replay controls">
+      <button class="btn icon-only" id="replayStart" aria-label="Go to the start"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+      <button class="btn icon-only" id="replayBack" aria-label="Back one action"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l-9 7 9 7z"/></svg></button>
+      <span class="replay-status" id="replayStatus" aria-live="polite"></span>
+      <button class="btn icon-only" id="replayForward" aria-label="Forward one action"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l9 7-9 7z"/></svg></button>
+      <button class="btn icon-only" id="replayEnd" aria-label="Go to the end"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+      <button class="btn" id="replayExit">New game</button>
+    </div>
 
-      <!-- The controls: under the board on a wide screen, a bar along the bottom on a phone -->
-      <nav class="controls" id="controls" aria-label="Game controls">
-        <div class="mode-switch" role="group" aria-label="This turn: move a piece or slide a block">
-          <button id="modeMove" class="seg" aria-pressed="true">Move</button>
-          <button id="modeSlide" class="seg" aria-pressed="false">Slide</button>
-        </div>
-        <button id="takeBack" class="btn bar-btn" style="display:none;"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg><span>Take back</span></button>
-        <button id="newGameBtn" class="btn bar-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New game</span></button>
-        <button id="menuBtn" class="btn bar-btn" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      </nav>
-    </section>
-
-    <aside class="side-col">
-      <div class="moves" id="movesBox">
-        <h2 class="moves-title">Moves</h2>
-        <div id="movesContainer">
-          <table id="movesTable" class="moves-table">
-            <thead class="visually-hidden">
-              <tr><th>Turn</th><th>White</th><th>Black</th></tr>
-            </thead>
-            <tbody id="movesTableBody"></tbody>
-          </table>
-          <pre id="movesText" style="display: none;"></pre>
-        </div>
-        <form class="type-move" id="typeForm" autocomplete="off">
-          <label for="typeInput" class="visually-hidden">Type a move or a slide</label>
-          <input id="typeInput" type="text" spellcheck="false" autocapitalize="off" placeholder="Type a move: Nf3, O-O, @e5-e3" />
-          <button class="btn" type="submit">Play</button>
-        </form>
-        <div class="type-message" id="typeMessage" role="status" aria-live="polite"></div>
+    <!-- The controls: a bar along the bottom on a phone held upright; otherwise beside or under the board -->
+    <nav class="controls" id="controls" aria-label="Game controls">
+      <div class="mode-switch" role="group" aria-label="This turn: move a piece or slide a block">
+        <button id="modeMove" class="seg" aria-pressed="true">Move</button>
+        <button id="modeSlide" class="seg" aria-pressed="false">Slide</button>
       </div>
-    </aside>
+      <button id="takeBack" class="btn bar-btn" style="display:none;"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg><span>Take back</span></button>
+      <button id="newGameBtn" class="btn bar-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New game</span></button>
+      <button id="menuBtn" class="btn bar-btn" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+    </nav>
+
+    <div class="moves" id="movesBox">
+      <h2 class="moves-title">Moves</h2>
+      <div id="movesContainer">
+        <table id="movesTable" class="moves-table">
+          <thead class="visually-hidden">
+            <tr><th>Turn</th><th>White</th><th>Black</th></tr>
+          </thead>
+          <tbody id="movesTableBody"></tbody>
+        </table>
+        <pre id="movesText" style="display: none;"></pre>
+      </div>
+      <form class="type-move" id="typeForm" autocomplete="off">
+        <label for="typeInput" class="visually-hidden">Type a move or a slide</label>
+        <input id="typeInput" type="text" spellcheck="false" autocapitalize="off" placeholder="Type a move: Nf3, O-O, @e5-e3" />
+        <button class="btn" type="submit">Play</button>
+      </form>
+      <div class="type-message" id="typeMessage" role="status" aria-live="polite"></div>
+    </div>
   </main>
 
   <footer class="page-footer">
@@ -295,7 +292,7 @@
 <h4>Starting a game</h4>
 <ul><li>The <strong>New game</strong> card says <strong>"Two players, one device"</strong>. Playing alone? You control both sides.</li><li>It shows where the gap starts, drawn at random: "Starting gap: <strong>e3</strong> (White's side)" or "<strong>e5</strong> (Black's side)", with a small map of the blocks.</li><li>Tap <strong>Start: White moves first</strong>. The board shows the gap's block emptying.</li><li>Your game is saved in this browser after every turn. If you leave it unfinished, the game offers <strong>Resume game?</strong> when you come back.</li></ul>
 <h4>The screen</h4>
-<ul><li><strong>The turn banners</strong> sit on each player's side of the board: Black's above it, White's below. The banner of the player to move is lit and reads "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check.</li><li><strong>The gap</strong> is the dark recess, labelled with its block name ("e3").</li><li><strong>The last action</strong> stays marked until the next one. After a move, its two squares are tinted. After a slide, each block that moved is outlined where it now stands, with an arrow along the way it went.</li><li><strong>Captured pieces</strong> appear beside the banner of the player who took them.</li><li><strong>The controls</strong> are <strong>Move | Slide</strong>, <strong>New game</strong> and <strong>Menu</strong>. They sit under the board on a wide screen and along the bottom on a phone.</li><li><strong>The move list</strong> shows the game in notation. Tap an action to see the board as it stood after it, and <strong>Back to game</strong> to return. Under the list you can <strong>type</strong> a move or a slide instead of tapping, for example <code>Nf3</code>, <code>O-O</code> or <code>@e5-e3</code>.</li><li><strong>Menu</strong> holds New game, Resign, Offer draw, Copy game link, Copy as text, How to Play and Settings. <strong>Claim draw</strong> appears under the board when you may claim one.</li><li><strong>"Moves without progress: 43 / 50"</strong> appears under the board once 40 turns each have passed without a capture, a pawn move or a promotion.</li></ul>
+<ul><li><strong>The turn banners</strong> sit on each player's side: Black's at the top, White's at the bottom. The banner of the player to move is lit and reads "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check.</li><li><strong>The gap</strong> is the dark recess, labelled with its block name ("e3").</li><li><strong>The last action</strong> stays marked until the next one. After a move, its two squares are tinted. After a slide, each block that moved is outlined where it now stands, with an arrow along the way it went.</li><li><strong>Captured pieces</strong> appear beside the banner of the player who took them.</li><li><strong>The controls</strong> are <strong>Move | Slide</strong>, <strong>New game</strong> and <strong>Menu</strong>.</li><li><strong>The layout follows your screen.</strong> On a phone held upright, the controls are a bar along the bottom. On a tablet held upright they sit under the board. On a phone turned sideways, a tablet lying flat or a computer, the board fills the height of the screen and a panel beside it holds the banners, the move list and the controls.</li><li><strong>The move list</strong> shows the game in notation. Tap an action to see the board as it stood after it, and <strong>Back to game</strong> to return. Under the list you can <strong>type</strong> a move or a slide instead of tapping, for example <code>Nf3</code>, <code>O-O</code> or <code>@e5-e3</code>.</li><li><strong>Menu</strong> holds New game, Resign, Offer draw, Copy game link, Copy as text, How to Play and Settings. <strong>Claim draw</strong> appears above the controls when you may claim one.</li><li><strong>"Moves without progress: 43 / 50"</strong> appears above the controls once 40 turns each have passed without a capture, a pawn move or a promotion.</li></ul>
 <h4>Moving a piece</h4>
 <ul><li>Tap one of your pieces. Its legal moves are marked: a <strong>dot</strong> for a move, a <strong>ring</strong> for a capture. Tap one to move.</li><li>A piece with no legal move says why: it's blocked, it's pinned, or your king is in check.</li><li><strong>Castling:</strong> tap the king. If castling is legal, the square two steps toward the rook is marked, including vertical and mirrored castles.</li><li><strong>Promotion:</strong> choose the new piece in the dialog.</li></ul>
 <h4>Sliding</h4>
@@ -304,7 +301,7 @@
 <p>Settings are in the Menu and are saved in this browser.</p>
 <ul><li><strong>Sound</strong>, <strong>Animation</strong> (Normal, Fast or Off) and <strong>Confirm slides</strong> (Multi-slides only, All slides or Off).</li><li><strong>Show block names</strong> labels every block, not only the gap.</li><li><strong>Show castling and double-step rights</strong> marks kings and rooks that may still castle with a small square, and pawns that may still double-step with a small dot.</li><li><strong>Show block seams</strong> draws faint lines between the blocks.</li><li><strong>High-contrast highlights</strong> makes the marks on the board stronger.</li><li><strong>Allow takebacks</strong> adds a <strong>Take back</strong> button that removes the last turn. It's off unless you turn it on.</li><li><strong>Clear saved data</strong> removes the saved game, your settings and the first-run tips from this browser.</li></ul>
 <h4>How a game ends</h4>
-<ul><li><strong>The end card</strong> says how the game ended and why, for example "Checkmate by slide: White wins", "Stalemate: Black has no legal move or slide" or "Draw: threefold repetition claimed". The final position stays visible behind it, with the losing king on its side.</li><li>Its buttons: <strong>Rematch</strong> (a new random gap, at once), <strong>Copy game link</strong> and <strong>View board</strong>. After View board, tap the board to bring the card back.</li><li><strong>Game links</strong> open the game in a replay view, with buttons to step through it.</li><li><strong>Resign</strong> and <strong>Offer draw</strong> are in the Menu. A draw offer asks the other player to accept or decline.</li><li><strong>Draws you can claim</strong> (threefold repetition, the 50-move rule) appear as a <strong>Claim draw</strong> button under the board when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.</li><li><strong>Before a move or slide that repeats a position for the third or fifth time, or reaches the 50th or 75th turn each without progress,</strong> the game warns you and lets you choose another action. These are the draws the board alone doesn't show. There is no warning for stalemate or for running out of mating material: those are on the board for both players to see, and setting them up is part of the game.</li></ul>
+<ul><li><strong>The end card</strong> says how the game ended and why, for example "Checkmate by slide: White wins", "Stalemate: Black has no legal move or slide" or "Draw: threefold repetition claimed". The final position stays visible behind it, with the losing king on its side.</li><li>Its buttons: <strong>Rematch</strong> (a new random gap, at once), <strong>Copy game link</strong> and <strong>View board</strong>. After View board, tap the board to bring the card back.</li><li><strong>Game links</strong> open the game in a replay view, with buttons to step through it.</li><li><strong>Resign</strong> and <strong>Offer draw</strong> are in the Menu. A draw offer asks the other player to accept or decline.</li><li><strong>Draws you can claim</strong> (threefold repetition, the 50-move rule) appear as a <strong>Claim draw</strong> button above the controls when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.</li><li><strong>Before a move or slide that repeats a position for the third or fifth time, or reaches the 50th or 75th turn each without progress,</strong> the game warns you and lets you choose another action. These are the draws the board alone doesn't show. There is no warning for stalemate or for running out of mating material: those are on the board for both players to see, and setting them up is part of the game.</li></ul>
 </details>
 <details class="rules-part">
 <summary>Tips</summary>

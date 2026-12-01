@@ -438,6 +438,9 @@ export default class Game {
     if (this.over && this.gapSelected && !this.replay) el.textContent = this.dialogManager.resultTitle();
     else if (this.playing && quiet >= 40) el.textContent = `Moves without progress: ${quiet} / 50`;
     else el.textContent = '';
+    // The row takes no space while it has nothing to show
+    const row = el.parentNode, claim = this.elements.claimDraw;
+    if (row && row.classList) row.classList.toggle('empty', !el.textContent && (!claim || claim.style.display === 'none'));
   }
 
   claimDraw() {

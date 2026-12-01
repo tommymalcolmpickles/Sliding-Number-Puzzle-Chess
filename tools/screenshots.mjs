@@ -1,10 +1,12 @@
 // Takes screenshots of the game's screens in headless Chrome, for checking layout by eye:
 // the New game card, the board in play, a selected piece, slide mode, a slide preview, the
-// slide trace, settings, How to Play, the end card and the replay view, each at a desktop,
-// a tablet, a phone and a small-phone size.
+// slide trace, settings, How to Play, the end card and the replay view, at every screen
+// shape the layout handles: phones and tablets either way up, laptops, desktops and
+// ultrawide monitors. For each it reports whether the board and the controls fit on the
+// screen without scrolling, and how big the board is.
 //
 //   node tools/serve.mjs                       (in another terminal)
-//   node tools/screenshots.mjs <path to chrome.exe> [output folder, default shots]
+//   node tools/screenshots.mjs <path to chrome.exe> [output folder, default shots] [size names...]
 //
 // It uses Chrome's remote-debugging protocol directly, so it needs no dependencies.
 import { spawn } from 'node:child_process';
@@ -12,7 +14,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const [chrome, outDir = 'shots'] = process.argv.slice(2);
+const [chrome, outDir = 'shots', ...only] = process.argv.slice(2);
 if (!chrome) { console.error('usage: node tools/screenshots.mjs <chrome path> [output folder]'); process.exit(2); }
 const url = process.env.GAME_URL || 'http://localhost:8080/';
 const port = 9339;
@@ -59,8 +61,14 @@ async function shot(name) {
 }
 
 await send('Runtime.enable'); await send('Page.enable');
-const sizes = [['desktop', 1280, 900, false], ['tablet', 800, 1000, false], ['phone', 390, 844, true], ['small', 320, 568, true]];
-const overflow = {};
+const sizes = [
+  ['phone', 390, 844, true], ['small', 320, 568, true],                       // phones held upright
+  ['phone-landscape', 844, 390, true], ['small-landscape', 568, 320, true],   // phones turned sideways
+  ['tablet', 820, 1180, true], ['tablet-landscape', 1180, 820, true],
+  ['window', 1000, 900, false],                                               // a near-square desktop window
+  ['laptop', 1366, 768, false], ['desktop', 1920, 1080, false], ['ultrawide', 2560, 1080, false],
+].filter(([label]) => !only.length || only.includes(label));
+const fit = {};
 for (const [label, width, height, mobile] of sizes) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
   await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
@@ -91,14 +99,22 @@ for (const [label, width, height, mobile] of sizes) {
   await shot(`${label}-howto`);
   await evaluate(`game.dialogManager.hideHowToPlay(); true`);
   // Nothing may be wider than the screen
-  overflow[label] = await evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
+  // Nothing may be wider than the screen; the board and the controls must be on it
+  fit[label] = await evaluate(`(() => {
+    scrollTo(0, 0);
+    const board = document.querySelector('.board-wrap').getBoundingClientRect();
+    const controls = document.getElementById('controls').getBoundingClientRect();
+    const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const onScreen = r => r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5;
+    return { board: Math.round(board.width), boardOnScreen: onScreen(board), controlsOnScreen: onScreen(controls), overflow };
+  })()`);
   await evaluate(`game.resign(); true`); await sleep(200); await press('Resign'); await sleep(1200);
   await shot(`${label}-end-card`);
   const link = await evaluate(`game.gameLink()`);
   await send('Page.navigate', { url: link }); await sleep(600); await ready(); await sleep(300);
   await shot(`${label}-replay`);
 }
-console.log(JSON.stringify({ saved: outDir, horizontalOverflow: overflow, errors }, null, 2));
+console.log(JSON.stringify({ saved: outDir, fit, errors }, null, 1));
 ws.close(); proc.kill();
 await sleep(500);
 try { rmSync(profile, { recursive: true, force: true }); } catch {}
