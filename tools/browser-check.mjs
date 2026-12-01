@@ -72,6 +72,9 @@ report.soundsDecoded = await evaluate(`(async () => {
   return ok + ' of ' + names.length;
 })()`);
 report.gapLine = await evaluate(`document.querySelector('.gap-line').textContent`);
+// The pieces are drawn from the symbols in the page: all 32, each with a real size
+report.pieces = await evaluate(`document.querySelectorAll('#board use.piece').length`);
+report.pieceDrawn = await evaluate(`document.querySelector('#board use.piece').getBoundingClientRect().width > 10`);
 await evaluate(`__press('Start')`); await sleep(1600);          // the gap reveal
 // A fresh browser profile: the first-run coach shows three cards
 report.coach = [];
@@ -84,7 +87,9 @@ await evaluate(`__sq('b1'); __sq('c3')`); await sleep(300);
 await evaluate(`__sq('b8'); __sq('c6')`); await sleep(300);
 report.afterMoves = await evaluate(`__text('movesText')`);
 const gapSq = gapOnWhiteSide ? 'e3' : 'e5', otherSq = gapOnWhiteSide ? 'e5' : 'e3';
-await evaluate(`__sq('${gapSq}')`); await sleep(200);          // slide mode
+await evaluate(`__click('modeSlide')`); await sleep(200);       // slide mode, by the switch
+report.slideBanner = await evaluate(`__text('phase-below')`);
+report.slideMarkers = await evaluate(`document.querySelectorAll('#board .slide-marker').length`);
 await evaluate(`__sq('${otherSq}')`); await sleep(1200);       // push the empty block; wait for the animation
 report.afterSlide = await evaluate(`__text('movesText')`);
 await evaluate(`__sq('${otherSq}')`); await sleep(200);        // Black: slide mode (the gap is now here)
@@ -93,19 +98,27 @@ if (shot) {
   const png = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(shot, Buffer.from(png.result.data, 'base64'));
 }
+report.traceBlocks = await evaluate(`document.querySelectorAll('#board .trace-block').length`);
 await evaluate(`__sq('${gapSq}')`); await sleep(300);          // try to push it back
-report.koDialogShown = await evaluate(`__shown('illegalSlideDlg')`);
-report.koMessage = await evaluate(`__text('illegalSlideReason')`);
-await evaluate(`__click('closeIllegalSlide')`);
+report.koMessage = await evaluate(`__text('toast')`);
+report.stillBlackToMove = await evaluate(`game.toMove === 'b'`);
 // A typed move
 await evaluate(`document.getElementById('typeInput').value = 'a6'; document.getElementById('typeForm').requestSubmit()`); await sleep(300);
 report.afterTyped = await evaluate(`__text('movesText')`);
+
+// A setting, to be found again after the reload
+await evaluate(`game.applySetting('seams', true); true`);
 
 // Reload: the game was saved, and is offered back
 await send('Page.reload', {}); await sleep(1500); await evaluate(HELPERS);
 report.onReload = await evaluate(`__card()`);
 await evaluate(`__press('Resume')`); await sleep(300);
 report.resumed = (await evaluate(`__text('movesText')`)) === report.afterTyped;
+report.settingKept = await evaluate(`game.settings.get('seams') === true && document.querySelectorAll('#board .seam').length === 6`);
+// Tap the first action in the move list: the board looks back; Back to game returns
+await evaluate(`document.querySelector('#movesTableBody td.action').click()`); await sleep(200);
+report.lookingBack = await evaluate(`__text('replayStatus') + ' / ' + __text('replayExit')`);
+await evaluate(`__click('replayExit')`); await sleep(200);
 
 // Resign from the menu: the end card
 await evaluate(`__click('menuBtn')`); await sleep(150);

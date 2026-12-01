@@ -31,6 +31,7 @@ export class FakeEl {
     if (k === 'class') { this.classList = new FakeClassList(); String(v).split(/\s+/).forEach(c => c && this.classList.add(c)); }
   }
   getAttribute(k) { return this.attrs[k] ?? null; }
+  removeAttribute(k) { delete this.attrs[k]; }
   appendChild(ch) { ch.parentNode = this; this.children.push(ch); return ch; }
   removeChild(ch) { const i = this.children.indexOf(ch); if (i >= 0) this.children.splice(i, 1); ch.parentNode = null; return ch; }
   replaceChildren(...nodes) { this.children = []; nodes.forEach(n => this.appendChild(n)); }
@@ -84,17 +85,20 @@ const sq = n => ({ r: 8 - Number(n[1]), c: FILES.indexOf(n[0]) });
  * except that the first-run coach counts as seen (pass coachSeen: false to see it), or
  * pass a storage to share one between page loads.
  */
-export function createGame({ coachSeen = true, storage = null } = {}) {
+export function createGame({ coachSeen = true, storage = null, touch = false } = {}) {
   for (const k of Object.keys(byId)) delete byId[k];
   if (storage) window.localStorage = storage;
   else {
     window.localStorage = new FakeStorage();
     if (coachSeen) window.localStorage.setItem('snpc.coachSeen', '1');
   }
+  // touch: a phone (a coarse pointer); otherwise a mouse
+  window.matchMedia = query => ({ matches: touch && query === '(pointer: coarse)' });
   const elements = {};
   for (const [key, id] of Object.entries(ELEMENT_IDS)) elements[key] = document.getElementById(id);
   const game = new Game(elements);
   game.renderer.animateMultiSlide = (chain, cb) => cb(); // skip the animations only
+  game.renderer.animateMove = () => {};
   game.renderer.pulseBlocks = null;
   return game;
 }

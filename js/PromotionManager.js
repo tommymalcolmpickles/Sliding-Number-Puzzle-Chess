@@ -1,4 +1,5 @@
-import { GLYPH, sqName } from './Constants.js';
+import { sqName } from './Constants.js';
+import { pieceIcon } from './Renderer.js';
 
 // The promotion dialog. It only collects choices: the rules (js/rules/) decide which pawns
 // promote and whether the action that promotes them is legal.
@@ -27,19 +28,18 @@ export default class PromotionManager {
     // the screen, Black's at the top (the side of the board each player sits at)
     this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes.`;
     this.promoEl.style.alignItems = color === 'w' ? 'flex-end' : 'flex-start';
-    this.promoEl.style.padding = '24px 0';
     this.promoEl.setAttribute('aria-label', `${color === 'w' ? 'White' : 'Black'} chooses a piece`);
     this.promoHint.textContent = 'Choose the piece:';
     this.game.audioManager.playPrompt();
-    const pieces = ['q', 'r', 'b', 'n'];
-    for (const t of pieces) {
+    // Four labelled buttons, drawn with the game's own pieces
+    const names = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' };
+    for (const t of ['q', 'r', 'b', 'n']) {
       const btn = document.createElement('button');
       btn.className = 'btn';
-      btn.style.fontSize = '28px';
-      btn.style.width = '100%';
-      btn.style.padding = '10px 6px';
-      btn.textContent = GLYPH[color][t];
-      btn.setAttribute('aria-label', { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[t]);
+      btn.appendChild(pieceIcon({ c: color, t }));
+      const label = document.createElement('span');
+      label.textContent = names[t];
+      btn.appendChild(label);
       btn.onclick = () => {
         this.promoEl.style.display = 'none';
         cb(t);

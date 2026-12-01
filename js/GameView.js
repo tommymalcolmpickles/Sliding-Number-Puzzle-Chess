@@ -1,7 +1,7 @@
 // What the page needs to know about the position, in the shapes the page code uses
 // (rows and columns, block rows and columns). All the rules come from js/rules/core.js;
 // nothing here decides what is legal.
-import { slideOptions, slideChain, inCheck, blockOf } from './rules/core.js';
+import { slideOptions, slideChain, inCheck, blockOf, movesIgnoringCheck } from './rules/core.js';
 
 /** The board as the renderer reads it. */
 export class BoardView {
@@ -30,15 +30,24 @@ export class BoardView {
 export class RulesView {
   constructor(game) { this.game = game; }
 
-  /** The squares the piece on `from` may move to, for the side to move. */
+  /** The squares the piece on `from` may move to, for the side to move: { r, c, capture }. */
   legalMoves(from) {
     const f = from.r * 8 + from.c, seen = new Set(), out = [];
+    const squares = this.game.match.position.squares;
     for (const a of this.game.match.legal) {
       if (a.type !== 'move' || a.from !== f || seen.has(a.to)) continue;
       seen.add(a.to); // a promotion is listed once per piece; the page needs the square once
-      out.push({ r: a.to >> 3, c: a.to & 7 });
+      out.push({ r: a.to >> 3, c: a.to & 7, capture: !!squares[a.to] || !!a.ep });
     }
     return out;
+  }
+
+  /** Why the piece on `from` has no legal move, in a few words. */
+  whyNoMoves(from) {
+    const pos = this.game.match.position;
+    if (!movesIgnoringCheck(pos, from.r * 8 + from.c).length) return 'Blocked: this piece has nowhere to go.';
+    if (inCheck(pos, pos.toMove)) return 'Your king is in check, and this piece can\'t help.';
+    return 'Pinned: moving this piece would put your king in check.';
   }
 
   /**
@@ -56,18 +65,16 @@ export class RulesView {
     return { legal, illegal, ko };
   }
 
-  /** Every block that is in line with the gap and could be pushed: { sr, sc, distance }. */
-  findValidSlideOrigins() {
-    return slideOptions(this.game.match.position, this.game.match.rules)
-      .map(s => ({ sr: s.origin >> 2, sc: s.origin & 3, distance: s.distance }));
+  /** The slide that pushes block `origin`, if that block is in line with the gap: { origin, gap, distance, status }. */
+  slideOption(origin) {
+    return slideOptions(this.game.match.position, this.game.match.rules).find(s => s.origin === origin) || null;
   }
 
   /** The blocks a slide moves, starting with the pushed block: { fromSr, fromSc, toSr, toSc }. */
   determineSlideChain(sr, sc) {
-    const origin = sr * 4 + sc;
-    const option = slideOptions(this.game.match.position, this.game.match.rules).find(s => s.origin === origin);
+    const option = this.slideOption(sr * 4 + sc);
     if (!option) return [];
-    return slideChain(origin, option.gap).reverse()
+    return slideChain(option.origin, option.gap).reverse()
       .map(([from, to]) => ({ fromSr: from >> 2, fromSc: from & 3, toSr: to >> 2, toSc: to & 3 }));
   }
 

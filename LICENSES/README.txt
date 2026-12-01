@@ -24,6 +24,12 @@ The twelve files were converted from Kenney's originals by tools/convert-sounds.
 
 CC0 asks for nothing. The credit is a courtesy. Kenney does not endorse this game.
 
+Chess pieces (assets/pieces/standard/*.svg)
+-------------------------------------------
+The "Cburnett" set by Colin M.L. Burnett, used under the BSD licence: see
+cburnett-BSD.txt. The piece symbols in index.html are built from these files by
+tools/build-pieces.mjs.
+
 The idea
 --------
 The game is based on xkcd #3139 "Chess Variant" by Randall Munroe

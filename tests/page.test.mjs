@@ -8,6 +8,7 @@ import { startPage, setPosition, withGap, pressButton, cardButtons, clickSquare,
 const cardTitle = game => (game.dialogManager.cardOpen ? game.elements.cardTitle.textContent : null);
 const cardText = game => game.elements.cardBody.children.map(ch => ch.textContent).join(' ');
 import { block } from './helpers/harness.mjs';
+import { blockName, sqFromName as sq } from '../js/rules/core.js';
 
 test('a move by clicks: select, move, turn passes, record updates', () => {
   const game = startPage({ gap: 'e5' });
@@ -33,8 +34,7 @@ test('tapping the ko-forbidden slide shows the reason and does not slide', () =>
   clickBlock(game, block('e5'));            // White slides; the gap is now at e5
   clickGap(game);                           // Black enters slide mode
   clickBlock(game, block('e3'));            // ...and tries to push the block straight back
-  assert.equal(showing(game.elements.illegalSlideDlg), true);
-  assert.equal(game.elements.illegalSlideReason.textContent, "Your opponent just slid these blocks, so you can't slide them back this turn.");
+  assert.equal(game.elements.toast.textContent, "Your opponent just slid these blocks, so you can't slide them back this turn.");
   assert.deepEqual(game.board.gap, block('e5'), 'nothing moved');
   assert.equal(game.toMove, 'b');
 });
@@ -44,11 +44,13 @@ test('the board marks the ko-forbidden slide with its own symbol', () => {
   clickGap(game);
   clickBlock(game, block('e5'));
   clickGap(game);                           // slide mode for Black: indicators are drawn
-  const symbols = game.elements.boardSvg.children
-    .filter(ch => ch.classList.contains('slide-indicator') && ch.tagName === 'text')
-    .map(ch => ch.textContent);
-  assert.equal(symbols.filter(s => s === '⊘').length, 2, 'pushes back from e3 and e1: ' + symbols.join(' '));
-  assert.equal(symbols.length, 6);
+  const marks = game.renderer.marks;
+  assert.deepEqual(marks.filter(m => m.status === 'ko').map(m => blockName(m.origin)).sort(), ['e1', 'e3'], 'pushes back from e3 and e1');
+  assert.equal(marks.length, 6);
+  // Each of the six is drawn, and the ko ones have their own shape
+  const drawn = game.renderer.over.children.filter(ch => ch.classList.contains('slide-marker'));
+  assert.equal(drawn.length, 6);
+  assert.equal(drawn.filter(ch => ch.classList.contains('ko')).length, 2);
 });
 
 test('tapping a slide that would expose your king shows why', () => {
@@ -56,8 +58,11 @@ test('tapping a slide that would expose your king shows why', () => {
   setPosition(game, 'wK*e1 bR*e8 bK*a8', { gap: 'e3', toMove: 'w' });
   clickGap(game);
   clickBlock(game, block('c3'));
-  assert.equal(showing(game.elements.illegalSlideDlg), true);
-  assert.match(game.elements.illegalSlideReason.textContent, /would put your king in check/);
+  assert.equal(game.elements.toast.textContent, 'That slide would leave your king in check.');
+  assert.deepEqual(game.board.gap, block('e3'), 'nothing moved');
+  // For a moment the board shows where the blocks would go and the line of the check
+  assert.equal(game.slidePreview.refused, true);
+  assert.deepEqual(game.slidePreview.line, { from: sq('e8'), to: sq('e1') }, 'with the gap filled, the rook on e8 would see the king');
 });
 
 test('checkmate by a move shows the end card, and Rematch starts a playable new game', () => {

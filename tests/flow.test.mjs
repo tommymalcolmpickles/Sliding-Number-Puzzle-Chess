@@ -114,7 +114,7 @@ test('a game with no moves yet is not offered for resuming', () => {
 test('the menu offers what fits the moment', () => {
   const game = startPage({ gap: 'e3' });
   game.showMenu();
-  assert.deepEqual(cardButtons(game), ['New game', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'How to Play', 'Close']);
+  assert.deepEqual(cardButtons(game), ['New game', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'How to Play', 'Settings', 'Close']);
   pressButton(game, 'Close');
   assert.equal(cardTitle(game), null);
 });
@@ -152,8 +152,10 @@ test('resigning: confirm, then the end card names the result; the loser\'s king 
   assert.equal(cardTitle(game), 'Black resigned: White wins');
   assert.match(game.notation.fullRecord(), /\[Termination "Resignation"\]/);
   assert.match(moves(game), /1-0$/);
-  const kings = game.elements.boardSvg.children.filter(ch => ch.tagName === 'text' && ch.textContent === '♚');
-  assert.ok(kings[0].attrs.transform && kings[0].attrs.transform.startsWith('rotate'), 'Black\'s king lies on its side');
+  const king = game.renderer.pieces.children.find(ch => ch.attrs.href === '#pc-standard-bK');
+  assert.ok(king.attrs.transform && king.attrs.transform.startsWith('rotate'), 'Black\'s king lies on its side');
+  assert.equal(game.elements.phaseBelow.textContent, 'White wins');
+  assert.equal(game.elements.progressLine.textContent, 'Black resigned: White wins', 'the result stays on show under the board');
 });
 
 test('a draw offer is put to the other player: accepted, it ends the game; declined, play goes on', () => {
@@ -210,7 +212,8 @@ test('opening a link shows the game in the replay view, with step controls', () 
   assert.ok(game.replay);
   assert.equal(game.elements.replayBar.style.display, '');
   assert.equal(game.elements.replayStatus.textContent, 'Action 3 of 3');
-  assert.equal(game.elements.phaseBelow.textContent, 'Replay');
+  assert.equal(game.elements.phaseBelow.textContent, 'White', 'no turn banner in a replay');
+  assert.equal(game.elements.replayExit.textContent, 'New game');
   assert.equal(moves(game), '1. d4 d5 2. @e5-e3');
   assert.deepEqual(game.board.gap, block('e5'));
 

@@ -1,0 +1,46 @@
+// The player's preferences, saved in this browser. Rules never live here: they change the
+// game and are written into its record, so they belong to the New game card.
+import { storage } from './Storage.js';
+
+// 'auto' means "whatever suits this device": see animation and confirmSlides below.
+const DEFAULTS = {
+  sound: true,
+  animation: 'auto',       // 'normal' | 'fast' | 'off'; auto = off if the device asks for reduced motion, else normal
+  confirmSlides: 'auto',   // 'multi' | 'all' | 'off'; auto = multi on a touch screen, off with a mouse
+  blockNames: false,       // show every block's name (the gap always shows its own)
+  rights: false,           // mark kings and rooks that may still castle, and pawns that may still double-step
+  seams: false,            // faint lines between the blocks
+  highContrast: false,     // stronger highlights
+  takebacks: false,        // allow Take back
+};
+
+function media(query) {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+}
+
+export class Settings {
+  constructor() {
+    this.values = { ...DEFAULTS };
+    try {
+      const saved = JSON.parse(storage.get('settings') || '{}');
+      for (const key of Object.keys(DEFAULTS)) if (typeof saved[key] === typeof DEFAULTS[key]) this.values[key] = saved[key];
+    } catch (e) { /* damaged settings: use the defaults */ }
+  }
+
+  /** The value in use, with 'auto' already turned into a real choice. */
+  get(key) {
+    const v = this.values[key];
+    if (key === 'animation' && v === 'auto') return media('(prefers-reduced-motion: reduce)') ? 'off' : 'normal';
+    if (key === 'confirmSlides' && v === 'auto') return media('(pointer: coarse)') ? 'multi' : 'off';
+    return v;
+  }
+
+  set(key, value) {
+    if (!(key in DEFAULTS)) return;
+    this.values[key] = value;
+    storage.set('settings', JSON.stringify(this.values));
+  }
+
+  /** How long animations run: 1 (normal), 0.5 (fast) or 0 (off). */
+  get speed() { return { normal: 1, fast: 0.5, off: 0 }[this.get('animation')]; }
+}

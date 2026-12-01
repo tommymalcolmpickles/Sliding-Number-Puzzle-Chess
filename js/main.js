@@ -24,6 +24,11 @@ function startGame() {
   const versionEl = document.getElementById('version');
   if (versionEl) versionEl.textContent = 'v' + VERSION;
 
+  // Escape closes a card that a tap outside it would close
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') game.dialogManager.dismissCard();
+  });
+
   // Opening a different shared game in the same tab
   window.addEventListener('hashchange', () => {
     if (location.hash.startsWith('#g=')) game.openReplay(decodeURIComponent(location.hash.slice(3)));

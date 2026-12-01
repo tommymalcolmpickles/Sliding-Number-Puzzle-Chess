@@ -1,6 +1,7 @@
 // Takes screenshots of the game's screens in headless Chrome, for checking layout by eye:
-// the New game card, the board in play, How to Play, the end card, and the replay view, each at a
-// desktop and a phone size.
+// the New game card, the board in play, a selected piece, slide mode, a slide preview, the
+// slide trace, settings, How to Play, the end card and the replay view, each at a desktop,
+// a tablet, a phone and a small-phone size.
 //
 //   node tools/serve.mjs                       (in another terminal)
 //   node tools/screenshots.mjs <path to chrome.exe> [output folder, default shots]
@@ -36,37 +37,68 @@ ws.addEventListener('message', e => {
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
 });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
+const evaluate = async expression => {
+  const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (r.result?.exceptionDetails) errors.push(expression.slice(0, 60) + ': ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
+  return r.result?.result?.value;
+};
 const press = label => evaluate(`[...document.querySelectorAll('#cardButtons button')].find(b => b.textContent.startsWith(${JSON.stringify(label)})).click()`);
+// Taps a square of the board by name, as a finger would
+const tap = square => evaluate(`(() => {
+  const svg = document.getElementById('board'), r = svg.getBoundingClientRect();
+  const c = 'abcdefgh'.indexOf('${square}'[0]), row = 8 - Number('${square}'[1]);
+  svg.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + (c + 0.5) * r.width / 8, clientY: r.top + (row + 0.5) * r.height / 8 }));
+  return true; })()`);
+// Waits until the page's game has started (after a navigation or reload)
+async function ready() {
+  for (let i = 0; i < 40; i++) { if (await evaluate(`typeof game === 'object' && !!game.match`)) return; await sleep(150); }
+}
 async function shot(name) {
   const png = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(path.join(outDir, name + '.png'), Buffer.from(png.result.data, 'base64'));
 }
 
 await send('Runtime.enable'); await send('Page.enable');
-const sizes = [['desktop', 1280, 1000, false], ['phone', 390, 844, true]];
+const sizes = [['desktop', 1280, 900, false], ['tablet', 800, 1000, false], ['phone', 390, 844, true], ['small', 320, 568, true]];
+const overflow = {};
 for (const [label, width, height, mobile] of sizes) {
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
-  await send('Page.navigate', { url }); await sleep(1500);
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+  await send('Page.navigate', { url }); await sleep(600); await ready();
   await evaluate(`localStorage.clear(); localStorage.setItem('snpc.coachSeen', '1'); location.hash = ''; true`);
-  await send('Page.reload', {}); await sleep(1500);
+  await send('Page.reload', {}); await sleep(600); await ready();
+  await evaluate(`Math.random = () => 0.1; game.showNewGameCard(); true`); // always the e3 gap, so the script's moves fit
   await shot(`${label}-new-game`);
   await press('Start'); await sleep(1700);
-  await evaluate(`['d4', 'd5', 'Nc3', 'Nc6', 'Bf4', 'Bf5', 'Qd2', 'Qd7'].forEach(t => game.playTyped(t)); true`);
-  await sleep(400);
+  await evaluate(`['d4', 'd5', 'Nc3', 'Nc6', 'Qd3', 'Qd6', 'Nxd5', 'Qxd5', 'Qb5'].forEach(t => game.playTyped(t)); true`);
+  await sleep(500);
   await shot(`${label}-play`);
+  await tap('d5'); await sleep(200);                              // a selected piece: dots and rings
+  await shot(`${label}-select`);
+  await tap('d5'); await evaluate(`document.getElementById('modeSlide').click(); true`); await sleep(200);
+  await shot(`${label}-slide-mode`);
+  await evaluate(`game.applySetting('confirmSlides', 'multi'); game.setMode('slide'); true`);
+  await tap('e7'); await sleep(200);                              // a two-block push: previewed first
+  await shot(`${label}-preview`);
+  await tap('e7'); await sleep(900);                              // confirmed: the trace
+  await shot(`${label}-trace`);
+  await evaluate(`game.setMode('slide'); true`); await sleep(200); // White: the ko markers
+  await shot(`${label}-ko`);
+  await evaluate(`game.setMode('move'); game.showSettings(); true`); await sleep(200);
+  await shot(`${label}-settings`);
+  await press('Done');
   await evaluate(`game.dialogManager.showHowToPlayDialog(); true`); await sleep(300);
   await shot(`${label}-howto`);
-  await evaluate(`document.querySelector('.rules-part').open = true; document.querySelector('.rules-part').scrollIntoView(); true`); await sleep(300);
-  await shot(`${label}-howto-rules`);
   await evaluate(`game.dialogManager.hideHowToPlay(); true`);
+  // Nothing may be wider than the screen
+  overflow[label] = await evaluate(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
   await evaluate(`game.resign(); true`); await sleep(200); await press('Resign'); await sleep(1200);
   await shot(`${label}-end-card`);
   const link = await evaluate(`game.gameLink()`);
-  await send('Page.navigate', { url: link }); await sleep(1500);
+  await send('Page.navigate', { url: link }); await sleep(600); await ready(); await sleep(300);
   await shot(`${label}-replay`);
 }
-console.log(JSON.stringify({ saved: outDir, errors }, null, 2));
+console.log(JSON.stringify({ saved: outDir, horizontalOverflow: overflow, errors }, null, 2));
 ws.close(); proc.kill();
 await sleep(500);
 try { rmSync(profile, { recursive: true, force: true }); } catch {}

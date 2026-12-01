@@ -69,23 +69,41 @@ export default class Notation {
     return rows;
   }
 
-  /** Redraws the move table from the game. */
+  /**
+   * Redraws the move table from the game. Each action can be tapped (or chosen with the
+   * keyboard) to see the board as it stood after it; while looking back, that action is marked.
+   */
   refresh() {
     const body = this.elements.movesTableBody;
-    body.innerHTML = '';
+    if (body.replaceChildren) body.replaceChildren(); else body.innerHTML = '';
+    const m = this.game.match;
+    const shown = this.game.replay ? this.game.replay.index : null; // actions played at the position on show
+    let played = 0, current = null;
+    const action = (cell, text) => {
+      cell.textContent = text;
+      if (!text || text === '…') return;
+      const index = ++played;
+      cell.className = 'action' + (index === shown ? ' current' : '');
+      cell.tabIndex = 0;
+      cell.setAttribute('role', 'button');
+      cell.onclick = () => this.game.reviewAt(index);
+      cell.onkeydown = (evt) => { if (evt.key === 'Enter' || evt.key === ' ') { evt.preventDefault(); this.game.reviewAt(index); } };
+      if (index === shown) current = cell;
+    };
     for (const row of this.rows()) {
       const tr = body.insertRow();
       const [n, w, b] = [tr.insertCell(), tr.insertCell(), tr.insertCell()];
-      if (typeof row === 'string') {
-        n.textContent = ''; w.textContent = row; b.textContent = ''; b.className = 'empty-cell';
-      } else {
-        n.textContent = row.number; w.textContent = row.white || ''; b.textContent = row.black || '';
-        if (!row.black) b.className = 'empty-cell';
-      }
+      if (typeof row === 'string') { w.textContent = row; continue; }
+      n.textContent = row.number + '.';
+      action(w, row.white || '');
+      action(b, row.black || '');
     }
     this.elements.movesText.textContent = this.plainMoves.join(' ');
+    // Keep the newest action in view; while looking back, the action on show
     const container = this.elements.movesContainer;
-    if (container && 'scrollTop' in container) container.scrollTop = container.scrollHeight;
+    if (current && typeof current.scrollIntoView === 'function') current.scrollIntoView({ block: 'nearest' });
+    else if (container && 'scrollTop' in container && shown === null) container.scrollTop = container.scrollHeight;
+    void m;
   }
 
   reset() { this.refresh(); }

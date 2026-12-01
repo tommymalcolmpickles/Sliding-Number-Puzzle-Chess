@@ -1,792 +1,424 @@
-import { SIZE, N, SQ, SECTION, getVar, GLYPH, squareToSection, clone, blockName, slideDuration, FILES } from './Constants.js';
-import { STRINGS } from './Strings.js';
+// Draws the board. Everything here is a picture of what the Game says: the position, the
+// last action, what is selected, which slides are possible. Nothing here decides a rule.
+//
+// The board is an 800 × 800 drawing (100 per square, 200 per block), scaled by the page.
+// It is built in layers, bottom to top:
+//   squares   the 64 squares, the gap, coordinates, block names and seams
+//   under     highlights that sit under the pieces: last action, selection, check, legal moves
+//   pieces    the pieces, drawn from the piece symbols in index.html
+//   over      slide markers and the preview of a slide
+//   anim      the blocks in flight during a slide
+//   flash     short-lived lines and pulses (a check opened by a slide, the gap reveal)
+import { slideOptions, slideChain, blockOf } from './rules/core.js';
+import { slideDuration, FILES } from './Constants.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const SQ = 100, BLOCK = 200, SIZE = 800;
+const LIGHT = '#f0d9b5', DARK = '#b58863', GAP = '#20232a', GAP_INK = '#5a6172';
+const BLUE = '#1c6fb8', RED = '#d93025', GREY = '#9aa0aa';
+
+// Highlight colours: the standard set (as on Lichess) and the high-contrast set
+const TINTS = {
+  normal: { last: 'rgba(155,199,0,.41)', select: 'rgba(20,85,30,.5)', dot: 'rgba(20,85,30,.5)', trace: 'rgba(120,160,0,.9)', traceArrow: 'rgba(120,160,0,.45)' },
+  high: { last: 'rgba(255,221,0,.62)', select: 'rgba(0,80,190,.62)', dot: 'rgba(0,60,160,.92)', trace: '#ffdd00', traceArrow: 'rgba(255,221,0,.7)' },
+};
+
+function make(tag, attrs = {}, parent = null, text = null) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text !== null) node.textContent = text;
+  if (parent) parent.appendChild(node);
+  return node;
+}
+function clear(node) {
+  if (node.replaceChildren) node.replaceChildren();
+  else while (node.firstChild) node.removeChild(node.firstChild);
+}
+const blockXY = b => ({ x: (b & 3) * BLOCK, y: (b >> 2) * BLOCK });
+const sqXY = s => ({ x: (s & 7) * SQ, y: (s >> 3) * SQ });
+const sqCentre = s => ({ x: (s & 7) * SQ + SQ / 2, y: (s >> 3) * SQ + SQ / 2 });
+const blockSquares = b => { const s = (b >> 2) * 16 + (b & 3) * 2; return [s, s + 1, s + 8, s + 9]; };
+const blockLabel = b => FILES[(b & 3) * 2] + (7 - (b >> 2) * 2);
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+/** The address of a piece's symbol in the page: "#pc-standard-wK". */
+export function pieceHref(piece, set = 'standard') { return `#pc-${set}-${piece.c}${piece.t.toUpperCase()}`; }
+
+/** A small standalone picture of a piece, for the captured strips and the promotion dialog. */
+export function pieceIcon(piece, set = 'standard') {
+  const svg = make('svg', { viewBox: '0 0 45 45', class: 'piece-icon', 'aria-hidden': 'true', focusable: 'false' });
+  make('use', { href: pieceHref(piece, set) }, svg);
+  return svg;
+}
 
 export default class Renderer {
   constructor(boardSvg, phaseAbove, phaseBelow, game) {
     this.boardSvg = boardSvg;
     this.phaseAbove = phaseAbove;
     this.phaseBelow = phaseBelow;
-    this.game = game; // Store reference to game instance
+    this.game = game;
+    this.moving = null;        // the blocks lifted off the board while a slide animates
+    this.marks = [];           // the slide markers now shown: [{ origin, status, distance }]
+    this.pieceEls = new Map(); // square -> the element of the piece drawn there
 
-    // Get gap overlay element
-    this.gapOverlay = document.getElementById('gap-overlay');
-
-    // Add hover event listeners to gap overlay
-    this.setupGapOverlayEvents();
-
-    // Set initial viewBox
-    this.boardSvg.setAttribute('viewBox', '0 0 800 800');
-
-    // Resize SVG to match board-wrap dimensions
-    this.resizeSvg();
+    boardSvg.setAttribute('viewBox', `0 0 ${SIZE} ${SIZE}`);
+    clear(boardSvg);
+    const defs = make('defs', {}, boardSvg);
+    // The check glow: red at the king, fading out by the square's edge
+    const glow = make('radialGradient', { id: 'check-glow' }, defs);
+    make('stop', { offset: '0%', 'stop-color': '#ff0000', 'stop-opacity': '1' }, glow);
+    make('stop', { offset: '25%', 'stop-color': '#e70000', 'stop-opacity': '1' }, glow);
+    make('stop', { offset: '89%', 'stop-color': '#a90000', 'stop-opacity': '0' }, glow);
+    make('stop', { offset: '100%', 'stop-color': '#9e0000', 'stop-opacity': '0' }, glow);
+    // The gap is a recess: shadow falls into it from its top and left edges
+    for (const [id, x2, y2] of [['gap-shade-top', 0, 1], ['gap-shade-left', 1, 0]]) {
+      const shade = make('linearGradient', { id, x1: 0, y1: 0, x2, y2 }, defs);
+      make('stop', { offset: '0%', 'stop-color': '#000', 'stop-opacity': '.7' }, shade);
+      make('stop', { offset: '100%', 'stop-color': '#000', 'stop-opacity': '0' }, shade);
+    }
+    for (const name of ['squares', 'under', 'pieces', 'over', 'anim', 'flash']) {
+      this[name] = make('g', { class: 'layer-' + name }, boardSvg);
+    }
+    this.flash.setAttribute('pointer-events', 'none');
   }
 
-  setupGapOverlayEvents() {
-    if (!this.gapOverlay) return;
+  get set() { return 'standard'; }
+  get tints() { return TINTS[this.game.settings.get('highContrast') ? 'high' : 'normal']; }
 
-    this.gapOverlay.addEventListener('mouseenter', () => {
-      this.gapOverlay.classList.add('active');
-    });
-
-    this.gapOverlay.addEventListener('mouseleave', () => {
-      this.gapOverlay.classList.remove('active');
-    });
-
-  }
-
-  positionGapOverlay(game, dynamicSectionSize) {
-    if (!this.gapOverlay) return;
-
-    const gapSr = game.board.gap.sr;
-    const gapSc = game.board.gap.sc;
-    this.gapOverlay.style.display = gapSr < 0 ? 'none' : '';
-
-    // Position the overlay over the gap section
-    this.gapOverlay.style.left = `${gapSc * dynamicSectionSize}px`;
-    this.gapOverlay.style.top = `${gapSr * dynamicSectionSize}px`;
-    this.gapOverlay.style.width = `${dynamicSectionSize}px`;
-    this.gapOverlay.style.height = `${dynamicSectionSize}px`;
-  }
-
-  resizeSvg() {
-    // Get the actual size of the board-wrap element
-    const boardWrap = this.boardSvg.parentElement;
-    const rect = boardWrap.getBoundingClientRect();
-    const size = Math.min(rect.width, rect.height);
-
-    // Update SVG viewBox to match the new size
-    this.boardSvg.setAttribute('viewBox', `0 0 ${size} ${size}`);
-  }
+  // ---------- The whole board ----------
 
   drawBoard(game) {
-    // Resize SVG if needed and clear any existing elements
-    this.resizeSvg();
-    this.clearBoardElements();
+    const pos = game.viewPosition;
+    const gaps = game.revealing ? [] : pos.gaps;
+    const moving = this.moving || new Set();
+    const isFloor = b => gaps.indexOf(b) !== -1 || moving.has(b);
+    const settings = game.settings;
+    const tints = this.tints;
 
-    // Get the actual SVG size from viewBox
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-    const dynamicSectionSize = SECTION * dynamicSQ;
-    // Draw board squares
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        const { sr, sc } = squareToSection(r, c);
-        const light = ((r + c) % 2 === 0);
-        const isGap = (sr === game.board.gap.sr && sc === game.board.gap.sc);
-
-        const square = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        square.setAttribute('x', (c * dynamicSQ).toString());
-        square.setAttribute('y', (r * dynamicSQ).toString());
-        square.setAttribute('width', dynamicSQ.toString());
-        square.setAttribute('height', dynamicSQ.toString());
-        square.setAttribute('fill', isGap ? getVar('--gap') : (light ? getVar('--light') : getVar('--dark')));
-        square.setAttribute('class', isGap ? 'gap-square' : 'board-square');
-        this.boardSvg.appendChild(square);
+    // ----- Squares, the gap, coordinates -----
+    clear(this.squares);
+    for (let s = 0; s < 64; s++) {
+      if (isFloor(blockOf(s))) continue;
+      const { x, y } = sqXY(s);
+      make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? LIGHT : DARK, class: 'board-square' }, this.squares);
+    }
+    for (let b = 0; b < 16; b++) if (isFloor(b)) this.drawFloor(b);
+    if (settings.get('seams')) {
+      for (let i = 1; i < 4; i++) {
+        make('line', { x1: i * BLOCK, y1: 0, x2: i * BLOCK, y2: SIZE, stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3, class: 'seam' }, this.squares);
+        make('line', { x1: 0, y1: i * BLOCK, x2: SIZE, y2: i * BLOCK, stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3, class: 'seam' }, this.squares);
+      }
+    }
+    // Coordinates, in the opposite tile colour: ranks down the a-file, files along rank 1
+    for (let i = 0; i < 8; i++) {
+      const rankSq = i * 8, fileSq = 56 + i;
+      const ink = s => (isFloor(blockOf(s)) ? GAP_INK : ((s >> 3) + (s & 7)) % 2 === 0 ? DARK : LIGHT);
+      make('text', { x: 6, y: i * SQ + 20, 'font-size': 18, 'font-weight': 700, fill: ink(rankSq), class: 'coord' }, this.squares, String(8 - i));
+      make('text', { x: i * SQ + 94, y: SIZE - 7, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end', fill: ink(fileSq), class: 'coord' }, this.squares, FILES[i]);
+    }
+    // The gap always shows its block name; the other blocks show theirs if asked
+    for (const b of gaps) {
+      const { x, y } = blockXY(b), hint = !!game.slideHint;
+      const label = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 34, 'font-weight': 800 };
+      make('text', { ...label, x: x + 100, y: y + (hint ? 86 : 100) + 2, fill: '#0c0d10' }, this.squares, blockLabel(b));
+      make('text', { ...label, x: x + 100, y: y + (hint ? 86 : 100), fill: GAP_INK, class: 'gap-label' }, this.squares, blockLabel(b));
+      // Until the first slide on this device, the gap says what it is for
+      if (hint) make('text', { ...label, x: x + 100, y: y + 126, 'font-size': 22, fill: '#63b3ed', class: 'slide-hint' }, this.squares, 'SLIDE');
+    }
+    if (settings.get('blockNames')) {
+      for (let b = 0; b < 16; b++) {
+        if (isFloor(b)) continue;
+        const { x, y } = blockXY(b);
+        make('text', { x: x + 100, y: y + 100, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 20, 'font-weight': 700,
+          fill: 'rgba(0,0,0,.6)', stroke: 'rgba(255,255,255,.55)', 'stroke-width': 3, 'paint-order': 'stroke', class: 'block-name' }, this.squares, blockLabel(b));
       }
     }
 
-    // Draw grid lines
-    for (let i = 1; i < 4; i++) {
-      // Vertical lines
-      const vLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      vLine.setAttribute('x1', (i * dynamicSectionSize).toString());
-      vLine.setAttribute('y1', '0');
-      vLine.setAttribute('x2', (i * dynamicSectionSize).toString());
-      vLine.setAttribute('y2', svgSize.toString());
-      vLine.setAttribute('stroke', getVar('--grid'));
-      vLine.setAttribute('stroke-width', '2');
-      vLine.setAttribute('class', 'grid-line');
-      this.boardSvg.appendChild(vLine);
-
-      // Horizontal lines
-      const hLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      hLine.setAttribute('x1', '0');
-      hLine.setAttribute('y1', (i * dynamicSectionSize).toString());
-      hLine.setAttribute('x2', svgSize.toString());
-      hLine.setAttribute('y2', (i * dynamicSectionSize).toString());
-      hLine.setAttribute('stroke', getVar('--grid'));
-      hLine.setAttribute('stroke-width', '2');
-      hLine.setAttribute('class', 'grid-line');
-      this.boardSvg.appendChild(hLine);
-    }
-
-    // Draw rank and file labels
-    this.drawRankAndFileLabels(dynamicSQ, svgSize);
-
-    this.drawSectionLabels(game);
-    this.drawPieces(game);
-
-    // Draw last move highlight
-    if (game.lastMove) {
-      const { from, to } = game.lastMove;
-
-      const fromHighlight = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      fromHighlight.setAttribute('x', (from.c * dynamicSQ).toString());
-      fromHighlight.setAttribute('y', (from.r * dynamicSQ).toString());
-      fromHighlight.setAttribute('width', dynamicSQ.toString());
-      fromHighlight.setAttribute('height', dynamicSQ.toString());
-      fromHighlight.setAttribute('fill', 'rgba(72,187,120,.35)');
-      fromHighlight.setAttribute('class', 'last-move-highlight');
-      this.boardSvg.appendChild(fromHighlight);
-
-      const toHighlight = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      toHighlight.setAttribute('x', (to.c * dynamicSQ).toString());
-      toHighlight.setAttribute('y', (to.r * dynamicSQ).toString());
-      toHighlight.setAttribute('width', dynamicSQ.toString());
-      toHighlight.setAttribute('height', dynamicSQ.toString());
-      toHighlight.setAttribute('fill', 'rgba(72,187,120,.35)');
-      toHighlight.setAttribute('class', 'last-move-highlight');
-      this.boardSvg.appendChild(toHighlight);
-    }
-
-    // Draw check highlight
-    if (game.check) {
-      const { r, c } = game.check;
-      const checkHighlight = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      checkHighlight.setAttribute('x', (c * dynamicSQ).toString());
-      checkHighlight.setAttribute('y', (r * dynamicSQ).toString());
-      checkHighlight.setAttribute('width', dynamicSQ.toString());
-      checkHighlight.setAttribute('height', dynamicSQ.toString());
-      checkHighlight.setAttribute('fill', 'rgba(229,62,62,.45)');
-      checkHighlight.setAttribute('class', 'check-highlight');
-      this.boardSvg.appendChild(checkHighlight);
-    }
-
-    // Draw selection highlight
-    if (game.sel) {
-      const selBorder = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      selBorder.setAttribute('x', (game.sel.c * dynamicSQ + 2).toString());
-      selBorder.setAttribute('y', (game.sel.r * dynamicSQ + 2).toString());
-      selBorder.setAttribute('width', (dynamicSQ - 4).toString());
-      selBorder.setAttribute('height', (dynamicSQ - 4).toString());
-      selBorder.setAttribute('fill', 'none');
-      selBorder.setAttribute('stroke', getVar('--accent'));
-      selBorder.setAttribute('stroke-width', '4');
-      selBorder.setAttribute('class', 'selection-highlight');
-      this.boardSvg.appendChild(selBorder);
-
-      // Draw legal move indicators
-      for (const m of game.selMoves) {
-        const moveIndicator = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        moveIndicator.setAttribute('x', (m.c * dynamicSQ + 6).toString());
-        moveIndicator.setAttribute('y', (m.r * dynamicSQ + 6).toString());
-        moveIndicator.setAttribute('width', (dynamicSQ - 12).toString());
-        moveIndicator.setAttribute('height', (dynamicSQ - 12).toString());
-        moveIndicator.setAttribute('fill', 'rgba(99,179,237,.35)');
-        moveIndicator.setAttribute('class', 'legal-move-indicator');
-        this.boardSvg.appendChild(moveIndicator);
+    // ----- Under the pieces -----
+    clear(this.under);
+    if (!this.moving) {
+      const tint = (s, fill, cls) => { const { x, y } = sqXY(s); make('rect', { x, y, width: SQ, height: SQ, fill, class: cls }, this.under); };
+      if (!game.pending && game.lastMove) {
+        tint(game.lastMove.from.r * 8 + game.lastMove.from.c, tints.last, 'last-move');
+        tint(game.lastMove.to.r * 8 + game.lastMove.to.c, tints.last, 'last-move');
       }
-    }
-
-    // Draw slide indicators
-    if (game.mode === 'slide' && !game.winner && !game.draw && !game.isLocked()) {
-      const { legal, illegal, ko } = game.moveGenerator.legalSlideTargets();
-
-      // Get all valid origins (including those up to 3 steps away)
-      const allValidOrigins = game.moveGenerator.findValidSlideOrigins();
-
-      // Create a map for quick lookup of legal/illegal status
-      const originStatus = new Map();
-      legal.forEach(({ sr, sc }) => originStatus.set(`${sr},${sc}`, 'legal'));
-      illegal.forEach(({ sr, sc }) => originStatus.set(`${sr},${sc}`, 'illegal'));
-      ko.forEach(({ sr, sc }) => originStatus.set(`${sr},${sc}`, 'ko'));
-
-      // Draw indicators for all valid origins
-      allValidOrigins.forEach(({ sr, sc }) => {
-        const status = originStatus.get(`${sr},${sc}`) || 'illegal'; // Default to illegal if not found
-        const isLegal = status === 'legal';
-        const isKo = status === 'ko';
-        // Three states, three shapes: arrow (legal), cross (would expose your king),
-        // barred circle in grey (ko: would slide back the blocks the opponent just slid)
-        const indicatorColor = isLegal ? getVar('--accent') : isKo ? '#8a8f98' : getVar('--danger');
-
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', (sc * dynamicSectionSize + 6).toString());
-        rect.setAttribute('y', (sr * dynamicSectionSize + 6).toString());
-        rect.setAttribute('width', (dynamicSectionSize - 12).toString());
-        rect.setAttribute('height', (dynamicSectionSize - 12).toString());
-        rect.setAttribute('fill', 'none');
-        rect.setAttribute('stroke', indicatorColor);
-        rect.setAttribute('stroke-width', '4');
-        rect.setAttribute('stroke-dasharray', isKo ? '3 9' : '10 8');
-        rect.setAttribute('pointer-events', 'none');
-        rect.classList.add('slide-indicator');
-        this.boardSvg.appendChild(rect);
-
-        // Add arrow or X symbol
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', ((sc + 0.5) * dynamicSectionSize).toString());
-        text.setAttribute('y', ((sr + 0.5) * dynamicSectionSize).toString());
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('dominant-baseline', 'central');
-        text.setAttribute('font-size', (dynamicSQ * 1.2).toString());
-        text.setAttribute('fill', indicatorColor);
-        text.setAttribute('opacity', isKo ? '0.8' : '0.5');
-        text.setAttribute('pointer-events', 'none');
-        text.classList.add('slide-indicator');
-
-        if (isLegal) {
-          // Show arrow indicating direction toward gap
-          const d_sr = game.board.gap.sr - sr;
-          const d_sc = game.board.gap.sc - sc;
-          let arrow = '';
-          if (d_sr > 0) arrow = '↓';
-          else if (d_sr < 0) arrow = '↑';
-          else if (d_sc > 0) arrow = '→';
-          else if (d_sc < 0) arrow = '←';
-          text.textContent = arrow;
-        } else if (isKo) {
-          // Barred circle: this slide would push back the blocks the opponent just slid
-          text.textContent = '⊘';
-        } else {
-          // Show X for illegal moves
-          text.textContent = '✗';
+      if (!game.pending && game.lastMoveSlide) this.drawTrace(game.lastMoveSlide, tints);
+      if (game.check) tint(game.check.r * 8 + game.check.c, 'url(#check-glow)', 'check-glow');
+      if (game.sel) {
+        tint(game.sel.r * 8 + game.sel.c, tints.select, 'selection');
+        for (const m of game.selMoves) {
+          const c = sqCentre(m.r * 8 + m.c);
+          // A dot for a move, a ring for a capture
+          if (m.capture) make('circle', { cx: c.x, cy: c.y, r: 43, fill: 'none', stroke: tints.dot, 'stroke-width': 10, class: 'move-ring' }, this.under);
+          else make('circle', { cx: c.x, cy: c.y, r: 16, fill: tints.dot, class: 'move-dot' }, this.under);
         }
+      }
+    }
 
-        this.boardSvg.appendChild(text);
+    // ----- Pieces -----
+    clear(this.pieces);
+    this.pieceEls = new Map();
+    const atEnd = !game.replay || game.replay.index === game.replay.positions.length - 1;
+    const kingMayCastle = {};
+    if (settings.get('rights')) {
+      for (const c of ['w', 'b']) {
+        const king = pos.squares.find(p => p && p.t === 'k' && p.c === c);
+        kingMayCastle[c] = !!king && !king.moved && pos.squares.some(p => p && p.t === 'r' && p.c === c && !p.moved);
+      }
+    }
+    for (let s = 0; s < 64; s++) {
+      const p = pos.squares[s];
+      if (!p || isFloor(blockOf(s))) continue;
+      const { x, y } = sqXY(s);
+      const use = make('use', { href: pieceHref(p, this.set), x, y, width: SQ, height: SQ, class: 'piece', 'pointer-events': 'none' }, this.pieces);
+      // The losing king lies on its side (in a replay, only at the final position)
+      if (game.winner && atEnd && p.t === 'k' && p.c !== game.winner) use.setAttribute('transform', `rotate(90 ${x + SQ / 2} ${y + SQ / 2})`);
+      this.pieceEls.set(s, use);
+      if (settings.get('rights')) {
+        // A small square: may still castle. A small dot: a pawn that may still double-step.
+        const mark = { fill: '#fff', stroke: '#111', 'stroke-width': 2, class: 'right-mark', 'pointer-events': 'none' };
+        if ((p.t === 'k' || p.t === 'r') && !p.moved && kingMayCastle[p.c]) make('rect', { ...mark, x: x + 80, y: y + 8, width: 12, height: 12 }, this.pieces);
+        if (p.t === 'p' && !p.moved) make('circle', { ...mark, cx: x + 86, cy: y + 14, r: 6 }, this.pieces);
+      }
+    }
+
+    // ----- Over the pieces: the six slides, and the preview of one -----
+    clear(this.over);
+    this.marks = [];
+    if (!this.moving && game.mode === 'slide' && game.playing && !game.pending) {
+      const preview = game.slidePreview;
+      for (const s of slideOptions(game.match.position, game.match.rules)) {
+        const status = s.status === 'legal' ? 'legal' : s.status === 'ko' ? 'ko' : 'illegal';
+        this.marks.push({ origin: s.origin, status, distance: s.distance });
+        if (preview && preview.origin === s.origin) continue; // the preview speaks for this one
+        const marker = this.drawSlideMarker(s, status);
+        if (preview) marker.setAttribute('opacity', 0.3); // the other slides step back while one is previewed
+      }
+      if (preview) this.drawPreview(game.match.position, preview);
+    }
+  }
+
+  // The gap, or the place a sliding block has left: a dark recess
+  drawFloor(b) {
+    const { x, y } = blockXY(b);
+    make('rect', { x, y, width: BLOCK, height: BLOCK, fill: GAP, class: 'gap-square' }, this.squares);
+    make('rect', { x, y, width: BLOCK, height: 26, fill: 'url(#gap-shade-top)', class: 'gap-shade' }, this.squares);
+    make('rect', { x, y, width: 26, height: BLOCK, fill: 'url(#gap-shade-left)', class: 'gap-shade' }, this.squares);
+    make('rect', { x: x + 1, y: y + 1, width: BLOCK - 2, height: BLOCK - 2, fill: 'none', stroke: 'rgba(255,255,255,.07)', 'stroke-width': 2, class: 'gap-shade' }, this.squares);
+  }
+
+  // What the last slide did: an outline on each block that moved, where it now stands; a
+  // faint mark where the gap was; and one arrow along the way the blocks went.
+  drawTrace(slide, tints) {
+    const origin = slide.sr * 4 + slide.sc, was = slide.originalGap.sr * 4 + slide.originalGap.sc;
+    const step = Math.sign((origin >> 2) - (was >> 2)) * 4 + Math.sign((origin & 3) - (was & 3));
+    for (let b = was; b !== origin; b += step) {
+      const { x, y } = blockXY(b);
+      make('rect', { x: x + 5, y: y + 5, width: BLOCK - 10, height: BLOCK - 10, fill: 'none', stroke: tints.trace, 'stroke-width': 8, rx: 4, class: 'trace-block' }, this.under);
+    }
+    const a = blockXY(origin), z = blockXY(was);
+    const dx = Math.sign(z.x - a.x), dy = Math.sign(z.y - a.y);
+    make('rect', { x: z.x + 70, y: z.y + 70, width: 60, height: 60, fill: 'none', stroke: tints.trace, 'stroke-width': 4, 'stroke-dasharray': '8 8', class: 'trace-gap' }, this.under);
+    // The arrow starts at the edge of the new gap, so the gap's name stays readable
+    this.arrow(this.under, a.x + 100 + dx * 70, a.y + 100 + dy * 70, z.x + 100, z.y + 100, { fill: tints.traceArrow, width: 20, head: 34, short: 44, cls: 'trace-arrow' });
+  }
+
+  // A straight arrow from (x1, y1) toward (x2, y2), stopping `short` before the end
+  arrow(parent, x1, y1, x2, y2, { fill, width = 20, head = 34, short = 0, stroke = 'none', strokeWidth = 0, cls = '' }) {
+    const length = Math.hypot(x2 - x1, y2 - y1) - short;
+    const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    const w = width / 2, neck = length - head * 1.3;
+    const points = [[0, -w], [neck, -w], [neck, -head], [length, 0], [neck, head], [neck, w], [0, w]].map(p => p.join(',')).join(' ');
+    return make('polygon', { points, fill, stroke, 'stroke-width': strokeWidth, 'stroke-linejoin': 'round', transform: `translate(${x1} ${y1}) rotate(${angle})`, class: cls, 'pointer-events': 'none' }, parent);
+  }
+
+  // One of the six possible slides, marked on the block that would be pushed:
+  //   an arrow with the number of blocks it moves (legal), a red cross (it would leave your
+  //   king in check), or a grey dashed outline with a struck-out arrow (ko)
+  drawSlideMarker(s, status) {
+    const { x, y } = blockXY(s.origin), cx = x + 100, cy = y + 100;
+    const dr = Math.sign((s.gap >> 2) - (s.origin >> 2)), dc = Math.sign((s.gap & 3) - (s.origin & 3));
+    const g = make('g', { class: 'slide-marker ' + status, 'pointer-events': 'none' }, this.over);
+    if (status === 'legal') {
+      this.arrow(g, cx - dc * 62, cy - dr * 62, cx + dc * 76, cy + dr * 76, { fill: BLUE, width: 30, head: 40, stroke: '#fff', strokeWidth: 5 });
+      make('circle', { cx: cx - dc * 62, cy: cy - dr * 62, r: 25, fill: '#fff', stroke: BLUE, 'stroke-width': 5 }, g);
+      make('text', { x: cx - dc * 62, y: cy - dr * 62 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 30, 'font-weight': 800, fill: '#0d2f52', class: 'chip' }, g, String(s.distance));
+    } else if (status === 'illegal') {
+      for (const [stroke, width] of [['#fff', 28], [RED, 17]]) {
+        make('line', { x1: cx - 38, y1: cy - 38, x2: cx + 38, y2: cy + 38, stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
+        make('line', { x1: cx - 38, y1: cy + 38, x2: cx + 38, y2: cy - 38, stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
+      }
+    } else {
+      make('rect', { x: x + 10, y: y + 10, width: BLOCK - 20, height: BLOCK - 20, rx: 6, fill: 'rgba(32,35,42,.28)', stroke: GREY, 'stroke-width': 6, 'stroke-dasharray': '16 12' }, g);
+      this.arrow(g, cx - dc * 56, cy - dr * 56, cx + dc * 60, cy + dr * 60, { fill: GREY, width: 24, head: 32, stroke: '#2b2f38', strokeWidth: 4 });
+      // The strike runs across the arrow
+      for (const [stroke, width] of [['#fff', 20], ['#3b404b', 10]]) {
+        make('line', { x1: cx - 46, y1: cy - 46, x2: cx + 46, y2: cy + 46, stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
+      }
+    }
+    return g;
+  }
+
+  // The preview of a slide: every block of the chain outlined where it would land, with
+  // its pieces shown faintly there. For a refused slide, in red, with the line of the
+  // check it would open.
+  drawPreview(pos, preview) {
+    const colour = preview.refused ? RED : BLUE;
+    const g = make('g', { class: 'slide-preview' + (preview.refused ? ' refused' : ''), 'pointer-events': 'none' }, this.over);
+    for (const [from, to] of slideChain(preview.origin, preview.gap)) {
+      const dest = blockXY(to);
+      make('rect', { x: dest.x + 5, y: dest.y + 5, width: BLOCK - 10, height: BLOCK - 10, rx: 4, fill: preview.refused ? 'rgba(217,48,37,.14)' : 'rgba(28,111,184,.16)', stroke: colour, 'stroke-width': 9 }, g);
+      const fromSquares = blockSquares(from), toSquares = blockSquares(to);
+      fromSquares.forEach((s, i) => {
+        const p = pos.squares[s];
+        if (!p) return;
+        const { x, y } = sqXY(toSquares[i]);
+        make('use', { href: pieceHref(p, this.set), x, y, width: SQ, height: SQ, opacity: 0.6, class: 'ghost-piece' }, g);
       });
     }
-
-    // Position the gap overlay
-    this.positionGapOverlay(game, dynamicSectionSize);
-  }
-
-  drawPieces(game) {
-    // Clear non-permanent elements (pieces, highlights, etc.) but keep board squares, grid lines, and labels
-    const children = Array.from(this.boardSvg.children);
-    children.forEach(child => {
-      // Keep board squares, grid lines, rank/file labels, section labels, slide indicators, selection highlights, and legal move indicators
-      if (!(child.classList.contains('board-square') ||
-            child.classList.contains('grid-line') ||
-            child.classList.contains('rank-label') ||
-            child.classList.contains('file-label') ||
-            child.classList.contains('section-label') ||
-            child.classList.contains('selection-highlight') ||
-            child.classList.contains('legal-move-indicator') ||
-            (child.classList.contains('slide-indicator') && game.mode === 'slide'))) {
-        this.boardSvg.removeChild(child);
-      }
-    });
-
-    // Get SVG size for dynamic calculations
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        const { sr, sc } = squareToSection(r, c);
-        if (sr === game.board.gap.sr && sc === game.board.gap.sc) continue;
-        const p = game.board.pieceAt({ r, c });
-        if (!p) continue;
-        const x = c * dynamicSQ + dynamicSQ / 2;
-        const y = r * dynamicSQ + dynamicSQ / 2;
-
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', x.toString());
-        text.setAttribute('y', y.toString());
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('dominant-baseline', 'central');
-        text.setAttribute('font-size', String(dynamicSQ * 0.78));
-        text.setAttribute('pointer-events', 'none');
-        text.setAttribute('stroke', 'black');
-        text.setAttribute('stroke-width', '.3');
-        text.setAttribute('stroke-linecap', 'round');
-        text.classList.add(p.c === 'w' ? 'whiteGlyph' : 'blackGlyph');
-        text.textContent = GLYPH[p.c][p.t];
-
-        // The losing king lies on its side (in a replay, only at the final position)
-        const atEnd = !game.replay || game.replay.index === game.replay.positions.length - 1;
-        if (game.winner && atEnd && p.t === 'k' && p.c !== game.winner) {
-          text.setAttribute('transform', `rotate(-90 ${x} ${y})`);
-        }
-
-        this.boardSvg.appendChild(text);
-      }
+    if (preview.line) {
+      const a = sqCentre(preview.line.from), z = sqCentre(preview.line.to);
+      make('line', { x1: a.x, y1: a.y, x2: z.x, y2: z.y, stroke: RED, 'stroke-width': 12, 'stroke-linecap': 'round', opacity: 0.9, class: 'attack-line' }, g);
+    }
+    if (!preview.refused) {
+      const { x, y } = blockXY(preview.origin);
+      make('rect', { x: x + 6, y: y + 76, width: 188, height: 48, rx: 24, fill: '#0f1220', opacity: 0.93, stroke: BLUE, 'stroke-width': 3 }, g);
+      make('text', { x: x + 100, y: y + 101, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 22, 'font-weight': 700, fill: '#fff', class: 'preview-caption' }, g, 'Tap again to slide');
     }
   }
 
+  // ---------- The turn banners ----------
+
+  // Black's banner is above the board and White's below, where each player sits. The
+  // banner of the player to move is lit and says what they are doing.
   setPhaseText(game) {
-    // A replay, or no game under way yet: the same neutral text above and below
-    if (game.replay || !game.gapSelected) {
-      const text = game.replay ? 'Replay' : game.revealing ? 'The gap starts here' : 'New game';
-      for (const el of [this.phaseAbove, this.phaseBelow]) { el.textContent = text; el.classList.remove('active'); }
-      return;
-    }
-    // The game is over: the result and its cause, above and below the board
-    if (game.winner || game.draw) {
-      const text = game.dialogManager.resultTitle();
-      for (const el of [this.phaseAbove, this.phaseBelow]) { el.textContent = text; el.classList.add('active'); }
-      return;
-    }
-
-    // Handle check state
-    if (game.check) {
-      const text = game.toMove === 'w' ? STRINGS.GAME_STATE_CHECK_WHITE_TO_MOVE : STRINGS.GAME_STATE_CHECK_BLACK_TO_MOVE;
-
-      // Remove active class from both phase elements
-      this.phaseAbove.classList.remove('active');
-      this.phaseBelow.classList.remove('active');
-
-      // Add active class to the appropriate phase element based on whose turn it is
-      if (game.toMove === 'w') {
-        this.phaseBelow.textContent = text;
-        this.phaseBelow.classList.add('active');
-      } else {
-        this.phaseAbove.textContent = text;
-        this.phaseAbove.classList.add('active');
-      }
-      return;
-    }
-
-    // Normal game state
-    const turn = game.toMove === 'w' ? 'White' : 'Black';
-    const action = game.mode === 'move' ? 'move' : 'slide';
-    const text = `${turn} to ${action}`;
-
-    // Remove active class from both phase elements
-    this.phaseAbove.classList.remove('active');
-    this.phaseBelow.classList.remove('active');
-
-    // Add active class to the appropriate phase element based on whose turn it is
-    if (game.toMove === 'w') {
-      // White's turn - show below the board
-      this.phaseBelow.textContent = text;
-      this.phaseBelow.classList.add('active');
-    } else {
-      // Black's turn - show above the board
-      this.phaseAbove.textContent = text;
-      this.phaseAbove.classList.add('active');
-    }
+    const name = c => (c === 'w' ? 'White' : 'Black');
+    const show = (c, text, ...classes) => {
+      const el = c === 'w' ? this.phaseBelow : this.phaseAbove;
+      el.textContent = text;
+      el.className = ['banner', c === 'w' ? 'banner-white' : 'banner-black', ...classes].join(' ');
+    };
+    show('w', 'White');
+    show('b', 'Black');
+    if (game.replay || !game.gapSelected) return;
+    if (game.winner) { show(game.winner, `${name(game.winner)} wins`, 'active'); return; }
+    if (game.draw) { show('w', 'White · draw'); show('b', 'Black · draw'); return; }
+    const me = game.toMove;
+    if (game.bannerNote) { show(me, game.bannerNote, 'active', 'nudge'); return; }
+    const doing = game.mode === 'slide' ? `${name(me)} · Slide` : `${name(me)} to move`;
+    if (game.check) show(me, `Check · ${doing}`, 'active', 'in-check');
+    else show(me, doing, 'active');
   }
 
-  clearBoardElements() {
-    // Clear all elements except those that are permanent (will be re-drawn)
-    const children = Array.from(this.boardSvg.children);
-    children.forEach(child => {
-      // Keep only the permanent board structure elements
-      if (!(child.classList.contains('grid-line') ||
-            child.classList.contains('rank-label') ||
-            child.classList.contains('file-label'))) {
-        this.boardSvg.removeChild(child);
+  // ---------- Motion ----------
+
+  // The blocks of a slide move as one rigid group, lifted slightly off the board (a soft
+  // shadow under them), and settle with the landing sound. chain: the blocks that move,
+  // as { fromSr, fromSc, toSr, toSc }. callback runs when they have arrived.
+  animateMultiSlide(chain, callback) {
+    const game = this.game, speed = game.settings.speed;
+    if (!chain.length || !speed || typeof requestAnimationFrame !== 'function') { if (callback) callback(); return; }
+    game.isSliding = true;
+    game.audioManager.playSlide(chain.length);
+    const pos = game.match.position;
+    const blocks = chain.map(m => m.fromSr * 4 + m.fromSc);
+    const dx = (chain[0].toSc - chain[0].fromSc) * BLOCK, dy = (chain[0].toSr - chain[0].fromSr) * BLOCK;
+    this.moving = new Set(blocks);
+    this.drawBoard(game); // the board without the lifted blocks
+    const group = make('g', { class: 'sliding', 'pointer-events': 'none' }, this.anim);
+    for (const b of blocks) {
+      const { x, y } = blockXY(b);
+      make('rect', { x: x + 7, y: y + 10, width: BLOCK, height: BLOCK, rx: 5, fill: 'rgba(0,0,0,.42)', class: 'lift-shadow' }, group);
+    }
+    for (const b of blocks) {
+      for (const s of blockSquares(b)) {
+        const { x, y } = sqXY(s);
+        make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? LIGHT : DARK }, group);
       }
+    }
+    for (const b of blocks) {
+      for (const s of blockSquares(b)) {
+        const p = pos.squares[s];
+        if (!p) continue;
+        const { x, y } = sqXY(s);
+        make('use', { href: pieceHref(p, this.set), x, y, width: SQ, height: SQ }, group);
+      }
+    }
+    const duration = slideDuration(chain.length) * speed;
+    let start = null;
+    const frame = (stamp) => {
+      const t = stamp === undefined ? now() : stamp;
+      if (start === null) start = t;
+      const progress = Math.min((t - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease out: a push that settles
+      group.setAttribute('transform', `translate(${dx * eased} ${dy * eased})`);
+      if (progress < 1) { requestAnimationFrame(frame); return; }
+      this.moving = null;
+      clear(this.anim);
+      game.isSliding = false;
+      game.audioManager.playLanding();
+      if (callback) callback();
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // After a move has been played and the board redrawn: the piece glides in from where
+  // it came, the rook too in castling, and a captured piece fades out.
+  //   move: { from, to, rookFrom?, rookTo?, victim?: { piece, sq } }
+  animateMove(move) {
+    const speed = this.game.settings.speed;
+    if (!speed || typeof requestAnimationFrame !== 'function') return;
+    const items = [];
+    const glide = (from, to) => {
+      const el = this.pieceEls.get(to);
+      if (!el || el.getAttribute('transform')) return;
+      items.push({ el, dx: ((from & 7) - (to & 7)) * SQ, dy: ((from >> 3) - (to >> 3)) * SQ });
+    };
+    glide(move.from, move.to);
+    if (move.rookFrom !== undefined) glide(move.rookFrom, move.rookTo);
+    let ghost = null;
+    if (move.victim) {
+      const { x, y } = sqXY(move.victim.sq);
+      ghost = make('use', { href: pieceHref(move.victim.piece, this.set), x, y, width: SQ, height: SQ, class: 'captured-ghost', 'pointer-events': 'none' }, this.under);
+    }
+    if (!items.length && !ghost) return;
+    for (const it of items) it.el.setAttribute('transform', `translate(${it.dx} ${it.dy})`);
+    const duration = 180 * speed;
+    let start = null;
+    const frame = (stamp) => {
+      const t = stamp === undefined ? now() : stamp;
+      if (start === null) start = t;
+      const progress = Math.min((t - start) / duration, 1);
+      const left = Math.pow(1 - progress, 3);
+      for (const it of items) it.el.setAttribute('transform', `translate(${it.dx * left} ${it.dy * left})`);
+      if (ghost) ghost.setAttribute('opacity', String(1 - progress));
+      if (progress < 1) { requestAnimationFrame(frame); return; }
+      for (const it of items) it.el.removeAttribute('transform');
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // Lines that draw themselves and then go: the check a slide has just opened, from each
+  // attacker to the king. lines: [{ from, to }] (squares).
+  flashLines(lines, ms = 1100) {
+    const drawn = lines.map(({ from, to }) => {
+      const a = sqCentre(from), z = sqCentre(to);
+      return make('line', { x1: a.x, y1: a.y, x2: z.x, y2: z.y, stroke: RED, 'stroke-width': 12, 'stroke-linecap': 'round', pathLength: 1, class: 'signature-line' }, this.flash);
     });
+    const timer = setTimeout(() => drawn.forEach(l => { if (l.parentNode) l.parentNode.removeChild(l); }), ms);
+    if (timer && timer.unref) timer.unref();
   }
 
   // The gap reveal: the named blocks pulse once, then done() runs
   pulseBlocks(names, done) {
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const size = parseInt(viewBox[2]) / 4;
     const rects = names.map(name => {
-      const file = FILES.indexOf(name[0]), rank = Number(name[1]);
-      const sr = (7 - rank) / 2, sc = file / 2;
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', String(sc * size + 3));
-      rect.setAttribute('y', String(sr * size + 3));
-      rect.setAttribute('width', String(size - 6));
-      rect.setAttribute('height', String(size - 6));
-      rect.setAttribute('class', 'reveal-pulse');
-      rect.setAttribute('pointer-events', 'none');
-      this.boardSvg.appendChild(rect);
-      return rect;
+      const x = FILES.indexOf(name[0]) * SQ, y = (7 - Number(name[1])) * SQ;
+      return make('rect', { x: x + 4, y: y + 4, width: BLOCK - 8, height: BLOCK - 8, rx: 4, class: 'reveal-pulse' }, this.flash);
     });
     setTimeout(() => {
       rects.forEach(r => { if (r.parentNode) r.parentNode.removeChild(r); });
       done();
     }, 1100);
   }
-
-  clearSlideIndicators() {
-    // Remove all slide indicator elements from the SVG
-    const slideIndicators = this.boardSvg.querySelectorAll('.slide-indicator');
-    slideIndicators.forEach(indicator => {
-      this.boardSvg.removeChild(indicator);
-    });
-  }
-
-  drawSectionLabels(game) {
-    // Clear any existing section labels first
-    const existingLabels = this.boardSvg.querySelectorAll('.section-label');
-    existingLabels.forEach(label => this.boardSvg.removeChild(label));
-
-    // Draw section number label only for the gap section, centered
-    const sr = game.board.gap.sr;
-    const sc = game.board.gap.sc;
-    if (sr < 0) return; // no gap shown yet (the gap reveal)
-
-    const sectionNum = blockName(sr, sc);
-    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-
-    // Get SVG size for dynamic calculations
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-    const dynamicSectionSize = SECTION * dynamicSQ;
-
-    // Center the label within the section
-    const centerX = sc * dynamicSectionSize + dynamicSectionSize / 2;
-    const centerY = sr * dynamicSectionSize + dynamicSectionSize / 2;
-
-    label.setAttribute('x', centerX.toString());
-    label.setAttribute('y', centerY.toString());
-    label.setAttribute('class', 'section-label');
-    label.setAttribute('font-size', '14');
-    label.setAttribute('font-weight', '700');
-    label.setAttribute('fill', 'var(--uiText)');
-    label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('dominant-baseline', 'central');
-    label.textContent = sectionNum.toString();
-    this.boardSvg.appendChild(label);
-  }
-
-  animateSlide(sr, sc, callback) {
-    // For single section slides, use the original logic but delegate to multi-slide
-    const slideChain = this.game.moveGenerator.determineSlideChain(sr, sc);
-    this.animateMultiSlide(slideChain, callback);
-  }
-
-  animateMultiSlide(slideChain, callback) {
-    // Set sliding state
-    this.game.isSliding = true;
-
-    // Play the slide sound: one voice per moving block
-    this.game.audioManager.playSlide(slideChain.length);
-    const duration = slideDuration(slideChain.length);
-
-    // Get SVG dimensions for dynamic calculations
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-    const dynamicSectionSize = SECTION * dynamicSQ;
-
-    // Hide the original board squares in all sliding sections to prevent overlap
-    const sectionsToHide = new Set();
-    slideChain.forEach(move => {
-      sectionsToHide.add(`${move.fromSr},${move.fromSc}`);
-    });
-    sectionsToHide.forEach(sectionKey => {
-      const [sr, sc] = sectionKey.split(',').map(Number);
-      this.hideSectionSquares(sr, sc);
-    });
-
-    // Clear any existing slide indicators and old SVG pieces in the sections being animated
-    this.clearSlideIndicators();
-    slideChain.forEach(move => {
-      this.clearSectionPieces(move.fromSr, move.fromSc);
-    });
-
-    // Draw animation section labels for all moving sections
-    this.drawAnimationSectionLabelsForChain(slideChain);
-
-    // Create animated elements for all sections in the chain
-    const animatedElements = [];
-
-    // Process each section in the chain
-    slideChain.forEach(move => {
-      const { fromSr, fromSc, toSr, toSc } = move;
-
-      // Calculate movement vector for this section
-      const deltaX = (toSc - fromSc) * dynamicSectionSize;
-      const deltaY = (toSr - fromSr) * dynamicSectionSize;
-
-      // Create animated squares for the entire section
-      for (let r = fromSr * SECTION; r < (fromSr + 1) * SECTION; r++) {
-        for (let c = fromSc * SECTION; c < (fromSc + 1) * SECTION; c++) {
-          // Calculate square position on screen
-          const squareX = c * dynamicSQ;
-          const squareY = r * dynamicSQ;
-
-          // Create animated square element (only for non-gap squares)
-          const { sr: squareSr, sc: squareSc } = squareToSection(r, c);
-          if (!(squareSr === this.game.board.gap.sr && squareSc === this.game.board.gap.sc)) {
-            const light = ((r + c) % 2 === 0);
-            const animatedSquare = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            animatedSquare.setAttribute('x', squareX.toString());
-            animatedSquare.setAttribute('y', squareY.toString());
-            animatedSquare.setAttribute('width', dynamicSQ.toString());
-            animatedSquare.setAttribute('height', dynamicSQ.toString());
-            animatedSquare.setAttribute('fill', light ? getVar('--light') : getVar('--dark'));
-            animatedSquare.setAttribute('stroke', getVar('--grid'));
-            animatedSquare.setAttribute('stroke-width', '1');
-            animatedSquare.setAttribute('pointer-events', 'none');
-
-            animatedElements.push({
-              element: animatedSquare,
-              startX: squareX,
-              startY: squareY,
-              endX: squareX + deltaX,
-              endY: squareY + deltaY
-            });
-
-            this.boardSvg.appendChild(animatedSquare);
-          }
-        }
-      }
-
-      // Create animated pieces for the section
-      for (let r = fromSr * SECTION; r < (fromSr + 1) * SECTION; r++) {
-        for (let c = fromSc * SECTION; c < (fromSc + 1) * SECTION; c++) {
-          const piece = this.game.board.pieceAt({ r, c });
-          if (piece) {
-            // Calculate piece position on screen
-            const pieceX = c * dynamicSQ + dynamicSQ / 2;
-            const pieceY = r * dynamicSQ + dynamicSQ / 2;
-
-            // Create animated piece element
-            const animatedPiece = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            animatedPiece.setAttribute('x', pieceX.toString());
-            animatedPiece.setAttribute('y', pieceY.toString());
-            animatedPiece.setAttribute('text-anchor', 'middle');
-            animatedPiece.setAttribute('dominant-baseline', 'central');
-            animatedPiece.setAttribute('font-size', String(dynamicSQ * 0.78));
-            animatedPiece.setAttribute('pointer-events', 'none');
-            animatedPiece.setAttribute('stroke', 'black');
-            animatedPiece.setAttribute('stroke-width', '.3');
-            animatedPiece.setAttribute('stroke-linecap', 'round');
-            animatedPiece.setAttribute('class', piece.c === 'w' ? 'whiteGlyph' : 'blackGlyph');
-            animatedPiece.textContent = GLYPH[piece.c][piece.t];
-
-            animatedElements.push({
-              element: animatedPiece,
-              startX: pieceX,
-              startY: pieceY,
-              endX: pieceX + deltaX,
-              endY: pieceY + deltaY
-            });
-
-            this.boardSvg.appendChild(animatedPiece);
-          }
-        }
-      }
-    });
-
-    // Start animation
-    const startTime = Date.now();
-
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-
-      // Ease out: a push that settles
-      const easedProgress = this.easeOutCubic(progress);
-
-      // Update position of each animated element
-      animatedElements.forEach(({ element, startX, startY, endX, endY }) => {
-        const currentX = startX + (endX - startX) * easedProgress;
-        const currentY = startY + (endY - startY) * easedProgress;
-        element.setAttribute('x', currentX.toString());
-        element.setAttribute('y', currentY.toString());
-      });
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        // Animation complete
-
-        // Clear sliding state first
-        this.game.isSliding = false;
-
-        // Remove animated elements
-        animatedElements.forEach(({ element }) => {
-          if (element.parentNode) {
-            this.boardSvg.removeChild(element);
-          }
-        });
-
-        // Restore normal section labels after animation
-        this.drawSectionLabels(this.game);
-
-        // The blocks have arrived
-        this.game.audioManager.playLanding();
-
-        // Call callback to update board state and redraw
-        if (callback) {
-          callback();
-        }
-      }
-    };
-
-    // Start the animation
-    if (animatedElements.length > 0) {
-      requestAnimationFrame(animate);
-    } else {
-      // No pieces to animate, just call callback
-      this.game.isSliding = false;
-      if (callback) {
-        callback();
-      }
-    }
-  }
-
-  drawAnimationSectionLabelsForChain(slideChain) {
-    // Clear any existing section labels first
-    const existingLabels = this.boardSvg.querySelectorAll('.section-label');
-    existingLabels.forEach(label => this.boardSvg.removeChild(label));
-
-    // Get SVG dimensions for dynamic calculations
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-    const dynamicSectionSize = SECTION * dynamicSQ;
-
-    // Draw current gap section label (the one being covered)
-    const currentGapSr = this.game.board.gap.sr;
-    const currentGapSc = this.game.board.gap.sc;
-    const currentSectionNum = blockName(currentGapSr, currentGapSc);
-    const currentLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-
-    const currentCenterX = currentGapSc * dynamicSectionSize + dynamicSectionSize / 2;
-    const currentCenterY = currentGapSr * dynamicSectionSize + dynamicSectionSize / 2;
-
-    currentLabel.setAttribute('x', currentCenterX.toString());
-    currentLabel.setAttribute('y', currentCenterY.toString());
-    currentLabel.setAttribute('class', 'section-label');
-    currentLabel.setAttribute('font-size', '14');
-    currentLabel.setAttribute('font-weight', '700');
-    currentLabel.setAttribute('fill', 'var(--uiText)');
-    currentLabel.setAttribute('text-anchor', 'middle');
-    currentLabel.setAttribute('dominant-baseline', 'central');
-    currentLabel.textContent = currentSectionNum.toString();
-    this.boardSvg.appendChild(currentLabel);
-
-    // Draw target gap section label (the position of the first section in the chain)
-    const firstMove = slideChain[0];
-    const targetGapSr = firstMove.fromSr;
-    const targetGapSc = firstMove.fromSc;
-    const targetSectionNum = blockName(targetGapSr, targetGapSc);
-    const targetLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-
-    const targetCenterX = targetGapSc * dynamicSectionSize + dynamicSectionSize / 2;
-    const targetCenterY = targetGapSr * dynamicSectionSize + dynamicSectionSize / 2;
-
-    targetLabel.setAttribute('x', targetCenterX.toString());
-    targetLabel.setAttribute('y', targetCenterY.toString());
-    targetLabel.setAttribute('class', 'section-label');
-    targetLabel.setAttribute('font-size', '14');
-    targetLabel.setAttribute('font-weight', '700');
-    targetLabel.setAttribute('fill', 'var(--uiText)');
-    targetLabel.setAttribute('text-anchor', 'middle');
-    targetLabel.setAttribute('dominant-baseline', 'central');
-    targetLabel.textContent = targetSectionNum.toString();
-    this.boardSvg.appendChild(targetLabel);
-  }
-
-  drawAnimationSectionLabels(sr, sc) {
-    // For backward compatibility, create a single-move chain and delegate
-    const slideChain = [{ fromSr: sr, fromSc: sc, toSr: this.game.board.gap.sr, toSc: this.game.board.gap.sc }];
-    this.drawAnimationSectionLabelsForChain(slideChain);
-  }
-
-  // Hide board squares in a specific section to prevent overlap during animation
-  hideSectionSquares(sr, sc) {
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-
-    // Find and hide all board squares in the section
-    const squares = this.boardSvg.querySelectorAll('.board-square');
-    squares.forEach(square => {
-      const x = parseFloat(square.getAttribute('x'));
-      const y = parseFloat(square.getAttribute('y'));
-      const squareSr = Math.floor(y / (SECTION * dynamicSQ));
-      const squareSc = Math.floor(x / (SECTION * dynamicSQ));
-
-      if (squareSr === sr && squareSc === sc) {
-        square.style.display = 'none';
-      }
-    });
-  }
-
-  // Clear SVG pieces only in the specific section being animated
-  clearSectionPieces(sr, sc) {
-    const viewBox = this.boardSvg.getAttribute('viewBox').split(' ');
-    const svgSize = parseInt(viewBox[2]);
-    const dynamicSQ = svgSize / N;
-    const dynamicSectionSize = SECTION * dynamicSQ;
-
-    const children = Array.from(this.boardSvg.children);
-    children.forEach(child => {
-      // Only remove pieces that are in the section being animated
-      if (child.classList.contains('whiteGlyph') || child.classList.contains('blackGlyph')) {
-        // Calculate which section this piece is in
-        const pieceX = parseFloat(child.getAttribute('x')) - dynamicSQ / 2; // Adjust for centering
-        const pieceY = parseFloat(child.getAttribute('y')) - dynamicSQ / 2; // Adjust for centering
-        const pieceSr = Math.floor(pieceY / dynamicSectionSize);
-        const pieceSc = Math.floor(pieceX / dynamicSectionSize);
-
-        // Only remove pieces in the section being animated
-        if (pieceSr === sr && pieceSc === sc) {
-          this.boardSvg.removeChild(child);
-        }
-      }
-      // Also remove checkmate flags and other non-essential elements in the section
-      else if (child.tagName === 'path' ||
-               (child.tagName === 'rect' &&
-                !child.classList.contains('section-label') &&
-                !child.classList.contains('slide-indicator') &&
-                !child.classList.contains('board-square') &&
-                !child.classList.contains('grid-line') &&
-                !child.classList.contains('rank-label') &&
-                !child.classList.contains('file-label'))) {
-        // For non-piece elements, we can't easily determine their section, so remove them all
-        // This is safer than leaving potential conflicts
-        this.boardSvg.removeChild(child);
-      }
-    });
-  }
-
-  // Easing function for smooth animation
-  easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
-
-  easeInOutQuad(t) {
-    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  }
-
-  drawRankAndFileLabels(dynamicSQ, svgSize) {
-    const fontSize = Math.max(10, dynamicSQ * 0.18);
-
-    // Draw rank numbers (8-1) on the leftmost column (file a, c=0)
-    // Position in top-left corner of each square, moved down a bit
-    for (let r = 0; r < N; r++) {
-      const rankNumber = (8 - r).toString();
-      const x = 0 * dynamicSQ + dynamicSQ * 0.15; // 15% from left edge
-      const y = r * dynamicSQ + dynamicSQ * 0.25; // 25% from top edge (moved down)
-
-      const rankLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      rankLabel.setAttribute('x', x.toString());
-      rankLabel.setAttribute('y', y.toString());
-      rankLabel.setAttribute('font-size', `${fontSize}px`);
-      rankLabel.setAttribute('font-family', 'Arial');
-      rankLabel.setAttribute('fill', getVar('--accent'));
-      rankLabel.setAttribute('text-anchor', 'middle');
-      rankLabel.setAttribute('dominant-baseline', 'central');
-      rankLabel.setAttribute('class', 'rank-label');
-      rankLabel.textContent = rankNumber;
-      this.boardSvg.appendChild(rankLabel);
-    }
-
-    // Draw file letters (a-h) on the bottom rank (rank 1, r=7)
-    // Position in bottom-right corner of each square
-    for (let c = 0; c < N; c++) {
-      const fileLetter = FILES[c];
-      const x = c * dynamicSQ + dynamicSQ * 0.85; // 85% from left edge (15% from right)
-      const y = 7 * dynamicSQ + dynamicSQ * 0.85; // 85% from top edge (15% from bottom)
-
-      const fileLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      fileLabel.setAttribute('x', x.toString());
-      fileLabel.setAttribute('y', y.toString());
-      fileLabel.setAttribute('font-size', `${fontSize}px`);
-      fileLabel.setAttribute('font-family', 'Arial');
-      fileLabel.setAttribute('fill', getVar('--accent'));
-      fileLabel.setAttribute('text-anchor', 'middle');
-      fileLabel.setAttribute('dominant-baseline', 'central');
-      fileLabel.setAttribute('class', 'file-label');
-      fileLabel.textContent = fileLetter;
-      this.boardSvg.appendChild(fileLabel);
-    }
-  }
-
 }

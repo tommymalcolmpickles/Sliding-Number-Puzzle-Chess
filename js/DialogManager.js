@@ -1,6 +1,6 @@
 // The page's dialogs. One card dialog serves the New game card, Resume, the menu,
-// confirmations, draw offers and the end card; separate dialogs remain for a refused
-// slide, a draw warning and How to Play. Dialogs only report and ask: the rules
+// settings, confirmations, draw offers and the end card; separate dialogs remain for a draw
+// warning and How to Play. Refusals and other short messages are toasts. Dialogs only report and ask: the rules
 // (js/rules/) decide results.
 export default class DialogManager {
   constructor(game, elements) {
@@ -10,9 +10,6 @@ export default class DialogManager {
     this.cardBody = elements.cardBody;
     this.cardButtons = elements.cardButtons;
     this.toastEl = elements.toast;
-    this.illegalSlideDlg = elements.illegalSlideDlg;
-    this.illegalSlideReason = elements.illegalSlideReason;
-    this.closeIllegalSlide = elements.closeIllegalSlide;
     this.howToPlayDlg = elements.howToPlayDlg;
     this.closeHowToPlay = elements.closeHowToPlay;
     this.warnDlg = elements.warnDlg;
@@ -22,7 +19,6 @@ export default class DialogManager {
     // What the card dialog shows now: { kind, title, message, buttons: [{ label, ... }] } or null
     this.card = null;
 
-    this.closeIllegalSlide.addEventListener('click', () => { this.illegalSlideDlg.style.display = 'none'; });
     if (this.closeHowToPlay) {
       this.closeHowToPlay.addEventListener('click', () => this.hideHowToPlay());
     }
@@ -95,6 +91,16 @@ export default class DialogManager {
     this.toastEl.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => this.toastEl.classList.remove('show'), ms);
+    if (this.toastTimer && this.toastTimer.unref) this.toastTimer.unref();
+  }
+
+  /** Closes the card as a tap outside it would, if it may be dismissed. Returns true if it did. */
+  dismissCard() {
+    if (!this.cardOpen || !this.card || !this.card.onDismiss) return false;
+    const dismiss = this.card.onDismiss;
+    this.closeCard();
+    dismiss();
+    return true;
   }
 
   // ---------- The end card ----------
@@ -169,27 +175,7 @@ export default class DialogManager {
     this.warnCancel.onclick = () => { close(); onCancel(); };
   }
 
-  showIllegalSlideDialog(reason) {
-    this.illegalSlideReason.textContent = reason;
-    this.illegalSlideDlg.style.display = 'flex';
-    this.game.audioManager.playRefusal();
-  }
-
   // ---------- How to Play ----------
-
-  initializeTableOfContents() {
-    const tocToggle = this.howToPlayDlg.querySelector('#tocToggle');
-    const tocContent = this.howToPlayDlg.querySelector('#tocContent');
-    const tocIcon = this.howToPlayDlg.querySelector('.toc-icon');
-    if (!tocToggle || !tocContent || !tocIcon) return;
-    tocToggle.removeEventListener('click', this.handleTocToggle);
-    this.handleTocToggle = () => {
-      const expanded = tocContent.classList.contains('expanded');
-      tocContent.classList.toggle('expanded', !expanded);
-      tocIcon.textContent = expanded ? '▼' : '▲';
-    };
-    tocToggle.addEventListener('click', this.handleTocToggle);
-  }
 
   hideHowToPlay() {
     if (!this.howToPlayDlg) return;
@@ -201,9 +187,8 @@ export default class DialogManager {
   showHowToPlayDialog() {
     if (!this.howToPlayDlg) return;
     this.howToPlayDlg.style.display = 'flex';
-    const card = this.howToPlayDlg.querySelector('.card');
-    if (card) card.scrollTop = 0;
-    this.initializeTableOfContents();
+    const content = this.howToPlayDlg.querySelector('.rules-content');
+    if (content) content.scrollTop = 0;
     const closeOnOutsideClick = (event) => { if (event.target === this.howToPlayDlg) this.hideHowToPlay(); };
     const closeOnEscape = (event) => { if (event.key === 'Escape') this.hideHowToPlay(); };
     this.howToPlayDlg.addEventListener('click', closeOnOutsideClick);

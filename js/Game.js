@@ -6,11 +6,12 @@ import Notation from './Notation.js';
 import AudioManager from './AudioManager.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
-import { inCheck, kingSquare, previewBeforePromotion, pawnsToPromote, apply, blockFromName } from './rules/core.js';
+import { inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName } from './rules/core.js';
 import { matchTyped } from './rules/notation.js';
 import { encodeGame, decodeGame } from './rules/record.js';
 import { storage } from './Storage.js';
-import { GLYPH } from './Constants.js';
+import { Settings } from './Settings.js';
+import { pieceIcon } from './Renderer.js';
 import { STRINGS } from './Strings.js';
 
 // The game as the page runs it: one Match (the rules and the record of play, in js/rules/)
@@ -35,7 +36,14 @@ export default class Game {
     this.isSliding = false;   // a slide animation is running
     this.revealing = false;   // the gap reveal is running: the board shows no gap yet
     // When showing a shared game: { match, positions, index }. Null in normal play.
+    // With live: true, it is the game in progress being looked back over.
     this.replay = null;
+    this.settings = new Settings();
+    // A slide shown before it is played: { origin, gap }, waiting for the confirming tap;
+    // or { origin, gap, refused: true, line } while a refused slide shows why.
+    this.slidePreview = null;
+    this.bannerNote = null;    // a short-lived message in the mover's banner
+    this.koExplained = false;  // the ko message has been shown once in this game
     this.board = new BoardView(this);
     this.moveGenerator = new RulesView(this);
     this.renderer = new Renderer(elements.boardSvg, elements.phaseAbove, elements.phaseBelow, this);
@@ -48,11 +56,11 @@ export default class Game {
     this.promotionManager = new PromotionManager(this, elements.promo, elements.promoTitle, elements.promoChoices, elements.promoHint);
     this.dialogManager = new DialogManager(this, elements);
     this.audioManager = new AudioManager();
+    this.audioManager.setSoundEnabled(this.settings.get('sound'));
     this.inputHandler = new InputHandler(this, elements);
     this.isLocked = () => (
       elements.promo.style.display === 'flex' ||
       this.dialogManager.cardOpen ||
-      elements.illegalSlideDlg.style.display === 'flex' ||
       (elements.warnDlg && elements.warnDlg.style.display === 'flex') ||
       this.isSliding || this.revealing
     );
@@ -84,13 +92,77 @@ export default class Game {
   }
   /** True while a game is being played (not over, not a replay, not starting up). */
   get playing() { return this.gapSelected && !this.replay && !this.over; }
+  /** True until the first slide on this device: the gap then says "SLIDE". */
+  get slideHint() { return this.playing && !storage.get('slid'); }
 
   redraw() {
     this.renderer.drawBoard(this);
     this.renderer.setPhaseText(this);
     this.updateCapturedPiecesDisplay();
     this.updateClaimButton();
+    this.updateProgressLine();
+    this.updateControls();
     this.updateReplayBar();
+  }
+
+  // ---------- Move or slide ----------
+
+  // The Move | Slide switch (tapping the gap does the same)
+  setMode(mode) {
+    if (!this.playing || this.isLocked() || this.pending) return;
+    this.mode = mode;
+    this.sel = null;
+    this.selMoves = [];
+    this.slidePreview = null;
+    this.redraw();
+  }
+
+  // The switch shows the mode; Take back shows only when takebacks are allowed
+  updateControls() {
+    const { modeMove, modeSlide, takeBack } = this.elements;
+    for (const [el, mode] of [[modeMove, STRINGS.MODE_MOVE], [modeSlide, STRINGS.MODE_SLIDE]]) {
+      if (!el) continue;
+      el.setAttribute('aria-pressed', String(this.playing && this.mode === mode));
+      el.disabled = !this.playing;
+    }
+    if (takeBack) {
+      takeBack.style.display = this.settings.get('takebacks') ? '' : 'none';
+      takeBack.disabled = !this.playing || !this.match.actions.length;
+    }
+  }
+
+  // The other player's piece was tapped: the banner says whose turn it is
+  nudge() {
+    this.bannerNote = `${this.colourName(this.toMove)} to move · two players, one device`;
+    clearTimeout(this.nudgeTimer);
+    this.nudgeTimer = setTimeout(() => { this.bannerNote = null; this.renderer.setPhaseText(this); }, 2400);
+    if (this.nudgeTimer && this.nudgeTimer.unref) this.nudgeTimer.unref();
+  }
+
+  // A slide the rules forbid was tapped: say why. For a slide that would expose the king,
+  // also show for a moment where the blocks would go and the line of the check.
+  refuseSlide(option) {
+    this.audioManager.playRefusal();
+    if (option.status === 'ko') {
+      this.dialogManager.toast(STRINGS.REFUSAL_KO, 3200);
+      this.redraw();
+      return;
+    }
+    const pos = this.match.position, me = pos.toMove;
+    const after = previewBeforePromotion(pos, { type: 'slide', origin: option.origin, gap: option.gap });
+    const preview = { origin: option.origin, gap: option.gap, refused: true, line: null };
+    if (option.status === 'check') {
+      const king = kingSquare(after, me);
+      const from = attackers(after, king, me === 'w' ? 'b' : 'w')[0];
+      if (from !== undefined) preview.line = { from, to: king };
+      this.dialogManager.toast('That slide would leave your king in check.', 3200);
+    } else {
+      this.dialogManager.toast('That slide would promote a pawn, and one of the pieces it could become would check your king.', 4500);
+    }
+    this.slidePreview = preview;
+    this.redraw();
+    const timer = setTimeout(() => { if (this.slidePreview === preview) { this.slidePreview = null; this.redraw(); } }, 1400);
+    if (timer && timer.unref) timer.unref();
   }
 
   // ---------- Playing ----------
@@ -171,6 +243,7 @@ export default class Game {
   clearSelection() {
     this.sel = null;
     this.selMoves = [];
+    this.slidePreview = null;
     this.mode = STRINGS.MODE_MOVE;
     this.redraw();
   }
@@ -241,11 +314,15 @@ export default class Game {
     const played = this.match.play(action);
     const after = this.match.position;
 
+    const mover = before.toMove;
     const victim = this.noteAction(before, played);
     if (played.type === 'move') this.audioManager.playMove({ capture: !!victim, castle: !!played.castle });
+    else if (!storage.get('slid')) storage.set('slid', '1'); // the gap no longer needs to say "SLIDE"
     this.mode = STRINGS.MODE_MOVE;
     this.sel = null;
     this.selMoves = [];
+    this.slidePreview = null;
+    this.bannerNote = null;
 
     const check = inCheck(after, after.toMove);
     this.notation.refresh();
@@ -254,6 +331,54 @@ export default class Game {
     if (this.match.over) this.announceResult();
     else if (check) this.audioManager.playCheck(); // a bright accent on top of the action's own sound
     this.redraw();
+
+    if (played.type === 'move') {
+      // The piece glides in; the rook too in castling; a captured piece fades
+      const victimSq = played.ep ? played.to + (mover === 'w' ? 8 : -8) : played.to;
+      this.renderer.animateMove({
+        from: played.from, to: played.to,
+        rookFrom: played.castle ? played.castle.rookFrom : undefined, rookTo: played.castle ? played.castle.rookTo : undefined,
+        victim: victim ? { piece: victim, sq: victimSq } : null,
+      });
+    } else {
+      // A slide that gives check: show the line it opened, from each attacker to the king
+      if (check) {
+        const king = kingSquare(after, after.toMove);
+        this.renderer.flashLines(attackers(after, king, mover).map(from => ({ from, to: king })));
+      }
+      // The first time ko restricts a player in a game, say so once
+      if (!this.match.over && !this.koExplained && slideOptions(after, this.match.rules).some(s => s.status === 'ko')) {
+        this.koExplained = true;
+        this.dialogManager.toast(`Ko: ${this.colourName(after.toMove)} can't push those blocks straight back this turn.`, 3500);
+      }
+    }
+    this.announce(mover, played, check);
+  }
+
+  // Says the action in words, for screen readers: "White slid block e5 to e3. Check."
+  announce(mover, played, check) {
+    const el = this.elements.announce;
+    if (!el) return;
+    const text = this.notation.texts[this.notation.texts.length - 1] || '';
+    let said = played.type === 'slide' && !played.promos
+      ? `${this.colourName(mover)} slid block ${blockName(played.origin)} to ${blockName(played.gap)}.`
+      : `${this.colourName(mover)} played ${text.replace(/[+#]$/, '')}.`;
+    if (this.match.over) said += ' ' + this.dialogManager.resultTitle() + '.';
+    else if (check) said += ' Check.';
+    el.textContent = said;
+  }
+
+  // Take back (a setting, off by default): removes the last turn from the game and its
+  // record, restoring everything that depends on the history: ko, castling and en passant
+  // rights, and the count of repeated positions.
+  takeBack() {
+    if (!this.settings.get('takebacks') || !this.playing || this.isLocked() || this.pending || !this.match.actions.length) return;
+    const old = this.match;
+    const match = new Match({ gap: old.startGap || 'e3', rules: old.rules, position: old.startGap ? null : old.start });
+    for (const a of old.actions.slice(0, -1)) match.play(a);
+    this.resumeMatch(match);
+    this.save();
+    this.dialogManager.toast('Took back the last turn.');
   }
 
   // Records what the board shows about an action: the last-action highlight and the
@@ -304,6 +429,17 @@ export default class Game {
     if (claims.length) button.textContent = `Claim draw: ${claims[0]}`;
   }
 
+  // Under the board: the result once the game is over; before that, the count toward the
+  // 50-move rule once it is in sight (40 turns each without a capture, pawn move or promotion)
+  updateProgressLine() {
+    const el = this.elements.progressLine;
+    if (!el) return;
+    const quiet = Math.floor(this.match.position.halfmove / 2);
+    if (this.over && this.gapSelected && !this.replay) el.textContent = this.dialogManager.resultTitle();
+    else if (this.playing && quiet >= 40) el.textContent = `Moves without progress: ${quiet} / 50`;
+    else el.textContent = '';
+  }
+
   claimDraw() {
     const claims = this.match.claims();
     if (!claims.length || this.isLocked() || !this.playing) return;
@@ -350,7 +486,7 @@ export default class Game {
     if (this.isSliding || this.revealing || this.pending) return;
     const items = [];
     if (this.replay) {
-      items.push({ label: 'New game', primary: true, onClick: () => this.exitReplay() });
+      items.push({ label: this.replay.live ? 'Back to game' : 'New game', primary: true, onClick: () => this.exitReplay() });
       items.push({ label: 'Copy game link', keepOpen: true, onClick: () => this.copyGameLink() });
       items.push({ label: 'Copy as text', keepOpen: true, onClick: () => this.copyRecordText() });
     } else {
@@ -367,8 +503,98 @@ export default class Game {
       }
     }
     items.push({ label: 'How to Play', onClick: () => this.dialogManager.showHowToPlayDialog() });
+    items.push({ label: 'Settings', onClick: () => this.showSettings() });
     items.push({ label: 'Close' });
     this.dialogManager.showCard({ kind: 'menu', title: 'Menu', buttons: items, onDismiss: () => {} });
+  }
+
+  // ---------- Settings ----------
+
+  // Preferences, saved in this browser. (Rules are not settings: they belong to the New game card.)
+  showSettings() {
+    const s = this.settings;
+    const body = document.createElement('div');
+    body.className = 'settings';
+    const row = (label, control) => {
+      const line = document.createElement('label');
+      line.className = 'setting';
+      const text = document.createElement('span');
+      text.textContent = label;
+      line.appendChild(text);
+      line.appendChild(control);
+      body.appendChild(line);
+    };
+    const toggle = (key, label) => {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !!s.get(key);
+      box.onchange = () => this.applySetting(key, !!box.checked);
+      row(label, box);
+    };
+    const choice = (key, label, options) => {
+      const select = document.createElement('select');
+      for (const [value, text] of options) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        select.appendChild(option);
+      }
+      select.value = s.get(key);
+      select.onchange = () => this.applySetting(key, select.value);
+      row(label, select);
+    };
+    toggle('sound', 'Sound');
+    choice('animation', 'Animation', [['normal', 'Normal'], ['fast', 'Fast'], ['off', 'Off']]);
+    choice('confirmSlides', 'Confirm slides', [['multi', 'Multi-slides only'], ['all', 'All slides'], ['off', 'Off']]);
+    toggle('blockNames', 'Show block names');
+    toggle('rights', 'Show castling and double-step rights');
+    toggle('seams', 'Show block seams');
+    toggle('highContrast', 'High-contrast highlights');
+    toggle('takebacks', 'Allow takebacks');
+    const note = document.createElement('p');
+    note.className = 'settings-note';
+    note.textContent = 'Your game and settings are saved in this browser.';
+    body.appendChild(note);
+    this.dialogManager.showCard({
+      kind: 'settings',
+      title: 'Settings',
+      body,
+      buttons: [
+        { label: 'Done', primary: true },
+        { label: 'Clear saved data', onClick: () => this.askClearData() },
+      ],
+      onDismiss: () => {},
+    });
+  }
+
+  // Changes a setting and shows the result at once
+  applySetting(key, value) {
+    this.settings.set(key, value);
+    if (key === 'sound') {
+      this.audioManager.setSoundEnabled(!!value);
+      if (value) this.audioManager.playClick(); // confirms that sound is back on
+    }
+    this.slidePreview = null;
+    this.redraw();
+  }
+
+  askClearData() {
+    this.dialogManager.showCard({
+      kind: 'confirm-clear',
+      title: 'Clear saved data?',
+      message: 'This removes the saved game, your settings and the first-run tips from this browser.',
+      buttons: [
+        { label: 'Clear', primary: true, onClick: () => {
+          for (const key of ['game', 'settings', 'coachSeen', 'slid']) storage.remove(key);
+          this.settings = new Settings();
+          this.audioManager.setSoundEnabled(this.settings.get('sound'));
+          this.redraw();
+          this.dialogManager.toast('Saved data cleared.');
+        } },
+        { label: 'Cancel' },
+      ],
+      onDismiss: () => {},
+    });
   }
 
   // ---------- Links and text records ----------
@@ -434,6 +660,9 @@ export default class Game {
     this.mode = STRINGS.MODE_MOVE;
     this.sel = null;
     this.selMoves = [];
+    this.slidePreview = null;
+    this.bannerNote = null;
+    this.koExplained = false;
     this.rebuildFromRecord(match);
     this.gapSelected = true;
     this.notation.refresh();
@@ -452,6 +681,9 @@ export default class Game {
     this.selMoves = [];
     this.lastMove = null;
     this.lastMoveSlide = null;
+    this.slidePreview = null;
+    this.bannerNote = null;
+    this.koExplained = false;
     this.capturedPieces = { w: [], b: [] };
     this.dialogManager.closeResult();
     this.notation.reset();
@@ -465,8 +697,9 @@ export default class Game {
     this.gapSelected = false;
     this.replay = null;
     const gap = this.drawGap();
-    // Show the board without a game in progress behind the card
+    // Behind the card the board is full: the gap appears at the reveal, after Start
     this.newMatch(gap);
+    this.revealing = true;
     this.redraw();
     const side = gap === 'e3' ? 'White\'s side' : 'Black\'s side';
     const body = document.createElement('div');
@@ -536,7 +769,7 @@ export default class Game {
     const cards = [
       'Two players, one device. Pass it across when it\'s the other player\'s turn.',
       'The gap blocks lines. Pieces can\'t move or attack through it.',
-      'Tap the gap to slide a block into it. The blocks you slide can\'t be pushed back on your opponent\'s next turn.',
+      'Tap Slide (or the gap) to slide a block into it. The blocks you slide can\'t be pushed back on your opponent\'s next turn.',
     ];
     if (step >= cards.length) { storage.set('coachSeen', '1'); return; }
     this.dialogManager.showCard({
@@ -551,6 +784,13 @@ export default class Game {
 
   // New game from the menu: confirm first if a game is in progress
   askNewGame() {
+    if (this.isSliding || this.revealing || this.pending) return;
+    if (this.replay) {
+      // Looking back over the game in progress: return to it first. A shared game: leave it.
+      const live = this.replay.live;
+      this.exitReplay();
+      if (!live) return;
+    }
     if (this.playing && this.match.actions.length) {
       this.dialogManager.showCard({
         kind: 'confirm-new',
@@ -602,11 +842,37 @@ export default class Game {
     const r = this.replay;
     r.index = Math.max(0, Math.min(r.positions.length - 1, index));
     this.rebuildFromRecord(r.match, r.index);
+    this.notation.refresh();
     this.redraw();
   }
 
-  // Leaves the replay for a new game of one's own
+  // An entry in the move list was tapped: show the board as it stood after that action,
+  // with the action marked. The game itself is untouched; "Back to game" returns to it.
+  // index: how many actions had been played.
+  reviewAt(index) {
+    if (this.isLocked() || this.pending || (!this.gapSelected && !this.replay)) return;
+    if (!this.replay) {
+      const match = this.match, positions = [match.start];
+      for (const a of match.actions) positions.push(apply(positions[positions.length - 1], a, match.rules));
+      this.replay = { match, positions, index, live: true };
+      this.mode = STRINGS.MODE_MOVE;
+      this.sel = null;
+      this.selMoves = [];
+      this.slidePreview = null;
+    }
+    this.replayGo(index);
+  }
+
+  // Leaves the replay: back to the game in progress, or (from a shared game) to a new
+  // game of one's own
   exitReplay() {
+    if (this.replay && this.replay.live) {
+      this.replay = null;
+      this.rebuildFromRecord(this.match);
+      this.notation.refresh();
+      this.redraw();
+      return;
+    }
     this.replay = null;
     if (typeof history !== 'undefined' && typeof location !== 'undefined' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -622,32 +888,24 @@ export default class Game {
     const r = this.replay, total = r.positions.length - 1;
     const result = r.index === total && r.match.result ? ` · ${this.dialogManager.resultTitle()}` : '';
     this.elements.replayStatus.textContent = `Action ${r.index} of ${total}${result}`;
+    if (this.elements.replayExit) this.elements.replayExit.textContent = r.live ? 'Back to game' : 'New game';
   }
 
   // ---------- Captured pieces ----------
 
+  // Each player's row shows the pieces they have captured, most valuable first
   updateCapturedPiecesDisplay() {
+    const order = 'qrbnp';
     for (const [color, container] of [['b', this.elements.capturedBlack], ['w', this.elements.capturedWhite]]) {
-      const pill = container?.querySelector('.captured-pill');
-      if (!container || !pill) continue;
-      pill.innerHTML = `<div class="glyph-content">${this.formatCapturedPieces(this.capturedPieces[color])}</div>`;
-      container.style.visibility = this.capturedPieces[color].length > 0 ? 'visible' : 'hidden';
+      if (!container) continue;
+      const pieces = [...this.capturedPieces[color]].sort((x, y) => order.indexOf(x.t) - order.indexOf(y.t));
+      const icons = pieces.map((p, i) => {
+        const icon = pieceIcon(p);
+        if (i && pieces[i - 1].t !== p.t) icon.setAttribute('class', 'piece-icon new-kind');
+        return icon;
+      });
+      if (container.replaceChildren) container.replaceChildren(...icons);
     }
-  }
-
-  formatCapturedPieces(pieces) {
-    if (pieces.length === 0) return '';
-    // Pawns in pairs, then knights, bishops, rooks and queens, each kind on its own line
-    const groups = { p: [], n: [], b: [], r: [], q: [] };
-    for (const piece of pieces) groups[piece.t].push(piece);
-    const lines = [];
-    for (const t of ['p', 'n', 'b', 'r', 'q']) {
-      const list = groups[t];
-      if (!list.length) continue;
-      if (t === 'p') for (let i = 0; i < list.length; i += 2) lines.push(list.slice(i, i + 2).map(p => GLYPH[p.c][p.t]).join(''));
-      else lines.push(list.map(p => GLYPH[p.c][p.t]).join(''));
-    }
-    return lines.join('\n');
   }
 
   // ---------- Page start ----------
@@ -656,12 +914,6 @@ export default class Game {
   // the saved game (asking first), or the New game card.
   start() {
     this.redraw();
-    if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('resize', () => {
-        clearTimeout(this.resizeTimeout);
-        this.resizeTimeout = setTimeout(() => this.redraw(), 100);
-      });
-    }
     const hash = typeof location !== 'undefined' ? location.hash || '' : '';
     if (hash.startsWith('#g=')) { this.openReplay(decodeURIComponent(hash.slice(3))); return; }
     const saved = this.savedGame();

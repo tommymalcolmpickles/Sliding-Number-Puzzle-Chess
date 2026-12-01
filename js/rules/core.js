@@ -164,6 +164,33 @@ export function inCheck(pos, color) {
   return k >= 0 && attacked(pos, k, opponent(color));
 }
 
+/**
+ * The squares of the pieces of colour `by` that attack square `sq`. For the page, which
+ * draws the line of a check; the rules themselves only need attacked().
+ */
+export function attackers(pos, sq, by) {
+  const list = [];
+  for (let i = 0; i < 64; i++) {
+    const p = pos.squares[i];
+    if (!p || p.c !== by) continue;
+    // Does this piece alone attack the square? The other pieces of its colour still block
+    // lines, so they stay on the board, as pieces that attack nothing.
+    const squares = pos.squares.map((q, j) => (q && q.c === by && j !== i ? { ...q, c: opponent(by) } : q));
+    if (attacked({ squares, gaps: pos.gaps }, sq, by)) list.push(i);
+  }
+  return list;
+}
+
+/**
+ * Where the piece on `from` could move if its own king's safety didn't matter. For the
+ * page, to explain why a piece has no legal move (pinned, or simply blocked).
+ */
+export function movesIgnoringCheck(pos, from) {
+  const out = [];
+  if (pos.squares[from]) pieceMoves(pos, from, out);
+  return out;
+}
+
 // ---------- Moves ----------
 
 // Adds every move the piece on `from` could make, without yet asking whether it leaves
