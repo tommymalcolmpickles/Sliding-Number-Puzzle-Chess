@@ -48,6 +48,10 @@ html, body {
 }
 body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area-inset-bottom, 0px) + 8px); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Out of sight until it has keyboard focus */
+.skip-btn { position: absolute; left: -9999px; top: 8px; z-index: 20; }
+.skip-btn:focus { left: 8px; }
+.description p { margin: 0 0 6px; font-size: 15px; color: var(--ui-secondary); line-height: 1.45; }
 .piece-sprite { position: absolute; }
 
 /* ===== Buttons and icons ===== */

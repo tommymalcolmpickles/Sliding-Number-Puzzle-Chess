@@ -397,6 +397,75 @@ test('New game while looking back returns to the game first, then asks as usual'
   assert.equal(moves(game), '1. d4');
 });
 
+// ---------- Describe board ----------
+
+test('Describe board says the position in words: the turn, the gap, ko, the last action and every block', () => {
+  const game = startPage({ gap: 'e3' });
+  clickSquare(game, 'g1'); clickSquare(game, 'h3');
+  clickGap(game); clickBlock(game, block('e5'));      // Black slides: White is under ko
+  const lines = game.describeBoard();
+  assert.equal(lines[0], 'White to move.');
+  assert.equal(lines[1], 'The gap is block e5.');
+  assert.match(lines[2], /^Ko: White can't slide blocks (e3, e1|e1, e3) this turn\.$/);
+  assert.equal(lines[3], 'Last action: @e5-e3.');
+  // Then the 16 blocks, from Black's side, left to right; each block's top row first
+  assert.equal(lines[4], 'Block a7: Black rook a8, Black knight b8, Black pawn a7, Black pawn b7.');
+  assert.ok(lines.includes('Block e5: the gap.'));
+  assert.ok(lines.includes('Block e3: empty.'), 'the empty block Black slid down');
+  assert.ok(lines.includes('Block g3: White knight h3.'));
+  assert.ok(lines.includes('Block e1: White pawn e2, White pawn f2, White king e1, White bishop f1.'));
+  assert.equal(lines.length, 4 + 16);
+});
+
+test('Describe board is in the Menu and behind a button for keyboard players, and opens a card', () => {
+  const game = startPage({ gap: 'e3' });
+  game.showMenu(); pressButton(game, 'Describe board');
+  assert.equal(game.elements.cardTitle.textContent, 'The board');
+  assert.match(game.elements.cardBody.children[0].children[0].textContent, /^White to move\.$/);
+  pressButton(game, 'Close');
+  press(game.elements.describeBtn);
+  assert.equal(game.elements.cardTitle.textContent, 'The board');
+});
+
+test('Describe board names check and the result', () => {
+  const game = startPage({ gap: 'e3' });
+  setPosition(game, 'wK*e1 wR*a2 bK*h8', { gap: 'c5', toMove: 'w' });
+  clickSquare(game, 'a2'); clickSquare(game, 'a8');
+  assert.equal(game.describeBoard()[0], 'Black to move, in check.');
+  game.resign(); pressButton(game, 'Resign');
+  assert.equal(game.describeBoard()[0], 'Black resigned: White wins.');
+});
+
+// ---------- Bug reports ----------
+
+test('the bug report opens a new issue with the game\'s link and record filled in', () => {
+  const game = startPage({ gap: 'e3' });
+  clickSquare(game, 'd2'); clickSquare(game, 'd4');
+  const url = new URL(game.bugReportURL());
+  assert.equal(url.origin + url.pathname, 'https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues/new');
+  assert.equal(url.searchParams.get('title'), 'Rules bug: ');
+  const body = url.searchParams.get('body');
+  assert.match(body, /\*\*What happened\?\*\*/);
+  assert.match(body, /Game \(open to replay it\): .*#g=1\./);
+  assert.match(body, /\[GapStart "e3"\]/);
+  assert.match(body, /1\. d4/);
+  assert.match(body, /Version: v\d+\.\d+\.\d+/);
+  // The footer link is given the report's address when it's clicked
+  game.elements.bugLink.dispatch('click');
+  assert.equal(game.elements.bugLink.href, game.bugReportURL());
+});
+
+test('a very long game sends the link without the record, to keep the address short', () => {
+  const game = startPage({ gap: 'e5' });
+  clickSquare(game, 'd2'); clickSquare(game, 'd4');
+  assert.match(decodeURIComponent(game.bugReportURL()), /Game record/, 'a short game sends its record');
+  game.notation.fullRecord = () => '1. d4 '.repeat(1500);   // the record of a very long game
+  const url = game.bugReportURL();
+  assert.ok(url.length <= 7500, 'short enough for browsers: ' + url.length);
+  assert.match(decodeURIComponent(url), /#g=1\./);
+  assert.doesNotMatch(decodeURIComponent(url), /Game record/, 'the record is left out');
+});
+
 // ---------- Helpers in the rules core that the page uses ----------
 
 test('attackers() names the pieces that attack a square, stopping lines at pieces and at the gap', () => {

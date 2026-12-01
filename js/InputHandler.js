@@ -15,6 +15,9 @@ export default class InputHandler {
     press(elements.modeMove, () => this.game.setMode(STRINGS.MODE_MOVE));
     press(elements.modeSlide, () => this.game.setMode(STRINGS.MODE_SLIDE));
     press(elements.claimDraw, () => this.game.claimDraw());
+    press(elements.describeBtn, () => this.game.showDescription());
+    // The bug link opens a report with the current game filled in
+    if (elements.bugLink) elements.bugLink.addEventListener('click', () => { elements.bugLink.href = this.game.bugReportURL(); });
     // The typed-move box
     if (elements.typeForm) {
       elements.typeForm.addEventListener('submit', (evt) => {

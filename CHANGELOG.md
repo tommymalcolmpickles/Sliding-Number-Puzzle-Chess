@@ -1,0 +1,55 @@
+# Changes
+
+What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
+
+## 1.5.2 (2026-12-01)
+
+- **Describe board** (in the Menu, and a button just before the board for keyboard players) reads the position out in words: whose turn it is, check, the gap, any slides ko forbids, the last action, then every block and its pieces.
+- **Report a rules bug** now opens a new issue with your game already filled in: its replay link and its record. You see it all, and add what went wrong, before you send it.
+- The preview of a multi-slide covers the blocks it moves, so it shows only where they will land.
+- A new picture for shared links, and an animation in the README.
+
+## 1.5.1 (2026-12-01)
+
+- **The layout follows your screen.** On a phone held upright, the controls are a bar along the bottom. On a tablet held upright they sit under the board. On a phone turned sideways, a tablet lying flat or a computer, the board fills the height of the screen, with the banners, the move list and the controls in a panel beside it.
+
+## 1.5.0 (2026-12-01)
+
+- **New pieces:** the Cburnett set, as used on Lichess.
+- **A Move | Slide switch** under the board. Tapping the gap still switches too.
+- **Clearer marks:** dots for moves, rings for captures, a glow under a king in check. Each possible slide shows an arrow with the number of blocks it moves, a red ✗ if it would leave your king in check, or a struck-out arrow if ko forbids it.
+- **Multi-slides on a touch screen take two taps:** the first shows where the blocks will land.
+- **The last slide stays marked:** the blocks that moved are outlined, with an arrow along the way they went. A slide that gives check draws the line it opened.
+- **Refusals explain themselves.** A refused slide shows the check it would open. A piece with no moves says whether it's blocked, pinned, or your king is in check.
+- **Settings** (in the Menu): sound, animation speed, slide confirmation, block names, castling and double-step marks, block seams, high-contrast highlights, and takebacks (off unless you turn them on).
+- **Tap any action in the move list** to see the board as it stood then.
+- The count toward the 50-move rule appears once it's in sight.
+
+## 1.4.0 (2026-11-29)
+
+- **A new game card:** two players, one device, with the starting gap drawn at random and shown.
+- **The end card** says how the game ended and why, with Rematch and Copy game link.
+- **A Menu** with Resign, Offer draw, Claim draw, Copy game link and Copy as text.
+- **Your game is saved in this browser** and offered back when you return.
+- **Game links** open a replay of the whole game.
+- **New notation:** slides are written by block, `@e5-e3`. You can also type moves and slides instead of tapping.
+- **How to Play** starts with a four-step quick start.
+
+## 1.3.0 (2026-11-29)
+
+- **Ko covers the whole line:** the blocks your opponent just slid can't be pushed back on your next turn, by a single slide or a longer push.
+
+## 1.2.0 (2026-11-29)
+
+- **The draw rules of chess:** stalemate, threefold and fivefold repetition, the 50- and 75-move rules, and insufficient material. Draws you can claim show a Claim draw button.
+- A warning before a move or slide that would let your opponent claim a draw for a reason the board doesn't show (a repeated position, or the 50-move count).
+
+## 1.1.0 (2026-11-29)
+
+- **Rule fixes:** castling, en passant, and promotion when a slide carries a pawn to the last rank. The pawn's owner chooses the piece.
+- **Ko:** a slide can't be undone on the very next turn.
+- New sounds, and a full header on copied game records.
+
+## 1.0 (2025-09-12)
+
+- The first version: the comic's rules, with multi-slide (pushing a line of up to three blocks).

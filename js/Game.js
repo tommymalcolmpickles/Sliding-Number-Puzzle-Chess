@@ -6,13 +6,17 @@ import Notation from './Notation.js';
 import AudioManager from './AudioManager.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
-import { inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName } from './rules/core.js';
+import { inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName, sqName } from './rules/core.js';
 import { matchTyped } from './rules/notation.js';
 import { encodeGame, decodeGame } from './rules/record.js';
 import { storage } from './Storage.js';
 import { Settings } from './Settings.js';
 import { pieceIcon } from './Renderer.js';
 import { STRINGS } from './Strings.js';
+import { VERSION } from './Constants.js';
+
+// Where bug reports go
+const ISSUES_URL = 'https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues/new';
 
 // The game as the page runs it: one Match (the rules and the record of play, in js/rules/)
 // plus everything that belongs to the screen: what is selected, which dialog is open,
@@ -505,6 +509,7 @@ export default class Game {
         items.push({ label: 'Copy as text', keepOpen: true, onClick: () => this.copyRecordText() });
       }
     }
+    if (this.gapSelected || this.replay) items.push({ label: 'Describe board', onClick: () => this.showDescription() });
     items.push({ label: 'How to Play', onClick: () => this.dialogManager.showHowToPlayDialog() });
     items.push({ label: 'Settings', onClick: () => this.showSettings() });
     items.push({ label: 'Close' });
@@ -598,6 +603,77 @@ export default class Game {
       ],
       onDismiss: () => {},
     });
+  }
+
+  // ---------- Describe board ----------
+
+  /**
+   * The position in words, for players who can't see the board: whose turn it is, check,
+   * the gap, which slides ko forbids, the last action, then each block from Black's
+   * side to White's, left to right, with its pieces.
+   */
+  describeBoard() {
+    const pos = this.viewPosition, name = c => this.colourName(c);
+    const lines = [];
+    const looking = this.replay ? `Action ${this.replay.index} of ${this.replay.positions.length - 1}. ` : '';
+    if (this.over && (!this.replay || this.replay.index === this.replay.positions.length - 1)) lines.push(looking + this.dialogManager.resultTitle() + '.');
+    else lines.push(looking + `${name(pos.toMove)} to move${inCheck(pos, pos.toMove) ? ', in check' : ''}.`);
+    lines.push(`The gap is block ${pos.gaps.map(blockName).join(' and ')}.`);
+    if (!this.replay && this.playing) {
+      const ko = slideOptions(pos, this.match.rules).filter(s => s.status === 'ko').map(s => blockName(s.origin));
+      if (ko.length) lines.push(`Ko: ${name(pos.toMove)} can't slide block${ko.length > 1 ? 's' : ''} ${ko.join(', ')} this turn.`);
+    }
+    const played = this.replay ? this.replay.index : this.match.actions.length;
+    if (played > 0) {
+      const text = this.notation.texts[played - 1];
+      if (text) lines.push(`Last action: ${text}.`);
+    }
+    const kinds = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+    for (let b = 0; b < 16; b++) {
+      const label = `Block ${blockName(b)}`;
+      if (pos.gaps.includes(b)) { lines.push(`${label}: the gap.`); continue; }
+      const top = (b >> 2) * 16 + (b & 3) * 2;
+      const pieces = [top, top + 1, top + 8, top + 9].filter(s => pos.squares[s])
+        .map(s => `${name(pos.squares[s].c)} ${kinds[pos.squares[s].t]} ${sqName(s)}`);
+      lines.push(`${label}: ${pieces.length ? pieces.join(', ') : 'empty'}.`);
+    }
+    return lines;
+  }
+
+  // Shows the description in a card (a screen reader reads it from there too)
+  showDescription() {
+    const body = document.createElement('div');
+    body.className = 'description';
+    for (const line of this.describeBoard()) {
+      const p = document.createElement('p');
+      p.textContent = line;
+      body.appendChild(p);
+    }
+    this.dialogManager.showCard({ kind: 'describe', title: 'The board', body, buttons: [{ label: 'Close', primary: true }], onDismiss: () => {} });
+  }
+
+  // ---------- Bug reports ----------
+
+  /**
+   * A link that opens a new GitHub issue with the game filled in: its replay link and its
+   * text record, so the report shows exactly what happened. The player sees it all before
+   * sending, and sends it themselves.
+   */
+  bugReportURL() {
+    const parts = ['**What happened?**', '', '', '**What should have happened?**', '', ''];
+    const hasGame = this.gapSelected || this.replay;
+    const tail = `Version: v${VERSION}`;
+    const url = body => `${ISSUES_URL}?title=${encodeURIComponent('Rules bug: ')}&body=${encodeURIComponent(body)}`;
+    if (!hasGame) return url([...parts, tail].join('\n'));
+    const link = `Game (open to replay it): ${this.gameLink()}`;
+    const record = ['<details><summary>Game record</summary>', '', '```', this.notation.fullRecord(), '```', '</details>', ''];
+    const full = url([...parts, link, '', ...record, tail].join('\n'));
+    // Very long games: the link alone, so the address stays short enough for browsers
+    return full.length <= 7500 ? full : url([...parts, link, '', tail].join('\n'));
+  }
+
+  reportBug() {
+    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(this.bugReportURL(), '_blank', 'noopener');
   }
 
   // ---------- Links and text records ----------

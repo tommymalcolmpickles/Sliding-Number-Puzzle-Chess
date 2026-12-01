@@ -1,8 +1,12 @@
 # Sliding Number Puzzle Chess
 
+[![Tests](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/actions/workflows/tests.yml/badge.svg)](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/actions/workflows/tests.yml)
+
 *Chess, but the board is a sliding puzzle. Each turn: move a piece, or shove a whole 2×2 block (king, bodyguards and all) into the gap.*
 
-**[Play it here](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/)** · Two players, one device · Based on [xkcd #3139](https://xkcd.com/3139/) · by [u/MrTommyPickles](https://www.reddit.com/user/MrTommyPickles)
+**[Play it here](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/)** · Two players, one device · Based on [xkcd #3139](https://xkcd.com/3139/) · by [u/MrTommyPickles](https://www.reddit.com/user/MrTommyPickles) · [Changes](CHANGELOG.md)
+
+![A short game: White pushes two blocks down into the gap, dragging Black's king into the queen's line. Every slide Black could make is then barred, three by ko and three because they would leave the king in check, so Black blocks with a pawn.](assets/demo.gif)
 
 ## Quick start
 
@@ -281,8 +285,9 @@ Ko needs no notation: which slide is forbidden always follows from the previous 
 - **Captured pieces** appear beside the banner of the player who took them.
 - **The controls** are **Move | Slide**, **New game** and **Menu**.
 - **The layout follows your screen.** On a phone held upright, the controls are a bar along the bottom. On a tablet held upright they sit under the board. On a phone turned sideways, a tablet lying flat or a computer, the board fills the height of the screen and a panel beside it holds the banners, the move list and the controls.
+- **Describe board** (in the Menu, and a button just before the board for keyboard players) reads the position out in words: whose turn it is, check, the gap, any slides ko forbids, the last action, then every block and its pieces.
 - **The move list** shows the game in notation. Tap an action to see the board as it stood after it, and **Back to game** to return. Under the list you can **type** a move or a slide instead of tapping, for example `Nf3`, `O-O` or `@e5-e3`.
-- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, How to Play and Settings. **Claim draw** appears above the controls when you may claim one.
+- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, Describe board, How to Play and Settings. **Claim draw** appears above the controls when you may claim one.
 - **"Moves without progress: 43 / 50"** appears above the controls once 40 turns each have passed without a capture, a pawn move or a promotion.
 
 ## Moving a piece
@@ -399,17 +404,19 @@ The in-game How to Play is generated from this README: after editing the rules, 
 
 The pieces are drawn from `assets/pieces/`: after changing a piece file, run `npm run pieces`.
 
+The animation above and the link-preview image are recorded from the game itself: with the game served, run `node tools/make-media.mjs <path to Chrome>`.
+
 # Credits
 
 - Based on [xkcd #3139 "Chess Variant"](https://xkcd.com/3139/) by Randall Munroe. This is an unofficial fan project, not affiliated with xkcd.
 - Multi-slide idea: u/TooLateForMeTF.
 - Chess pieces: the Cburnett set by Colin M.L. Burnett, used under the BSD licence. See `LICENSES/`.
 - Sounds: [Kenney](https://kenney.nl), CC0. See `LICENSES/`.
-- Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). Pull requests are not accepted.
+- Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). **Report a rules bug**, at the foot of the game page, opens a new issue with your game's replay link and record filled in. Pull requests are not accepted.
 
 # Privacy
 
-The current version saves your game in progress and your settings in this browser, and sends nothing anywhere. Game links keep the game after the `#` in the address, which browsers never send to the website. The host, GitHub Pages, logs IP addresses for security.
+The current version saves your game in progress and your settings in this browser, and sends nothing anywhere. Game links keep the game after the `#` in the address, which browsers never send to the website. **Report a rules bug** opens a new GitHub issue with your game's replay link and record filled in; it's sent only if you submit it there. The host, GitHub Pages, logs IP addresses for security.
 
 # Copyright
 

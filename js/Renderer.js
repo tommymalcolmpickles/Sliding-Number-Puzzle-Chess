@@ -190,7 +190,8 @@ export default class Renderer {
       for (const s of slideOptions(game.match.position, game.match.rules)) {
         const status = s.status === 'legal' ? 'legal' : s.status === 'ko' ? 'ko' : 'illegal';
         this.marks.push({ origin: s.origin, status, distance: s.distance });
-        if (preview && preview.origin === s.origin) continue; // the preview speaks for this one
+        // The preview speaks for the blocks it moves; the other slides step back
+        if (preview && slideChain(preview.origin, preview.gap).some(([, to]) => to === s.origin || s.origin === preview.origin)) continue;
         const marker = this.drawSlideMarker(s, status);
         if (preview) marker.setAttribute('opacity', 0.3); // the other slides step back while one is previewed
       }
@@ -265,16 +266,18 @@ export default class Renderer {
   drawPreview(pos, preview) {
     const colour = preview.refused ? RED : BLUE;
     const g = make('g', { class: 'slide-preview' + (preview.refused ? ' refused' : ''), 'pointer-events': 'none' }, this.over);
+    // Each block lands where it will be: its squares cover what is there now, and its
+    // pieces are shown a little faded, inside an outline
     for (const [from, to] of slideChain(preview.origin, preview.gap)) {
       const dest = blockXY(to);
-      make('rect', { x: dest.x + 5, y: dest.y + 5, width: BLOCK - 10, height: BLOCK - 10, rx: 4, fill: preview.refused ? 'rgba(217,48,37,.14)' : 'rgba(28,111,184,.16)', stroke: colour, 'stroke-width': 9 }, g);
       const fromSquares = blockSquares(from), toSquares = blockSquares(to);
       fromSquares.forEach((s, i) => {
-        const p = pos.squares[s];
-        if (!p) return;
         const { x, y } = sqXY(toSquares[i]);
-        make('use', { href: pieceHref(p, this.set), x, y, width: SQ, height: SQ, opacity: 0.6, class: 'ghost-piece' }, g);
+        make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? LIGHT : DARK }, g);
+        const p = pos.squares[s];
+        if (p) make('use', { href: pieceHref(p, this.set), x, y, width: SQ, height: SQ, opacity: 0.72, class: 'ghost-piece' }, g);
       });
+      make('rect', { x: dest.x + 5, y: dest.y + 5, width: BLOCK - 10, height: BLOCK - 10, rx: 4, fill: preview.refused ? 'rgba(217,48,37,.14)' : 'rgba(28,111,184,.12)', stroke: colour, 'stroke-width': 9 }, g);
     }
     if (preview.line) {
       const a = sqCentre(preview.line.from), z = sqCentre(preview.line.to);

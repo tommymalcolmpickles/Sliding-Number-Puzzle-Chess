@@ -114,7 +114,7 @@ test('a game with no moves yet is not offered for resuming', () => {
 test('the menu offers what fits the moment', () => {
   const game = startPage({ gap: 'e3' });
   game.showMenu();
-  assert.deepEqual(cardButtons(game), ['New game', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'How to Play', 'Settings', 'Close']);
+  assert.deepEqual(cardButtons(game), ['New game', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'Describe board', 'How to Play', 'Settings', 'Close']);
   pressButton(game, 'Close');
   assert.equal(cardTitle(game), null);
 });
