@@ -1,0 +1,58 @@
+# How it's made
+
+Notes on the design and the code of [Sliding Number Puzzle Chess](README.md), for the curious and for anyone writing their own version. The rules themselves are in [RULES.md](RULES.md).
+
+## Design notes
+
+**The five pillars.** Every design decision is checked against these:
+1. **Real chess, unbroken.** Every standard rule holds, and chess skill and square colours carry over intact.
+2. **The board is a weapon either player can use.** Any block can be slid by either side, carrying anyone's pieces, and a slide can't be undone straight away.
+3. **One choice per turn: move or slide.** The tension is what each option costs you.
+4. **Readable at a glance, satisfying to touch.** The gap, the six slide options and the last slide are always visible, and a slide feels like pushing a real tile.
+5. **An honest lineage.** The comic's rules plus two stated additions (multi-slide, credited to u/TooLateForMeTF, and ko). Everything else is a labelled variant.
+
+- **One action per turn.** An early prototype allowed a move *and* a slide each turn. It favoured White too much, so each turn is now one or the other, and the tension is what each option costs you.
+- **Why ko.** Without it, every slide could be undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike. Up to v1.2 ko forbade only the exact reverse slide, but in nearly half of slide-for-slide replies players simply pushed the blocks home by a longer route, so since v1.3 ko covers the whole line.
+- **Why multi-slide.** It's the real sliding-puzzle push: a whole row or column of tiles moves at once. Suggested by u/TooLateForMeTF.
+- **What stays chess.** Every standard rule holds, blocks never change a square's colour, and the starting position is the real one.
+
+## Related variants
+
+- **Shifting Chess** (Howe, 1997): movable board sections.
+- **Earthquake Chess** (Betza, 1996): a board that changes during play.
+- **Duck Chess:** a shared blocker that either player moves. Here, the board itself is the duck, and you move it *instead of* a piece.
+
+## How the rules are tested
+
+The rules live in `js/rules/` as plain functions with no connection to the page, so the same code runs the game and the tests. Run them with `npm test` (Node 20 or newer, nothing to install).
+
+- **Rule tests.** Each rule has tests: castling in every direction, en passant, sliding, ko, promotion by slide, checkmate and stalemate, the draw rules, and the game record. They include the positions where earlier versions went wrong, such as the checkmate a player reported on Reddit.
+- **Two engines must agree.** The rules were rewritten once. The new code is played against a frozen copy of the old (which used the exact-reverse ko rule of v1.2) over about 1,400 random games, and at every turn both must list the same legal actions and reach the same position. Line ko is checked separately against the rule as players read it.
+- **Records and links round-trip.** Game records, positions (SNPC-FEN) and game links are written out and read back over thousands of positions from random games, and must come back exactly the same.
+- **The page is tested by clicks.** The real game code runs on a stand-in page and is driven by taps on squares and blocks.
+- **Perft.** "Perft" counts every sequence of legal actions to a fixed depth from a fixed position. Chess programmers use it to catch move-generation mistakes: if a change to the rules alters any count, a test fails. A promotion counts once per choice of piece.
+
+| Position | Depth 1 | Depth 2 | Depth 3 | Depth 4 |
+|---|---|---|---|---|
+| Start, gap on White's side (e3) | 21 | 528 | 11,935 | 317,548 |
+| Start, gap on Black's side (e5) | 26 | 548 | 14,624 | 339,159 |
+
+Depth 1 is 15 piece moves plus 6 slides with the gap on White's side, and 20 plus 6 with the gap on Black's side. The deeper counts come from this game's own engine; no independent program has confirmed them yet. If you write your own implementation of these rules and get different numbers, please open an issue.
+
+## Running it locally
+
+The game is a static page with no dependencies and no build step. Browsers won't load its scripts from a file, so serve it:
+
+```
+npm start
+```
+
+Then open http://localhost:8080.
+
+The in-game How to Play is generated from README.md (Learn to play, Using the game, Tips, Endgames) and RULES.md: after editing them, run `npm run howto`. A test fails if they differ.
+
+The guide's pictures in `assets/guide/` are drawn by `tools/build-guide.mjs` from real positions, played by the game's own rules, so a picture can't show an illegal move. After changing a picture's position or the board's look, run `npm run guide`. A test fails if they're out of date.
+
+The pieces are drawn from `assets/pieces/`: after changing a piece file, run `npm run pieces`.
+
+The README's animation and the link-preview image are recorded from the game itself: with the game served, run `node tools/make-media.mjs <path to Chrome>`.

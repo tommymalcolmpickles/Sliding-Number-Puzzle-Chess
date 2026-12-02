@@ -8,419 +8,266 @@
 
 ![A short game: White pushes two blocks down into the gap, dragging Black's king into the queen's line. Every slide Black could make is then barred, three by ko and three because they would leave the king in check, so Black blocks with a pawn.](assets/demo.gif)
 
-## Quick start
-
-1. Each turn: move a piece, **or** slide a block into the gap.
-2. To slide, tap **Slide** (or the gap), then an arrow.
-3. A block two or three away from the gap pushes the whole line.
-4. The blocks your opponent just slid can't be pushed back on your very next turn (ko).
-
-The comic's rules, plus multi-slide (suggested by u/TooLateForMeTF) and ko.
+**New here?** Start with [Learn to play](#learn-to-play) below.
+**Know the game already?** The exact rules, with every odd case, are in [RULES.md](RULES.md).
 
 ## Contents
 
-- [Rules](#rules)
-  - [1. Overview](#1-overview)
-  - [2. The board](#2-the-board)
-  - [3. Turns](#3-turns)
-  - [4. Moving pieces](#4-moving-pieces)
-  - [5. Pawns: double steps, en passant and promotion](#5-pawns-double-steps-en-passant-and-promotion)
-  - [6. Castling](#6-castling)
-  - [7. Sliding](#7-sliding)
-  - [8. Check, checkmate and stalemate](#8-check-checkmate-and-stalemate)
-  - [9. Draws and resignation](#9-draws-and-resignation)
-  - [10. Notation](#10-notation)
-  - [11. Odd cases, at a glance](#11-odd-cases-at-a-glance)
-- [How to play](#how-to-play)
+- [Learn to play](#learn-to-play)
+  - [The big idea](#the-big-idea)
+  - [Moving pieces](#moving-pieces)
+  - [Sliding a block](#sliding-a-block)
+  - [Pushing a whole line](#pushing-a-whole-line)
+  - [No pushing back](#no-pushing-back)
+  - [Check and checkmate](#check-and-checkmate)
+  - [Pawns](#pawns)
+  - [Castling](#castling)
+  - [How a game ends](#how-a-game-ends)
+  - [Reading the move list](#reading-the-move-list)
+- [Using the game](#using-the-game)
 - [Tips](#tips)
 - [Endgames are different here](#endgames-are-different-here)
-- [Design notes](#design-notes)
-- [Related variants](#related-variants)
-- [How the rules are tested](#how-the-rules-are-tested)
-- [Running it locally](#running-it-locally)
-- [Credits](#credits)
-- [Privacy](#privacy)
-- [Copyright](#copyright)
+- [More](#more)
+- [Credits](#credits) · [Privacy](#privacy) · [Copyright](#copyright)
 
 ---
 
-# Rules
+## Learn to play
 
-The rules are numbered so they can be cited in bug reports and tests (for example "rule 7.6"). They're written from White's point of view: White starts on ranks 1 and 2, with the king to the right of the queen.
+You'll need to know how the chess pieces move. Everything else is explained here, including castling and en passant.
 
-**In one sentence:** everything in standard chess holds, except that the board is cut into sixteen 2×2 blocks with one empty, and on your turn you may slide blocks into the gap instead of moving a piece.
+### The big idea
 
-This version is **the comic's rules plus two stated additions:**
-- multi-slide, suggested by u/TooLateForMeTF;
-- the ko rule (7.7), which stops the blocks just slid being pushed back on the very next turn.
+![The starting position. The board is cut into 16 blocks of 2×2 squares. The dark block in the middle of White's side is the gap.](assets/guide/board.svg)
 
-## 1. Overview
+This is a normal chessboard, cut into 16 **blocks** of 2×2 squares. One block is missing. That empty space is the **gap**.
 
-1.1. Sliding Number Puzzle Chess is standard chess played on a board that moves. Two players, White and Black, take turns. On each turn a player either moves a piece or slides part of the board.
+On your turn, do **one** of these:
+- **move a piece**, as in normal chess, or
+- **slide a block** into the gap.
 
-1.2. The aim is to checkmate the opponent's king (8.2).
+You win by **checkmating** the other king, as in normal chess.
 
-1.3. Every rule of standard chess applies unless a rule below changes it.
+White always goes first. At the start, the game picks where the gap is: on White's side (as here) or on Black's side.
 
-## 2. The board
+### Moving pieces
 
-2.1. **Setup.** The game uses a standard 8×8 board with the standard starting position: White on ranks 1 and 2, Black on ranks 7 and 8; rooks on a1, h1, a8 and h8; kings on e1 and e8.
+Pieces move just as in chess. The only new thing is the gap. Think of it as a hole in the board:
+- Nothing can stand on the gap.
+- Rooks, bishops and queens can't move across it. They stop at its edge.
+- Kings and pawns can't step onto it.
+- Knights jump, so they can hop over the gap. They just can't land in it.
 
-2.2. **Blocks.** The board is divided into sixteen **blocks** of 2×2 squares. A block is named by its lower-left square, as White sees the board:
+![A white rook on b4. It can move up and down the b-file, and along rank 4 as far as d4. The gap is in the way, so it can't reach the black queen on h4.](assets/guide/move-rook.svg) ![A white knight on d3, next to the gap. It can jump over the gap to e5, but it can't land on f4, which is part of the gap.](assets/guide/move-knight.svg)
 
-```
-        a   b   c   d   e   f   g   h
-  8   +-------+-------+-------+-------+
-  7   |  a7   |  c7   |  e7   |  g7   |
-  6   +-------+-------+-------+-------+
-  5   |  a5   |  c5   |  e5   |  g5   |
-  4   +-------+-------+-------+-------+
-  3   |  a3   |  c3   |  e3   |  g3   |
-  2   +-------+-------+-------+-------+
-  1   |  a1   |  c1   |  e1   |  g1   |
-      +-------+-------+-------+-------+
-```
+*In the first picture, the gap stops the rook, so it can't reach the black queen. In the second, the knight jumps over the gap, but can't land in it.*
 
-So block **e3** is the four squares e3, f3, e4 and f4. Every block name is a square on files a, c, e or g and ranks 1, 3, 5 or 7.
+To move, tap one of your pieces. A **dot** marks each square it can move to. A **ring** marks each piece it can capture. Tap one to move there.
 
-2.3. **The gap.** One block is empty: the **gap**. It has no squares in it. Nothing can stand on it, move onto it or move through it (4.2).
+### Sliding a block
 
-2.4. **Block names belong to places, not to the tiles.** When blocks slide, the names stay where they are: "e3" always means the block position covering e3–f4, whatever is in it now. Square names work the same way. A slide moves the squares' *contents* (pieces and the board beneath them), so after a slide, the square called e4 may hold what used to be on e6.
+Instead of moving a piece, you can slide a block into the gap. The block must be right next to the gap: above, below, left or right.
 
-2.5. **Colours never change.** A block always moves by a whole number of blocks, so every square keeps its light or dark colour. Bishops stay on their colour, as in chess.
+![White slides the block at e1 up into the gap. The king, the bishop and two pawns on it move up with it, and the gap is now where the block was.](assets/guide/slide.svg)
 
-2.6. **The starting gap.** Before the first move, the gap is placed at random, with equal chances, at one of two blocks:
-- **the e3 gap** (White's side): e3, f3, e4, f4 are empty;
-- **the e5 gap** (Black's side): e5, f5, e6, f6 are empty.
+- **Everything on the block comes along:** your pieces, your opponent's pieces, even kings. Here White's king rides up with its block.
+- **You can slide any block,** even one with only your opponent's pieces on it.
+- **The gap moves too.** It ends up where the block was.
+- **Slides never capture.** Pieces only ride along.
 
-These are the only two starting positions. The game shows which one was drawn before White's first move, and writes it into the game record.
+To slide, tap **Slide** in the toolbar (or tap the gap). Arrows appear on the blocks you can slide. Tap one.
 
-## 3. Turns
+### Pushing a whole line
 
-3.1. White moves first. The players then alternate.
+A block two or three away from the gap can push the whole line along, as in a real sliding puzzle. Every block between it and the gap moves one step.
 
-3.2. On each turn, a player takes exactly **one action**:
-- **a move:** move one of their own pieces, following rules 4–6; or
-- **a slide:** slide one block, or a line of two or three blocks, into the gap, following rule 7.
+![White pushes the block at e7 down. The whole line moves: e5 drops into the gap, e7 drops into e5, and Black's king goes with it. The gap ends up at e7.](assets/guide/push.svg)
 
-3.3. A player may never take an action that leaves their own king in check (8.1).
+Here White pushes the line down, and Black's king goes with it, out of its corner.
 
-3.4. A player who has no legal action is either checkmated (8.2) or stalemated (8.3).
+The number on each slide arrow says how many blocks will move. On a touch screen, the game first shows where everything would land: tap again to slide, or anywhere else to cancel.
 
-## 4. Moving pieces
+### No pushing back
 
-4.1. Pieces move and capture as in standard chess.
+You can't push back the blocks your opponent just slid, on your very next turn. This is called **ko** (a word borrowed from the game of Go). After that turn, you can.
 
-4.2. **The gap blocks movement:**
-- a piece can't move onto a gap square;
-- a rook, bishop or queen can't move through the gap: its line stops at the gap's edge;
-- a king or pawn can't step onto the gap.
+![White has just slid the block at e1 up. Black now has six slides: three are open (blue arrows), and the three that would push White's block back down are barred by ko (grey).](assets/guide/ko.svg)
 
-4.3. **Knights jump over the gap.** A knight's move is a leap, so the gap between its start and end squares doesn't matter. A knight still can't land on the gap.
+White has just slid the e1 block up. Black may slide sideways (blue arrows), but not push White's block back down (grey).
 
-4.4. **Pawns always move toward the opponent's side:** White's pawns toward rank 8, Black's toward rank 1, wherever a slide has carried them.
+Why this rule? Without it, every slide could be undone straight away, and the board could never be used to attack or to escape.
 
-## 5. Pawns: double steps, en passant and promotion
+### Check and checkmate
 
-5.1. **Double step.** A pawn that has **never made a move** may advance two squares straight forward, from any square, if both squares are empty and neither is part of the gap. Slides don't count as moves, so a pawn keeps this right however often it has been slid, even if it has been slid away from its starting rank or onto its own first rank.
+These work just as in chess:
+- Your king is **in check** when an enemy piece could capture it. You must get out of check at once.
+- You can never make a move or a slide that leaves your own king in check.
+- If you're in check and can't get out, that's **checkmate**, and you lose.
 
-5.2. **A double step may reach the last rank.** A never-moved pawn slid to its sixth rank may double-step onto its eighth rank and promote (5.5).
+What's new:
+- **The gap blocks attacks.** A queen, rook or bishop can't attack across it.
+- **A slide can give check,** by opening a line or by carrying a king into one. It can even give checkmate.
 
-5.3. **En passant.** When a pawn makes a double step, the square it passed over becomes the **en passant square**, unless the double step promoted the pawn (then there is none).
-- On the **very next turn only**, an enemy pawn that could capture onto that square diagonally may do so, removing the pawn that double-stepped.
-- If the next turn is anything else (another move, or any slide), the right is gone.
-- En passant is possible on any rank.
+![White's queen waits on b3. White pushes the e7 line down, which drags Black's king to e6, right into the queen's line: check.](assets/guide/check.svg)
 
-5.4. **Promotion by move.** A pawn that moves onto its last rank (rank 8 for White, rank 1 for Black) is replaced by a queen, rook, bishop or knight of its own colour, chosen by its owner, as in chess.
+White's queen waits on b3. White pushes the line down, and Black's king lands on e6, right in the queen's path: check.
 
-5.5. **Promotion by slide.** If a slide carries a pawn onto its last rank, that pawn promotes at once.
-- **The pawn's owner chooses** the new piece, even when the opponent made the slide. If one slide promotes two pawns, the owner chooses for each.
-- The slide is legal only if **no possible choice** would leave the sliding player's king in check (7.6).
-- After the choice, the turn passes to the opponent of the player who slid, as usual.
+You may get out of check with a move or a slide. In slide mode, the game marks every slide:
+- a **blue arrow** is a slide you can make (its number is how many blocks move);
+- a **red ✗** would leave your king in check, so you can't make it (tap it to see why);
+- **grey** is barred by ko.
 
-## 6. Castling
+![Black is in check, and every slide is barred: three by ko (grey), and three because they would leave the king in check (red crosses). So Black blocks the check with a pawn, d7 to d5.](assets/guide/check-escape.svg)
 
-6.1. **Rights.** A king and a rook of the same colour may castle together if **neither has ever made a move**. Slides don't count as moves, so castling rights survive any number of slides. A rook created by promotion counts as having moved, so it can never castle.
+Here every slide is barred, so Black blocks the check with a pawn instead.
 
-6.2. **Where.** The rook must be on the same rank **or the same file** as the king, **3 or 4 squares away**. That allows the standard castles, mirrored castles (with the rook on the "wrong" side after slides) and vertical castles along a file.
+### Pawns
 
-6.3. **Conditions.** All of these must be true:
-- every square between the king and the rook is empty, and none is part of the gap;
-- the king is not in check;
-- the square the king passes over and the square it lands on are not attacked, and neither is part of the gap;
-- after castling, the king is not in check (with both king and rook on their new squares).
+A pawn moves one square straight forward, and captures one square diagonally forward. White's pawns always head up the board, toward rank 8. Black's head down, toward rank 1. That stays true wherever a slide carries them.
 
-6.4. **How.** The king moves two squares toward the rook. The rook moves to the square the king passed over, on the king's other side.
+**The first move can be two squares.** A pawn that has never moved may move one square or two. Sliding a pawn doesn't count as moving it, so it keeps this two-square move wherever it's slid.
 
-6.5. **Examples:**
-- standard short castling: king e1 → g1, rook h1 → f1;
-- standard long castling: king e1 → c1, rook a1 → d1;
-- mirrored short castling after slides: king g1 → e1, rook d1 → f1;
-- vertical castling after slides: king e1 → e3, rook e5 → e2.
+![A pawn that has never moved may step one square or two: the pawn on e2 can go to e3 or e4.](assets/guide/pawn-first.svg)
 
-## 7. Sliding
+**En passant** (French for "in passing"). When a pawn moves two squares and lands right beside one of your pawns, your pawn may capture it as if it had moved only one square. You can do this only on your very next turn. After that, the chance is gone.
 
-7.1. **What a slide is.** A slide moves one block, or a straight line of up to three blocks, one block-step toward the gap.
-- **Single slide:** a block next to the gap (left, right, above or below) moves into the gap. The gap takes its place.
-- **Multi-slide:** a block two or three blocks away from the gap, in the same row or column of blocks, pushes the whole line: every block between it and the gap moves one step toward the gap at the same time. The gap ends up where the far block was.
+![Black's pawn moves two squares, from d7 to d5, landing beside White's pawn on e5. On the very next turn, White's pawn captures it as if it had moved only one square: it moves to d6, and the black pawn is removed.](assets/guide/en-passant.svg)
 
-7.2. **Six options.** Because the board is 4 blocks by 4, the gap always has exactly three blocks in its row and three in its column. There are therefore always exactly six possible slides (before legality, 7.6, and ko, 7.7, remove some). For example, with the gap at e3: single slides from e5, c3, g3 and e1, and multi-slides from e7 (two blocks) and a3 (two blocks).
+Black's pawn moves two squares, from d7 to d5, right past White's pawn. White captures it "in passing": White's pawn moves to d6, the square Black's pawn skipped, and Black's pawn is removed.
 
-7.3. **Everything moves together.** A sliding block carries its squares and everything on them, pieces of **either colour**, kings included. Either player may slide any block, including blocks holding only the opponent's pieces, and empty blocks.
+**Promotion.** When a pawn reaches the far side of the board, it turns into a queen, rook, bishop or knight. You choose. Most players pick a queen, the strongest piece.
 
-7.4. **Slides never capture.** Blocks only move into the empty gap, so no piece is ever removed by a slide.
+![White's pawn moves from b7 to b8, the far side of the board, and becomes a queen.](assets/guide/promotion.svg) ![White slides the block at c5 up into the gap at c7. The pawn on c6 rides up to c8, the far side, and becomes a queen at once.](assets/guide/promotion-slide.svg)
 
-7.5. **Slides aren't moves for rights.** Sliding a piece never counts as that piece having moved. Castling rights (6.1) and double-step rights (5.1) are unchanged by slides.
+*The first picture shows promotion by moving; the second, promotion by sliding.*
 
-7.6. **Legality.** A slide is illegal if, afterwards, the **sliding player's own** king is in check. (For a slide that promotes, see 5.5.) A slide may give check or checkmate to the opponent.
+New here: **a slide can carry a pawn to the far side too.** It promotes at once. The pawn's owner always chooses the new piece, even when the other player made the slide.
 
-7.7. **Ko: no pushing back.** The blocks the opponent moved with their **immediately preceding slide** can't be slid on this turn:
-- **No push back along the line.** That forbids the exact reverse and also the longer pushes from further along the same line that would bring the blocks home by another route. For example, after a single slide from e5 into e3, both e3 (straight back) and e1 (pushing e1 and e3 together) are forbidden. Slides into the gap from the other directions are allowed.
-- **After a multi-slide,** every block it moved is protected, so no push back along that line is allowed, whatever its length.
-- **Only the immediately preceding turn counts.** If the opponent's last action was a move, ko doesn't apply. The blocks may be slid back later, after another action has been played. Long cycles are handled by the repetition rules (9.2).
-- **A promoting slide creates no ko**, because sliding back would not un-promote the pawn.
-- The rule protects both sides equally: an attacker's sneak attack and a defender's escape both hold for at least one turn.
+### Castling
 
-## 8. Check, checkmate and stalemate
+Castling is a special move that tucks your king away safely and brings a rook into play, both in one turn. The king moves two squares toward a rook, and the rook jumps over the king to land right beside it.
 
-8.1. **Check.** A king is in check when an enemy piece attacks its square. The gap blocks lines of attack exactly as it blocks movement (4.2), so a line through the gap doesn't give check. Knights attack over the gap (4.3).
+![Castling. The king moves two squares toward the rook, from e1 to g1, and the rook jumps over it to f1.](assets/guide/castling.svg)
 
-8.2. **Checkmate.** A player whose king is in check and who has **no legal action**, neither a move nor a slide, is checkmated and loses. Checkmate can be delivered by a move or by a slide.
+You can castle only if:
+- neither the king nor that rook has moved yet this game (slides don't count as moves);
+- every square between them is empty;
+- your king isn't in check, and doesn't pass through or land on a square an enemy piece attacks.
 
-8.3. **Stalemate.** A player who is not in check and has no legal action is stalemated. The game is a draw. With six slides available most turns, this is rare.
+New here: slides can line up your king and rook in new ways. The rook can be on the other side of the king, or even in the same column. You can still castle, as long as the rook is 3 or 4 squares away and the rules above are met.
 
-## 9. Draws and resignation
+![Castling up the board. After slides, this king on e1 and rook on e5 are in the same column, and neither has moved. The king moves two squares toward the rook, to e3, and the rook jumps over it to e2.](assets/guide/castling-vertical.svg)
 
-These follow FIDE's Laws of Chess, adapted for slides.
+To castle, tap your king. If it can castle, the square it would land on is marked with a dot.
 
-9.1. **Agreed draw.** A player may offer a draw on their turn. If the opponent accepts, the game is drawn.
+### How a game ends
 
-9.2. **Repetition.**
-- **Threefold:** the player to move may **claim** a draw when the same position is about to appear, or has just appeared, for the third time.
-- **Fivefold:** the game is drawn **automatically** when the same position appears for the fifth time.
-- **The same position** means all of these are the same: the pieces on every square; where the gap is; who is to move; every castling right; which pawns still have their double-step right; the en passant possibility; and the ko restriction (7.7). Which physical tile is where doesn't matter, only what the board shows. The starting position counts as an appearance.
+**You win** by checkmate, or when your opponent resigns.
 
-9.3. **The 50-move and 75-move rules.**
-- If both players have each made **50 consecutive turns** with no capture, no pawn move and no promotion, the player to move may **claim** a draw.
-- At **75** turns each, the game is drawn **automatically**, unless the last action delivered checkmate.
-- **Slides count as turns** for this count. A slide never resets it, **except a slide that promotes a pawn**, which resets it as any promotion does.
+**It's a draw** (nobody wins) when:
+- you both agree to a draw;
+- the player to move isn't in check but has no legal move or slide (this is called **stalemate**, and it's rare here);
+- neither player has enough pieces left to checkmate, for example king against king;
+- the same position keeps coming back: after 3 times, either player may claim a draw; after 5, it's a draw automatically;
+- both players make 50 turns each with no capture and no pawn move: either player may claim a draw; after 75 turns each, it's a draw automatically.
 
-9.4. **Insufficient material.** The game is drawn automatically when neither player can possibly checkmate:
-- king against king;
-- king and bishop against king;
-- king and knight against king;
-- kings and bishops only, with every bishop on the same colour of square.
+When you may claim a draw, a **Claim draw** button appears in the status line. The game also warns you before a move or slide that would repeat a position or run up the turn count, so you can choose another.
 
-King and rook against king is **not** on this list. It's rarely winnable here (see [Endgames are different here](#endgames-are-different-here)), but mates exist, so the 50-move rule decides it.
+### Reading the move list
 
-9.5. **Resignation.** A player may resign on their turn. The opponent wins.
+Tap **Moves** in the toolbar to see every move of the game.
 
-## 10. Notation
+Moves are written the usual chess way: the piece's letter, then the square it moved to.
+- **K** king, **Q** queen, **R** rook, **B** bishop, **N** knight. Pawns have no letter: `e4` means a pawn moved to e4.
+- **x** means a capture: `Nxd5` is a knight capturing on d5.
+- `O-O` is castling toward the king's side, `O-O-O` toward the queen's side.
+- **+** means check, and **#** means checkmate.
 
-10.1. **Moves** use standard algebraic notation: `Nf3`, `exd5`, `Nbd7`, `e8=Q`, `O-O`, `O-O-O`, with `+` for check and `#` for checkmate.
+Slides start with **@**. Each block is named after its bottom-left square:
 
-10.2. **Slides** are written `@` + the block that is pushed + `-` + the gap it moves toward:
-- `@e5-e3`: the block at e5 slides down into the gap at e3;
-- `@e7-e3`: a multi-slide: the block at e7 pushes the line down, so e7 → e5 and e5 → e3, and the gap ends up at e7;
-- `@g5-e5+`: a slide that gives check; `@c3-c1#`: a slide that gives checkmate.
+![Every block is named after its bottom-left square: a1, c1, e1 and g1 along the bottom, up to a7, c7, e7 and g7 along the top.](assets/guide/block-names.svg)
 
-10.3. **Promotion by slide:**
-- your own pawn: `@a5-a7=Q`;
-- the opponent's pawn, or more than one pawn: name each promoted square and the owner's choice, e.g. `@e3-e1=e1N` (White's slide promotes Black's pawn on e1, and Black chose a knight).
+`@e5-e3` means "the block at e5 slides into the gap at e3". `@e7-e3` is a push: the block at e7 pushes the line toward the gap at e3.
 
-10.4. **Castling:** `O-O` when the king castles from e1 to g1 (or e8 to g8), `O-O-O` when it castles from e1 to c1 (or e8 to c8). Any other castle is written as the king's two-square move with a hyphen, e.g. `Ke1-e3` (vertical) or `Kg1-e1` (mirrored).
-
-10.5. **Results:** `1-0` (White wins), `0-1` (Black wins), `1/2-1/2` (draw).
-
-10.6. **The game record** starts with a header that makes it replayable:
-
-```
-[Event "Casual game"]
-[Variant "Sliding Number Puzzle Chess"]
-[Rules "line-ko"]
-[GapStart "e5"]
-[Result "1-0"]
-[Termination "Checkmate by slide"]
-
-1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 c6 5. Nf3 Nd7 ... 23. @c3-c1# 1-0
-```
-
-Ko needs no notation: which slide is forbidden always follows from the previous turn.
-
-## 11. Odd cases, at a glance
-
-| Case | Ruling | Rule |
-|---|---|---|
-| A knight's path crosses the gap | Allowed; it can't land on the gap | 4.3 |
-| A rook's line runs into the gap | It stops at the gap's edge, for moving and for giving check | 4.2, 8.1 |
-| Sliding the opponent's king | Allowed: any block, any pieces | 7.3 |
-| A never-moved pawn slid elsewhere | Still has its double step, from any square | 5.1 |
-| A pawn slid onto its own first rank | Moves forward normally (and may double-step if it never moved) | 4.4, 5.1 |
-| A double step lands on the last rank | Allowed; it promotes; no en passant square | 5.2, 5.3 |
-| En passant after a slide reply | Not allowed: the right lasted one turn only | 5.3 |
-| A slide promotes your opponent's pawn | They choose the piece; your slide must be safe whatever they choose | 5.5 |
-| Castling vertically, or with the rook on the other side | Allowed, if king and rook never moved and the conditions hold | 6.2, 6.3 |
-| A slide that exposes your own king | Illegal | 7.6 |
-| Pushing back the blocks your opponent just slid | Illegal on that turn (ko); allowed later | 7.7 |
-| Reversing a promoting slide | Allowed (it isn't an undo) | 7.7 |
-| Mate by slide | Allowed, and it ends the game | 8.2 |
-| Sliding forever to avoid losing | The 50/75-move and repetition rules end it | 9.2, 9.3 |
+You can also type a move or a slide in the box under the list, for example `Nf3` or `@e5-e3`.
 
 ---
 
-# How to play
+## Using the game
 
-## Starting a game
+### Starting a game
 
-- The **New game** card says **"Two players, one device"**. Playing alone? You control both sides.
-- It shows where the gap starts, drawn at random: "Starting gap: **e3** (White's side)" or "**e5** (Black's side)", with a small map of the blocks.
-- Tap **Start: White moves first**. The board shows the gap's block emptying.
-- Your game is saved in this browser after every turn. If you leave it unfinished, the game offers **Resume game?** when you come back.
+- The **New game** card shows where the gap starts. Tap **Start**.
+- Playing alone? You control both sides.
+- Your game is saved in this browser after every turn. Come back later and the game offers to **resume** it.
 
-## The screen
+### The screen
 
-- **The board** is the largest thing on the screen. Black's label is just above it and White's just below, each with the pieces that player has captured.
-- **The status line** under the board says whose turn it is, with a disc in that player's colour: "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check, and the result when the game ends.
-- **The toolbar** under the status line holds **Move | Slide**, **New**, **Moves** and **Menu**, and **Undo** when takebacks are on.
-- **The gap** is the dark recess, labelled with its block name ("e3").
-- **The last action** stays marked until the next one. After a move, its two squares are tinted. After a slide, each block that moved is outlined where it now stands, with an arrow along the way it went.
-- **On a phone turned sideways,** the board takes the full height, and the labels, status line and toolbar run down a column beside it.
-- **Describe board** (in the Menu, and a button just before the board for keyboard players) reads the position out in words: whose turn it is, check, the gap, any slides ko forbids, the last action, then every block and its pieces.
-- **The move list** starts folded away. **Moves** opens it (the button shows how many actions have been played), beside the board on a wide screen and under the toolbar on a phone, and the game remembers whether you left it open. Tap an action to see the board as it stood after it, and **Back to game** to return. Under the list you can **type** a move or a slide instead of tapping, for example `Nf3`, `O-O` or `@e5-e3`.
-- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, Describe board, How to Play and Settings. **Claim draw** appears in the status line when you may claim one.
-- **"Moves without progress: 43 / 50"** appears in the status line once 40 turns each have passed without a capture, a pawn move or a promotion.
+- **The board** comes first. Black's name is above it and White's below, each with the pieces that player has captured.
+- **The status line** says whose turn it is ("White to move", or "White · Slide" while sliding), shows check, and shows the result at the end.
+- **The toolbar** has **Move | Slide** (switch between moving and sliding), **New** (a new game), **Moves** (the move list) and **Menu**.
+- **The last move** stays marked: tinted squares after a move, and green outlines with an arrow after a slide.
+- On a wide, short screen (a laptop, or a phone turned sideways), the status line and toolbar sit beside the board.
 
-## Moving a piece
+### The Menu
 
-- Tap one of your pieces. Its legal moves are marked: a **dot** for a move, a **ring** for a capture. Tap one to move.
-- A piece with no legal move says why: it's blocked, it's pinned, or your king is in check.
-- **Castling:** tap the king. If castling is legal, the square two steps toward the rook is marked, including vertical and mirrored castles.
-- **Promotion:** choose the new piece in the dialog.
+New game, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play and Settings.
 
-## Sliding
+### Settings
 
-- Tap **Slide** (or the gap) to switch to sliding. Tap **Move** (or the gap again) to switch back.
-- The six possible slides are marked on their blocks:
-  - **blue arrow with a number:** a legal slide. The number is how many blocks it moves;
-  - **red ✗:** illegal, because it would leave your king in check. Tap it to see the check it would open;
-  - **grey dashed outline with a struck-out arrow:** blocked by **ko**, because it would push back the blocks your opponent just slid.
-- Tap an arrow to slide. A block two or three away from the gap pushes the whole line.
-- **On a touch screen, a multi-slide takes two taps.** The first shows where the blocks and their pieces would land. The second plays it. A tap anywhere else cancels. Settings can ask for this on every slide, or never.
-- **When a slide gives check,** the line it opened is drawn from the attacker to the king.
-- **If your slide promotes your opponent's pawn,** they choose the piece: "Black chooses: your pawn on e1 promotes."
+- **Piece set:** Standard, or Bold (easier to see on a small screen).
+- **Sound** and **Animation** (Normal, Fast or Off).
+- **Confirm slides:** show where the blocks will land before a slide is played: for pushes only, for every slide, or never.
+- **Show block names**, **Show block seams** and **High-contrast highlights** change what's drawn on the board.
+- **Show castling and double-step rights** marks the kings and rooks that may still castle (a small square) and the pawns that may still move two squares (a small dot).
+- **Allow takebacks** adds an **Undo** button to the toolbar.
+- **Clear saved data** removes your saved game and settings from this browser.
 
-## Settings
+### After the game
 
-Settings are in the Menu and are saved in this browser.
-
-- **Piece set:** Standard, or Bold: solid shapes with a strong outline that are easier to see on a small screen or with low vision.
-- **Sound**, **Animation** (Normal, Fast or Off) and **Confirm slides** (Multi-slides only, All slides or Off).
-- **Show block names** labels every block, not only the gap.
-- **Show castling and double-step rights** marks kings and rooks that may still castle with a small square, and pawns that may still double-step with a small dot.
-- **Show block seams** draws faint lines between the blocks.
-- **High-contrast highlights** makes the marks on the board stronger.
-- **Allow takebacks** adds an **Undo** button to the toolbar that takes back the last turn. It's off unless you turn it on.
-- **Clear saved data** removes the saved game, your settings and the first-run tips from this browser.
-
-## How a game ends
-
-- **The end card** says how the game ended and why, for example "Checkmate by slide: White wins", "Stalemate: Black has no legal move or slide" or "Draw: threefold repetition claimed". The final position stays visible behind it, with the losing king on its side.
-- Its buttons: **Rematch** (a new random gap, at once), **Copy game link** and **View board**. After View board, tap the board to bring the card back.
-- **Game links** open the game in a replay view, with buttons to step through it.
-- **Resign** and **Offer draw** are in the Menu. A draw offer asks the other player to accept or decline.
-- **Draws you can claim** (threefold repetition, the 50-move rule) appear as a **Claim draw** button in the status line when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.
-- **Before a move or slide that repeats a position for the third or fifth time, or reaches the 50th or 75th turn each without progress,** the game warns you and lets you choose another action. These are the draws the board alone doesn't show. There is no warning for stalemate or for running out of mating material: those are on the board for both players to see, and setting them up is part of the game.
+The end card says who won and why. **Rematch** starts a new game with a new random gap. **Copy game link** gives you a link that replays the whole game, to keep or to share. **View board** hides the card so you can look at the final position; tap the board to bring the card back.
 
 ---
 
-# Tips
+## Tips
 
-- **The gap is a wall.** Lines of attack stop at it. Put it between your king and an enemy rook, or keep it away from your opponent's king when you attack.
-- **Your slide can't be taken back for a turn. Make that turn count.** Ko means a slide that exposes the enemy king or drags it into the open holds for at least one full turn.
-- **Watch the opponent's six slides,** not just their pieces. A slide can open a line to your king from across the board.
-- **Slide the king and his guard.** Any block can move, including the one your opponent's king is hiding in.
-- **The sixth rank is the new seventh.** A pawn on its sixth rank is one slide away from promoting, and the opponent may be the one who slides it there.
-- **Castling is flexible.** Line up king and rook with slides, and castle along a file or with the rook on the other side.
-- **Double steps survive slides.** A pawn that has never moved keeps its two-square move wherever it is.
-- **Share the game.** Copy game link from the end card or the menu: anyone who opens the link can replay the whole game.
+- **The gap is a wall.** Attacks stop at it. Keep it between your king and an enemy rook.
+- **Watch your opponent's slides, not just their pieces.** A slide can open a line to your king from across the board.
+- **Any block can move, even the one your opponent's king is hiding in.** Drag it out into the open.
+- **Ko protects your slide for a turn.** A slide that drags the enemy king into the open can't be pushed straight back.
+- **Pawns near the far side are dangerous.** A pawn two squares from the end is one slide away from promoting, and either player might make that slide.
+- **Castling is flexible here.** Line up your king and rook with slides, then castle up the board or the other way.
 
-# Endgames are different here
+## Endgames are different here
 
-Chess endgame instincts are partly wrong in this variant, because the defending king can slide away. These facts come from complete endgame tables computed for this variant under the ko rule:
-- **King and queen against king is always a win,** but can take up to **18 moves** (10 in chess).
-- **King and rook against king is usually a draw.** Only about 1% of positions are wins. The lone king escapes by sliding.
-- **King and bishop, or king and knight, against king can never mate,** as in chess.
-- **Mates by slide exist:** in some positions a slide is the only winning move.
+If you know chess endgames, some of what you know is wrong here, because a lone king can escape by sliding. These facts come from a computer check of every possible position:
+- **King and queen against king** always wins, but it can take up to **18 moves** (10 in normal chess).
+- **King and rook against king** is usually a draw. Only about 1% of positions are wins.
+- **King and bishop, or king and knight, against king** can never checkmate, as in normal chess.
+- **Checkmate by slide** happens: sometimes a slide is the only winning move.
 
 ---
 
-# Design notes
+## More
 
-**The five pillars.** Every design decision is checked against these:
-1. **Real chess, unbroken.** Every standard rule holds, and chess skill and square colours carry over intact.
-2. **The board is a weapon either player can use.** Any block can be slid by either side, carrying anyone's pieces, and a slide can't be undone straight away.
-3. **One choice per turn: move or slide.** The tension is what each option costs you.
-4. **Readable at a glance, satisfying to touch.** The gap, the six slide options and the last slide are always visible, and a slide feels like pushing a real tile.
-5. **An honest lineage.** The comic's rules plus two stated additions (multi-slide, credited to u/TooLateForMeTF, and ko). Everything else is a labelled variant.
+- **[The full rules](RULES.md):** every rule, numbered, with all the odd cases. Quote a rule number when you report a bug.
+- **[How it's made](DEVELOPMENT.md):** design notes, related chess variants, how the rules are tested, and how to run the game on your own computer.
+- **[Changes](CHANGELOG.md):** what's new in each version.
 
-- **One action per turn.** An early prototype allowed a move *and* a slide each turn. It favoured White too much, so each turn is now one or the other, and the tension is what each option costs you.
-- **Why ko.** Without it, every slide could be undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike. Up to v1.2 ko forbade only the exact reverse slide, but in nearly half of slide-for-slide replies players simply pushed the blocks home by a longer route, so since v1.3 ko covers the whole line.
-- **Why multi-slide.** It's the real sliding-puzzle push: a whole row or column of tiles moves at once. Suggested by u/TooLateForMeTF.
-- **What stays chess.** Every standard rule holds, blocks never change a square's colour, and the starting position is the real one.
+## Credits
 
-# Related variants
-
-- **Shifting Chess** (Howe, 1997): movable board sections.
-- **Earthquake Chess** (Betza, 1996): a board that changes during play.
-- **Duck Chess:** a shared blocker that either player moves. Here, the board itself is the duck, and you move it *instead of* a piece.
-
-# How the rules are tested
-
-The rules live in `js/rules/` as plain functions with no connection to the page, so the same code runs the game and the tests. Run them with `npm test` (Node 20 or newer, nothing to install).
-
-- **Rule tests.** Each rule has tests: castling in every direction, en passant, sliding, ko, promotion by slide, checkmate and stalemate, the draw rules, and the game record. They include the positions where earlier versions went wrong, such as the checkmate a player reported on Reddit.
-- **Two engines must agree.** The rules were rewritten once. The new code is played against a frozen copy of the old (which used the exact-reverse ko rule of v1.2) over about 1,400 random games, and at every turn both must list the same legal actions and reach the same position. Line ko is checked separately against the rule as players read it.
-- **Records and links round-trip.** Game records, positions (SNPC-FEN) and game links are written out and read back over thousands of positions from random games, and must come back exactly the same.
-- **The page is tested by clicks.** The real game code runs on a stand-in page and is driven by taps on squares and blocks.
-- **Perft.** "Perft" counts every sequence of legal actions to a fixed depth from a fixed position. Chess programmers use it to catch move-generation mistakes: if a change to the rules alters any count, a test fails. A promotion counts once per choice of piece.
-
-| Position | Depth 1 | Depth 2 | Depth 3 | Depth 4 |
-|---|---|---|---|---|
-| Start, gap on White's side (e3) | 21 | 528 | 11,935 | 317,548 |
-| Start, gap on Black's side (e5) | 26 | 548 | 14,624 | 339,159 |
-
-Depth 1 is 15 piece moves plus 6 slides with the gap on White's side, and 20 plus 6 with the gap on Black's side. The deeper counts come from this game's own engine; no independent program has confirmed them yet. If you write your own implementation of these rules and get different numbers, please open an issue.
-
-# Running it locally
-
-The game is a static page with no dependencies and no build step. Browsers won't load its scripts from a file, so serve it:
-
-```
-npm start
-```
-
-Then open http://localhost:8080.
-
-The in-game How to Play is generated from this README: after editing the rules, How to play, Tips or Endgames sections, run `npm run howto`. A test fails if the two differ.
-
-The pieces are drawn from `assets/pieces/`: after changing a piece file, run `npm run pieces`.
-
-The animation above and the link-preview image are recorded from the game itself: with the game served, run `node tools/make-media.mjs <path to Chrome>`.
-
-# Credits
-
-- Based on [xkcd #3139 "Chess Variant"](https://xkcd.com/3139/) by Randall Munroe. This is an unofficial fan project, not affiliated with xkcd.
+- Based on [xkcd #3139 "Chess Variant"](https://xkcd.com/3139/) by Randall Munroe. This is an unofficial fan project, not affiliated with xkcd. The rules are the comic's, plus two additions: multi-slide (pushing a whole line) and ko.
 - Multi-slide idea: u/TooLateForMeTF.
 - Chess pieces: the Cburnett set by Colin M.L. Burnett, used under the BSD licence. The Bold set is made from [Kenney](https://kenney.nl)'s Board Game Icons, CC0. See `LICENSES/`.
 - Icons: [Material Symbols](https://fonts.google.com/icons) by Google, Apache License 2.0. See `LICENSES/`.
 - Sounds: [Kenney](https://kenney.nl), CC0. See `LICENSES/`.
 - Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). **Report a rules bug**, at the foot of the game page, opens a new issue with your game's replay link and record filled in. Pull requests are not accepted.
 
-# Privacy
+## Privacy
 
 The current version saves your game in progress and your settings in this browser, and sends nothing anywhere. Game links keep the game after the `#` in the address, which browsers never send to the website. **Report a rules bug** opens a new GitHub issue with your game's replay link and record filled in; it's sent only if you submit it there. The host, GitHub Pages, logs IP addresses for security.
 
-# Copyright
+## Copyright
 
 Copyright © 2025–2026 MrTommyPickles. All rights reserved. See `LICENSE`.
 

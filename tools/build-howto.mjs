@@ -1,11 +1,12 @@
-// Builds the in-game How to Play from README.md, so the two never disagree.
+// Builds the in-game How to Play from README.md and RULES.md, so they never disagree.
 //
 //   npm run howto           rewrite the How to Play in index.html
 //   npm run howto -- --check   only report whether index.html is up to date (exit 1 if not)
 //
-// It takes the README's Quick start, Rules, How to play, Tips and "Endgames are different
-// here" sections, converts the small part of Markdown they use into HTML, adds a diagram to
-// each quick-start step, and writes the result between the HOWTO markers in index.html.
+// It takes the README's guide (Learn to play: each topic folds, the first few start open),
+// Using the game, Tips and "Endgames are different here", then the numbered rules from
+// RULES.md. It converts the small part of Markdown they use into HTML, pictures included,
+// and writes the result between the HOWTO markers in index.html.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -17,13 +18,21 @@ const END = '<!-- HOWTO:END -->';
 // ---------- A small Markdown converter ----------
 
 const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const REPO = 'https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/blob/main/';
+// How many of the guide's topics start open in the game; the rest fold away
+const OPEN_TOPICS = 3;
 
 function inline(text) {
   const codes = [];
   let s = text.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
   s = escapeHtml(s);
-  // Links within the README become plain text here; outside links open in a new tab
-  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, url) => url.startsWith('#') ? t : `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>`);
+  // Links to the README become plain text here (its guide is in the dialog already); links to
+  // the other documents go to them on GitHub; outside links open in a new tab
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, url) => {
+    if (url.startsWith('#') || /^README\.md(#|$)/.test(url)) return t;
+    if (/^[\w-]+\.md(#|$)/.test(url)) url = REPO + url;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  });
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${escapeHtml(codes[Number(i)])}</code>`);
@@ -42,6 +51,13 @@ function blocks(markdown, headingOffset) {
       const code = [];
       for (i++; i < lines.length && !lines[i].startsWith('```'); i++) code.push(lines[i]);
       out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+      continue;
+    }
+    // A line of pictures: ![description](assets/guide/name.svg) ...
+    if (/^(!\[[^\]]*\]\([^)]+\)\s*)+$/.test(line.trim())) {
+      flush();
+      const pics = [...line.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)].map(([, alt, src]) => picture(src, alt));
+      out.push(`<p class="guide-pics">${pics.join('')}</p>`);
       continue;
     }
     const h = line.match(/^(#{1,4}) (.*)$/);
@@ -74,6 +90,13 @@ function blocks(markdown, headingOffset) {
   return out.join('\n');
 }
 
+// A picture, at its own size (read from the SVG) so the page doesn't jump as it loads
+function picture(src, alt) {
+  const svg = readFileSync(path.join(root, src), 'utf8');
+  const w = svg.match(/<svg[^>]* width="(\d+)"/)[1], h = svg.match(/<svg[^>]* height="(\d+)"/)[1];
+  return `<img src="${src}" alt="${escapeHtml(alt).replace(/"/g, '&quot;')}" width="${w}" height="${h}" loading="lazy">`;
+}
+
 // Nested lists from items with a depth (0, 1, ...)
 function list(items, depth = 0) {
   const tag = items[0].ordered ? 'ol' : 'ul';
@@ -93,7 +116,7 @@ function list(items, depth = 0) {
 function section(readme, heading) {
   const lines = readme.replace(/\r\n/g, '\n').split('\n');
   const start = lines.findIndex(l => l === heading);
-  if (start < 0) throw new Error(`README has no "${heading}" section`);
+  if (start < 0) throw new Error(`no "${heading}" section`);
   const level = heading.match(/^#+/)[0].length;
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
@@ -103,76 +126,50 @@ function section(readme, heading) {
   return lines.slice(start + 1, end).join('\n').trim();
 }
 
-// ---------- Diagrams for the quick start ----------
-
-// A 4×4 map of blocks. opts: gap [row, col]; arrow { from: [r, c], to: [r, c] };
-// marked blocks (outlined); barred blocks (⊘).
-function diagram({ gap, arrow, marked = [], barred = [], label }) {
-  const S = 22, P = 2, size = 4 * S + 2 * P;
-  let svg = `<svg class="qs-diagram" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${label}">`;
-  for (let r = 0; r < 4; r++) {
-    for (let c = 0; c < 4; c++) {
-      const x = P + c * S, y = P + r * S;
-      const isGap = gap[0] === r && gap[1] === c;
-      svg += `<rect x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}" rx="2" class="${isGap ? 'qs-gap' : (r + c) % 2 ? 'qs-dark' : 'qs-light'}"/>`;
-      if (marked.some(([mr, mc]) => mr === r && mc === c)) svg += `<rect x="${x + 2}" y="${y + 2}" width="${S - 4}" height="${S - 4}" rx="2" class="qs-mark"/>`;
-      if (barred.some(([br, bc]) => br === r && bc === c)) svg += `<text x="${x + S / 2}" y="${y + S / 2}" class="qs-bar">⊘</text>`;
-    }
-  }
-  if (arrow) {
-    const cx = ([r, c]) => [P + c * S + S / 2, P + r * S + S / 2];
-    const [x1, y1] = cx(arrow.from), [x2, y2] = cx(arrow.to);
-    const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1);
-    const tx = x2 - dx * 4, ty = y2 - dy * 4;
-    svg += `<line x1="${x1}" y1="${y1}" x2="${tx}" y2="${ty}" class="qs-arrow"/>`;
-    svg += `<polygon points="${tx + dx * 5},${ty + dy * 5} ${tx - dy * 4},${ty + dx * 4} ${tx + dy * 4},${ty - dx * 4}" class="qs-head"/>`;
-  }
-  return svg + '</svg>';
-}
-
-const DIAGRAMS = [
-  null,
-  diagram({ gap: [2, 2], arrow: { from: [1, 2], to: [2, 2] }, marked: [[1, 2]], label: 'A single slide: the block above the gap moves down into it' }),
-  diagram({ gap: [2, 2], arrow: { from: [0, 2], to: [2, 2] }, marked: [[0, 2], [1, 2]], label: 'A multi-slide: a block two away pushes the whole line into the gap' }),
-  diagram({ gap: [1, 2], marked: [[2, 2]], barred: [[2, 2], [3, 2]], label: 'After a slide down, pushing those blocks back up is barred for one turn' }),
-];
-
 // ---------- Building the How to Play ----------
 
-export function buildHowTo(readme) {
-  const quick = section(readme, '## Quick start');
-  const steps = quick.split('\n').filter(l => /^\d+\. /.test(l)).map(l => l.replace(/^\d+\. /, ''));
-  const lineage = quick.split('\n').filter(l => l && !/^\d+\. /.test(l)).join(' ');
+// A section's topics: the text before its first "### " heading, then each heading and its text
+function topics(md) {
+  const parts = md.split(/^### /m);
+  return {
+    intro: parts[0].trim(),
+    topics: parts.slice(1).map(p => { const nl = p.indexOf('\n'); return [p.slice(0, nl).trim(), p.slice(nl + 1).trim()]; }),
+  };
+}
+
+export function buildHowTo(readme, rules) {
+  const learn = topics(section(readme, '## Learn to play'));
+  // [title, Markdown, heading offset (### becomes h4 in the dialog), starts open]
   const parts = [
-    ['Full rules', section(readme, '# Rules')],
-    ['Using the game', section(readme, '# How to play')],
-    ['Tips', section(readme, '# Tips')],
-    ['Endgames are different here', section(readme, '# Endgames are different here')],
+    ...learn.topics.map(([title, md], i) => [title, md, 1, i < OPEN_TOPICS]),
+    ['Using the game', section(readme, '## Using the game'), 1, false],
+    ['Tips', section(readme, '## Tips'), 1, false],
+    ['Endgames are different here', section(readme, '## Endgames are different here'), 1, false],
+    ['The full rules', section(rules, '# The full rules'), 2, false],
   ];
-  let html = `${START} (made from README.md by tools/build-howto.mjs: edit the README, then run npm run howto) -->\n`;
-  html += `<div class="quick-start">\n<h3>Quick start</h3>\n<ol class="quick-steps">\n`;
-  steps.forEach((s, i) => { html += `<li><span>${inline(s)}</span>${DIAGRAMS[i] || ''}</li>\n`; });
-  html += `</ol>\n<p class="lineage">${inline(lineage)}</p>\n</div>\n`;
-  for (const [title, md] of parts) {
-    html += `<details class="rules-part">\n<summary>${title}</summary>\n${blocks(md, 2)}\n</details>\n`;
+  let html = `${START} (made from README.md and RULES.md by tools/build-howto.mjs: edit those, then run npm run howto) -->\n`;
+  html += `<p class="guide-intro">${inline(learn.intro)}</p>\n`;
+  for (const [title, md, offset, open] of parts) {
+    html += `<details class="rules-part"${open ? ' open' : ''}>\n<summary>${inline(title)}</summary>\n${blocks(md, offset)}\n</details>\n`;
   }
   return html + END;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  const rules = readFileSync(path.join(root, 'RULES.md'), 'utf8');
   const indexPath = path.join(root, 'index.html');
   const index = readFileSync(indexPath, 'utf8');
   const crlf = index.includes('\r\n');
   const text = index.replace(/\r\n/g, '\n');
   const a = text.indexOf(START), b = text.indexOf(END);
   if (a < 0 || b < 0) { console.error('index.html has no HOWTO markers'); process.exit(2); }
-  const next = text.slice(0, a) + buildHowTo(readme) + text.slice(b + END.length);
+  const next = text.slice(0, a) + buildHowTo(readme, rules) + text.slice(b + END.length);
   if (process.argv.includes('--check')) {
     const same = next === text;
     console.log(same ? 'How to Play is up to date.' : 'How to Play is out of date: run npm run howto.');
     process.exit(same ? 0 : 1);
   }
   writeFileSync(indexPath, crlf ? next.replace(/\n/g, '\r\n') : next);
-  console.log('How to Play rebuilt from README.md.');
+  console.log('How to Play rebuilt from README.md and RULES.md.');
 }

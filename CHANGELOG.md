@@ -6,8 +6,10 @@ What changed in each version of [Sliding Number Puzzle Chess](https://tommymalco
 
 - **The board is the focus.** It's the largest thing on every screen, with Black's label just above it and White's just below.
 - **One status line** under the board says whose turn it is, check, and the result. The players' labels now only name the players and show what they've captured.
+- **On a short, wide screen** (a laptop, a tablet lying flat, a phone turned sideways) the board keeps the full height, and the labels, status line, toolbar and move list run down a column beside it.
 - **A toolbar** under the status line: Move | Slide, New, Moves and Menu (and Undo when takebacks are on), with icons from Google's Material Symbols.
-- **The move list starts folded away.** Moves opens it, beside the board on a wide screen, and shows how many actions have been played. The game remembers whether you left it open.
+- **A new How to Play,** written for beginners: plain words, one idea at a time, with animated pictures drawn from real positions. It teaches castling, en passant and promotion from scratch, then what slides change. The numbered rules are still there for the odd cases (and in [RULES.md](RULES.md)).
+- **The move list starts folded away.** Moves opens it, beside the board on a large screen, and shows how many actions have been played. The game remembers whether you left it open.
 
 ## 1.5.3 (2026-12-01)
 
