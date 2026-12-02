@@ -317,8 +317,12 @@ export default class Renderer {
   // the colour of the player to move.
   setPhaseText(game) {
     const name = c => (c === 'w' ? 'White' : 'Black');
-    this.phaseAbove.textContent = 'Black';
-    this.phaseBelow.textContent = 'White';
+    // Against the computer, its label says which level it is
+    const bot = game.bot && game.bot.active ? game.bot : null;
+    const label = c => (bot && bot.opponent.side === c ? `${name(c)} · ${bot.name} (computer)` : bot ? `${name(c)} · you` : name(c));
+    if (game.elements.modeLabel) game.elements.modeLabel.textContent = bot ? `vs computer · ${bot.name}` : game.puzzles && game.puzzles.current ? 'Puzzle' : 'Local · 2 players';
+    this.phaseAbove.textContent = label('b');
+    this.phaseBelow.textContent = label('w');
     const { status, statusChip } = game.elements;
     if (!status) return;
     let text, chip = null;
@@ -338,7 +342,8 @@ export default class Renderer {
     else if (game.winner || game.draw) { text = game.dialogManager.resultTitle(); chip = game.winner; }
     else {
       const me = chip = game.toMove;
-      const doing = game.mode === 'slide' ? `${name(me)} · Slide` : `${name(me)} to move`;
+      const doing = bot && me === bot.opponent.side ? `${bot.name} is thinking…`
+        : game.mode === 'slide' ? `${name(me)} · Slide` : `${name(me)} to move`;
       if (game.bannerNote) { text = game.bannerNote; classes.push('nudge'); }
       else if (game.check) { text = `Check · ${doing}`; classes.push('in-check'); }
       else text = doing;

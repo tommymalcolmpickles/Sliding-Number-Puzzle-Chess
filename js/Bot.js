@@ -1,0 +1,132 @@
+// Playing against the computer: who the bot is (level and colour), when it thinks, and how
+// it plays its action on the board.
+//
+// The thinking happens in a Web Worker (js/bot/worker.js) so the page never freezes; where
+// workers aren't available (the tests), the same engine runs in the page. The bot plays
+// through the game's own commit(), like a player's tap, so everything that follows an
+// action (sounds, the record, saving, the end of the game) is the same for both sides.
+import { chooseAction, hash, LEVELS } from './bot/engine.js';
+import { apply, actionCode, previewBeforePromotion, pawnsToPromote, opponent } from './rules/core.js';
+import { storage } from './Storage.js';
+
+const RESIGN_BELOW = -1500; // centipawns, three of its turns running
+const ACCEPT_DRAW_BELOW = -200;
+
+export default class Bot {
+  constructor(game) {
+    this.game = game;
+    this.opponent = null;  // { level, side }: the computer's level and colour, or null
+    this.thinking = false;
+    this.lastScore = 0;    // its evaluation after its last search, for its own side
+    this.lowTurns = 0;     // how many of its turns running it has judged hopeless
+    this.job = 0;          // so a reply to an old question is ignored
+    this.worker = null;
+    this.ms = null;        // a time limit for tests; null: the level's own
+    this.sync = false;     // think in the page, at once (tests)
+  }
+
+  get active() { return !!this.opponent; }
+  get name() { return this.opponent ? LEVELS[this.opponent.level].name : ''; }
+  get human() { return this.opponent ? opponent(this.opponent.side) : null; }
+  get botTurn() { const g = this.game; return this.active && g.playing && !g.pending && g.toMove === this.opponent.side; }
+
+  /** Starts playing against the computer: level, and the computer's colour. */
+  start(level, side) {
+    this.opponent = { level, side };
+    this.lowTurns = 0;
+    this.lastScore = 0;
+    storage.set('bot', JSON.stringify(this.opponent));
+    this.game.setFlipped(side === 'w'); // the player sits at the bottom
+  }
+
+  /** Back to two players on one device. */
+  stop() {
+    this.opponent = null;
+    this.thinking = false;
+    this.job++;
+    storage.remove('bot');
+  }
+
+  /** A saved game against the computer: restore who the computer was. */
+  restore() {
+    try { const o = JSON.parse(storage.get('bot') || 'null'); if (o && LEVELS[o.level]) this.start(o.level, o.side); else this.stop(); }
+    catch { this.stop(); }
+  }
+
+  // ---------- Thinking ----------
+
+  /** Called whenever the position may have changed: if it's the computer's turn, it thinks. */
+  wake() {
+    if (!this.botTurn || this.thinking) return;
+    const g = this.game, match = g.match;
+    this.thinking = true;
+    const id = ++this.job;
+    g.redraw(); // "… is thinking"
+    // Every position of the game so far, for the repetition rule
+    const history = [];
+    let pos = match.start;
+    history.push(hash(pos));
+    for (const a of match.actions) { pos = apply(pos, a, match.rules); history.push(hash(pos)); }
+    const ask = { id, position: match.position, level: this.opponent.level, rulesId: match.rules.id, history };
+    const answer = r => { if (id === this.job) this.play(r); };
+    if (!this.sync && typeof Worker === 'function') {
+      try {
+        if (!this.worker) {
+          this.worker = new Worker(new URL('./bot/worker.js', import.meta.url), { type: 'module' });
+          this.worker.onmessage = e => answer(e.data);
+        }
+        this.worker.postMessage(ask);
+        return;
+      } catch { this.worker = null; }
+    }
+    const level = this.ms ? { ...LEVELS[ask.level], ms: this.ms } : ask.level;
+    const think = () => { const r = chooseAction(ask.position, { level, rules: match.rules, history }); answer({ action: r && r.action, score: r ? r.score : 0 }); };
+    if (this.sync) think(); else setTimeout(think, 30);
+  }
+
+  // The computer's answer: resign if hopeless, else play the action
+  play({ action, score }) {
+    const g = this.game;
+    this.thinking = false;
+    if (!this.botTurn || !action) { g.redraw(); return; }
+    this.lastScore = score;
+    this.lowTurns = score <= RESIGN_BELOW ? this.lowTurns + 1 : 0;
+    if (this.lowTurns >= 3) {
+      g.match.resign(this.opponent.side);
+      g.announceResult();
+      g.redraw();
+      return;
+    }
+    const chosen = g.match.legal.find(a => actionCode(a) === actionCode(action));
+    if (!chosen) { g.redraw(); return; }
+    if (chosen.type === 'move') { g.commit(chosen); return; }
+    // A slide that promotes the PLAYER's pawn: the player chooses that piece (rule 5.5)
+    const pawns = chosen.promos ? pawnsToPromote(previewBeforePromotion(g.match.position, chosen).squares) : [];
+    const board = pawns.length ? previewBeforePromotion(g.match.position, chosen).squares : null;
+    const theirs = pawns.map(sq => board[sq].c === this.human);
+    g.animateSlide(chosen.origin >> 2, chosen.origin & 3, () => {
+      if (!theirs.some(Boolean)) { g.commit(chosen); return; }
+      g.pending = { squares: board, gaps: previewBeforePromotion(g.match.position, chosen).gaps };
+      g.redraw();
+      const ask = pawns.filter((_, i) => theirs[i]).map(sq => ({ r: sq >> 3, c: sq & 7, color: this.human }));
+      g.promotionManager.ask(ask, pieces => {
+        g.pending = null;
+        let k = 0;
+        const promos = chosen.promos.map((t, i) => (theirs[i] ? pieces[k++] : t));
+        g.commit(g.match.legal.find(a => a.type === 'slide' && a.origin === chosen.origin && a.promos.join() === promos.join()));
+      });
+    });
+  }
+
+  // ---------- Answering the player ----------
+
+  /** The player offers a draw: the computer accepts only if it thinks it is worse. */
+  answerDraw() { return this.lastScore <= ACCEPT_DRAW_BELOW; }
+
+  /** For the player's slide that promotes the computer's pawn: the computer takes a queen. */
+  choosePromotion(options, pawns, ownPieces) {
+    let k = 0;
+    const want = pawns.map(p => (p.color === this.human ? ownPieces[k++] : 'q'));
+    return options.find(a => a.promos.join() === want.join()) || options[0];
+  }
+}

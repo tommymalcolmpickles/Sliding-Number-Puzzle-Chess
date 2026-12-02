@@ -2,6 +2,11 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.8.0 (2026-12-02)
+
+- **Play vs computer.** Four levels: Novice forgets that you can slide, Casual misses your long pushes, Club sees everything and answers quickly, and Strong thinks for up to 5 seconds. Choose White, Black or random; playing Black turns the board round.
+- The computer thinks in the background, so the page never freezes. With takebacks on, Undo takes back your move and its reply. It judges draw offers, and resigns a hopeless game.
+
 ## 1.7.1 (2026-12-02)
 
 - **Two new puzzles in Rule tricks, where your slide promotes your opponent's pawn.** They choose the new piece, and you win anyway: 'Their pawn, your mate' and 'A gift on a1'.

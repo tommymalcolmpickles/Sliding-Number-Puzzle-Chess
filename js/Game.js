@@ -5,6 +5,8 @@ import DialogManager from './DialogManager.js';
 import Notation from './Notation.js';
 import AudioManager from './AudioManager.js';
 import Puzzles from './Puzzles.js';
+import Bot from './Bot.js';
+import { LEVELS } from './bot/engine.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
 import { inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName, sqName } from './rules/core.js';
@@ -15,6 +17,14 @@ import { Settings } from './Settings.js';
 import { pieceIcon } from './Renderer.js';
 import { STRINGS } from './Strings.js';
 import { VERSION } from './Constants.js';
+
+// What each computer level is like, for the New game card
+const LEVEL_ABOUT = {
+  novice: 'forgets you can slide',
+  casual: 'misses your long pushes',
+  club: 'sees everything, quickly',
+  strong: 'thinks longer (up to 5 s)',
+};
 
 // Where bug reports go
 const ISSUES_URL = 'https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues/new';
@@ -63,13 +73,14 @@ export default class Game {
     this.dialogManager = new DialogManager(this, elements);
     this.audioManager = new AudioManager();
     this.puzzles = new Puzzles(this);
+    this.bot = new Bot(this);
     this.audioManager.setSoundEnabled(this.settings.get('sound'));
     this.inputHandler = new InputHandler(this, elements);
     this.isLocked = () => (
       elements.promo.style.display === 'flex' ||
       this.dialogManager.cardOpen ||
       (elements.warnDlg && elements.warnDlg.style.display === 'flex') ||
-      this.isSliding || this.revealing || this.puzzles.busy
+      this.isSliding || this.revealing || this.puzzles.busy || this.bot.thinking
     );
   }
 
@@ -317,6 +328,12 @@ export default class Game {
       if (own.length) this.promotionManager.ask(own, finish); else finish([]);
       return true;
     }
+    if (this.bot.active && pawns.some(p => p.color === this.bot.opponent.side)) {
+      const own = pawns.filter(p => p.color === mover);
+      const finish = (ownPieces) => { this.pending = null; this.commit(this.bot.choosePromotion(options, pawns, ownPieces)); };
+      if (own.length) this.promotionManager.ask(own, finish); else finish([]);
+      return true;
+    }
     this.promotionManager.ask(pawns, (pieces) => {
       this.pending = null;
       this.commit(options.find(a => a.promos.join() === pieces.join()));
@@ -407,6 +424,7 @@ export default class Game {
     }
     this.announce(mover, played, check);
     this.puzzles.afterAction(played, mover);
+    this.bot.wake(); // the computer's turn, in a game against it
   }
 
   // Says the action in words, for screen readers: "White slid block e5 to e3. Check."
@@ -428,11 +446,17 @@ export default class Game {
   takeBack() {
     if (!this.settings.get('takebacks') || !this.playing || this.isLocked() || this.pending || !this.match.actions.length) return;
     const old = this.match;
+    // Against the computer, Undo goes back to the player's own turn: the computer's reply
+    // and the player's move both come off (or just the one, at the very start)
+    let drop = 1;
+    if (this.bot.active) drop = old.toMove === this.bot.human ? Math.min(2, old.actions.length) : 1;
+    if (this.bot.active && old.actions.length - drop < 0) return;
     const match = new Match({ gap: old.startGap || 'e3', rules: old.rules, position: old.startGap ? null : old.start });
-    for (const a of old.actions.slice(0, -1)) match.play(a);
+    for (const a of old.actions.slice(0, -drop)) match.play(a);
     this.resumeMatch(match);
     this.save();
-    this.dialogManager.toast('Took back the last turn.');
+    this.dialogManager.toast(drop === 2 ? 'Took back your move and the reply.' : 'Took back the last turn.');
+    this.bot.wake(); // if that left it the computer's turn (it moved first)
   }
 
   // Records what the board shows about an action: the last-action highlight and the
@@ -521,6 +545,11 @@ export default class Game {
   // The player to move offers a draw; the device is handed to the other player to answer
   offerDraw() {
     if (!this.playing) return;
+    if (this.bot.active) {
+      if (this.bot.answerDraw()) { this.match.agreeDraw(); this.announceResult(); this.redraw(); }
+      else this.dialogManager.toast(`${this.bot.name} declines the draw.`, 3000);
+      return;
+    }
     const me = this.colourName(this.toMove), them = this.colourName(this.toMove === 'w' ? 'b' : 'w');
     this.dialogManager.showCard({
       kind: 'draw-offer',
@@ -847,11 +876,46 @@ export default class Game {
       message: 'Playing alone? You control both sides.',
       body,
       buttons: [
-        { label: 'Start: White moves first', primary: true, onClick: () => this.beginGame(gap) },
+        { label: 'Start: White moves first', primary: true, onClick: () => { this.bot.stop(); this.beginGame(gap); } },
+        { label: 'Play vs computer', onClick: () => this.showBotCard(gap) },
         { label: 'Puzzles', onClick: () => this.puzzles.showHome() },
       ],
     });
     this.newGameGap = gap; // for tests and the reveal
+  }
+
+  // Against the computer: first the level, then the colour
+  showBotCard(gap, level = null) {
+    const dm = this.dialogManager;
+    if (!level) {
+      const remembered = storage.get('botLevel');
+      dm.showCard({
+        kind: 'bot-level', title: 'Play vs computer', message: 'How strong?',
+        buttons: [
+          ...Object.entries(LEVELS).map(([key, L]) => ({ label: `${L.name}: ${LEVEL_ABOUT[key]}`, primary: key === remembered, onClick: () => this.showBotCard(gap, key) })),
+          { label: 'Back', onClick: () => this.showNewGameCard() },
+        ],
+      });
+      return;
+    }
+    storage.set('botLevel', level);
+    const begin = side => { this.bot.start(level, side); this.beginGame(gap); };
+    dm.showCard({
+      kind: 'bot-colour', title: `${LEVELS[level].name}: your colour`, message: 'White moves first. If you play Black, the board turns round.',
+      buttons: [
+        { label: 'White', primary: true, onClick: () => begin('b') },
+        { label: 'Black', onClick: () => begin('w') },
+        { label: 'Random', onClick: () => begin(Math.random() < 0.5 ? 'w' : 'b') },
+        { label: 'Back', onClick: () => this.showBotCard(gap) },
+      ],
+    });
+  }
+
+  /** Turns the board round (Black at the bottom) or back, with the players' labels. */
+  setFlipped(on) {
+    this.renderer.flipped = on;
+    const app = this.elements.app;
+    if (app && app.classList) app.classList.toggle('flipped', on);
   }
 
   // A 4×4 map of the blocks with the starting gap marked
@@ -872,13 +936,15 @@ export default class Game {
   // Starts play with the given gap: the gap reveal, then (the first time only) the coach
   beginGame(gap) {
     this.newMatch(gap);
+    if (this.bot.active) this.setFlipped(this.bot.opponent.side === 'w');
     this.replay = null;
     this.gapSelected = false;
     this.revealGap(() => {
       this.gapSelected = true;
       this.save();
       this.redraw();
-      if (!storage.get('coachSeen')) this.showCoach(0);
+      if (!storage.get('coachSeen') && !this.bot.active) this.showCoach(0);
+      this.bot.wake(); // the computer moves first if it plays White
     });
   }
 
@@ -961,6 +1027,7 @@ export default class Game {
     }
     this.dialogManager.closeCard(); // whatever was open belongs to the game being left
     this.puzzles.leave();
+    if (this.bot.active) { this.bot.opponent = null; this.bot.job++; this.bot.thinking = false; this.setFlipped(false); }
     const positions = [match.start];
     for (const a of match.actions) positions.push(apply(positions[positions.length - 1], a, match.rules));
     this.match = match;
@@ -1074,7 +1141,7 @@ export default class Game {
         title: 'Resume game?',
         message: `Your unfinished game is saved on this device (${saved.actions.length} ${saved.actions.length === 1 ? 'action' : 'actions'} played).`,
         buttons: [
-          { label: 'Resume', primary: true, onClick: () => this.resumeMatch(saved) },
+          { label: 'Resume', primary: true, onClick: () => { if (storage.get('bot')) this.bot.restore(); else this.bot.stop(); this.resumeMatch(saved); this.bot.wake(); } },
           { label: 'New game', onClick: () => this.showNewGameCard() },
         ],
       });

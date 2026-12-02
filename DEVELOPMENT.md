@@ -39,6 +39,14 @@ The rules live in `js/rules/` as plain functions with no connection to the page,
 
 Depth 1 is 15 piece moves plus 6 slides with the gap on White's side, and 20 plus 6 with the gap on Black's side. The deeper counts come from this game's own engine; no independent program has confirmed them yet. If you write your own implementation of these rules and get different numbers, please open an issue.
 
+## The computer opponent
+
+The bot's engine is `js/bot/engine.js`: pure functions on the rules core, so it can never play an illegal action. It searches by iterative deepening with alpha-beta, a capture search at the leaves, a transposition table and move ordering, within a time limit; its evaluation counts material valued for this variant (the rook is worth less than in chess, because a lone king slides away from it), pawns' progress, the gap around both kings, and a king that has left home while the opponent can still attack. The search carries ko and treats a repeated position as a draw.
+
+The four levels differ in time, depth and what they imagine their opponent can do: Novice never considers the opponent's slides, Casual misses their multi-slides, Club and Strong see everything. The weaker two choose among their near-best moves with some randomness, so they vary like people, but never when they see a forced mate. In the page the bot thinks in a Web Worker (`js/bot/worker.js`); `js/Bot.js` connects it to the game.
+
+`node tools/bot-lab.mjs [games per pairing] [time scale] [levels...]` is the self-play lab: neighbouring levels play each other from both gap starts with colours alternating, and it prints each pairing's score and White's score per gap start. The proven puzzles are the bot's exam: Club must solve every one (a test checks it).
+
 ## Puzzles
 
 The puzzles are written in `puzzles/source.json`. Each has a position (pieces and gap, or SNPC-FEN), a goal (`mate N`, or `survive N` for a defence), a title and a short explanation shown once it's solved.

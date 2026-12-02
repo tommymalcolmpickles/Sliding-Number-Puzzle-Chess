@@ -141,6 +141,7 @@ export default class Puzzles {
     const game = this.game;
     const pos = fromFEN(puzzle.fen);
     game.replay = null;
+    game.bot.stop(); // a puzzle is never against the computer
     game.revealing = false; // the New game card holds the gap back until Start; a puzzle shows it at once
     game.newMatch('e3'); // clears the board's state (and leaves any earlier puzzle)
     this.current = { puzzle, start: pos, player: pos.toMove, node: puzzle.tree, history: [], mistakes: 0, hints: 0, hintMark: null, solved: false, waiting: false, offLine: null, daily };
@@ -159,11 +160,7 @@ export default class Puzzles {
     this.setFlipped(false);
   }
 
-  setFlipped(on) {
-    this.game.renderer.flipped = on;
-    const app = this.game.elements.app;
-    if (app && app.classList) app.classList.toggle('flipped', on);
-  }
+  setFlipped(on) { this.game.setFlipped(on); }
 
   /** True while the player may act in a puzzle. */
   get playerTurn() { const c = this.current; return !!c && !c.solved && !this.busy && !c.waiting && this.game.toMove === c.player; }

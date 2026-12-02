@@ -34,7 +34,7 @@ test('the first visit shows the New game card: who plays, the drawn gap, and Sta
   assert.equal(cardTitle(game), 'Two players, one device');
   assert.match(cardText(game), /Playing alone\? You control both sides\./);
   assert.match(cardText(game), /Starting gap: e5 \(Black's side\), drawn at random/);
-  assert.deepEqual(cardButtons(game), ['Start: White moves first', 'Puzzles']);
+  assert.deepEqual(cardButtons(game), ['Start: White moves first', 'Play vs computer', 'Puzzles']);
   assert.equal(game.playing, false, 'the board waits for Start');
   pressButton(game, 'Start');
   assert.equal(game.playing, true);

@@ -197,9 +197,20 @@ You can also type a move or a slide in the box under the list, for example `Nf3`
 
 ### Starting a game
 
-- The **New game** card shows where the gap starts. Tap **Start**.
-- Playing alone? You control both sides.
+- The **New game** card shows where the gap starts. Tap **Start** for two players on one device.
+- Playing alone? Tap **Play vs computer**, or play both sides yourself.
 - Your game is saved in this browser after every turn. Come back later and the game offers to **resume** it.
+
+### Playing the computer
+
+Choose how strong it plays, then your colour (White, Black or random). If you play Black, the board turns round so your pieces are at the bottom.
+
+- **Novice** forgets that you can slide. It's easy to surprise.
+- **Casual** sees your slides, but not your long pushes.
+- **Club** sees everything and answers quickly.
+- **Strong** thinks for up to 5 seconds and plays its best.
+
+While it thinks, the status line says so. With takebacks on in Settings, **Undo** takes back your move and its reply. Offer a draw from the Menu: it accepts only if it thinks it's worse. When it judges its game hopeless, it resigns.
 
 ### The screen
 

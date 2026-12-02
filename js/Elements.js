@@ -2,7 +2,7 @@
 export const ELEMENT_IDS = {
   boardSvg: 'board', phaseAbove: 'phase-above', phaseBelow: 'phase-below',
   capturedBlack: 'captured-black', capturedWhite: 'captured-white',
-  status: 'status', statusChip: 'statusChip', app: 'app', movesBtn: 'movesBtn', movesCount: 'movesCount', movesBox: 'movesBox',
+  status: 'status', modeLabel: 'modeLabel', statusChip: 'statusChip', app: 'app', movesBtn: 'movesBtn', movesCount: 'movesCount', movesBox: 'movesBox',
   progressLine: 'progressLine', claimDraw: 'claimDraw', announce: 'announce', describeBtn: 'describeBtn', bugLink: 'bugLink',
   modeMove: 'modeMove', modeSlide: 'modeSlide', takeBack: 'takeBack', newGameBtn: 'newGameBtn', menuBtn: 'menuBtn',
   movesContainer: 'movesContainer', movesTable: 'movesTable', movesTableBody: 'movesTableBody', movesText: 'movesText',
