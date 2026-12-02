@@ -295,23 +295,30 @@ export default class Renderer {
 
   // Black's banner is above the board and White's below, where each player sits. The
   // banner of the player to move is lit and says what they are doing.
+  // The players' labels (Black above the board, White below) only name the players. The
+  // state of the game is in one place, the status line under the board, with a chip in
+  // the colour of the player to move.
   setPhaseText(game) {
     const name = c => (c === 'w' ? 'White' : 'Black');
-    const show = (c, text, ...classes) => {
-      const el = c === 'w' ? this.phaseBelow : this.phaseAbove;
-      el.textContent = text;
-      el.className = ['banner', c === 'w' ? 'banner-white' : 'banner-black', ...classes].join(' ');
-    };
-    show('w', 'White');
-    show('b', 'Black');
-    if (game.replay || !game.gapSelected) return;
-    if (game.winner) { show(game.winner, `${name(game.winner)} wins`, 'active'); return; }
-    if (game.draw) { show('w', 'White · draw'); show('b', 'Black · draw'); return; }
-    const me = game.toMove;
-    if (game.bannerNote) { show(me, game.bannerNote, 'active', 'nudge'); return; }
-    const doing = game.mode === 'slide' ? `${name(me)} · Slide` : `${name(me)} to move`;
-    if (game.check) show(me, `Check · ${doing}`, 'active', 'in-check');
-    else show(me, doing, 'active');
+    this.phaseAbove.textContent = 'Black';
+    this.phaseBelow.textContent = 'White';
+    const { status, statusChip } = game.elements;
+    if (!status) return;
+    let text, chip = null;
+    const classes = ['status'];
+    if (game.replay) text = game.replay.live ? 'Looking back' : 'Replay';
+    else if (!game.gapSelected) text = game.revealing ? 'The gap starts here' : 'New game';
+    else if (game.winner || game.draw) { text = game.dialogManager.resultTitle(); chip = game.winner; }
+    else {
+      const me = chip = game.toMove;
+      const doing = game.mode === 'slide' ? `${name(me)} · Slide` : `${name(me)} to move`;
+      if (game.bannerNote) { text = game.bannerNote; classes.push('nudge'); }
+      else if (game.check) { text = `Check · ${doing}`; classes.push('in-check'); }
+      else text = doing;
+    }
+    status.textContent = text;
+    status.className = classes.join(' ');
+    if (statusChip) statusChip.className = 'status-chip' + (chip ? ' chip-' + chip : '');
   }
 
   // ---------- Motion ----------

@@ -39,6 +39,13 @@ tools/import-kenney-pieces.mjs scales them, puts them on a common base line and
 colours them (white with a dark outline, near-black with a light outline).
 CC0 asks for nothing. The credit is a courtesy. Kenney does not endorse this game.
 
+Icons (assets/icons/*.svg)
+--------------------------
+Material Symbols (Rounded) by Google, from
+https://github.com/google/material-design-icons, under the Apache License 2.0:
+see material-symbols-Apache-2.0.txt. The files are unchanged; tools/build-pieces.mjs
+copies them into index.html as symbols.
+
 The idea
 --------
 The game is based on xkcd #3139 "Chess Variant" by Randall Munroe

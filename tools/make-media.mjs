@@ -130,8 +130,12 @@ const check = await evaluate(`new Promise(resolve => {
 // ---------- The link-preview image ----------
 
 await freshGame(1200, 630);
-await evaluate(`['c3', 'Nc6', 'Qb3', 'Nf6'].forEach(t => game.playTyped(t)); game.setMode('slide');
-  document.querySelector('.page-footer').style.visibility = 'hidden'; true`);
+// The image is wide and short: no title bar, and the move list open beside the board
+await evaluate(`['c3', 'Nc6', 'Qb3', 'Nf6'].forEach(t => game.playTyped(t)); game.toggleMoves(true); game.setMode('slide');
+  document.querySelector('.top-bar').style.display = 'none';
+  document.querySelector('.page-footer').style.visibility = 'hidden';
+  document.documentElement.style.setProperty('--chrome', '214px');
+  document.getElementById('app').style.paddingTop = '12px'; true`);
 await sleep(600);
 const preview = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(path.join(root, 'assets', 'preview.png'), Buffer.from(preview.result.data, 'base64'));

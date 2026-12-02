@@ -279,16 +279,16 @@ Ko needs no notation: which slide is forbidden always follows from the previous 
 
 ## The screen
 
-- **The turn banners** sit on each player's side: Black's at the top, White's at the bottom. The banner of the player to move is lit and reads "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check.
+- **The board** is the largest thing on the screen. Black's label is just above it and White's just below, each with the pieces that player has captured.
+- **The status line** under the board says whose turn it is, with a disc in that player's colour: "White to move", or "White · Slide" while sliding. It says "Check" when that player's king is in check, and the result when the game ends.
+- **The toolbar** under the status line holds **Move | Slide**, **New**, **Moves** and **Menu**, and **Undo** when takebacks are on.
 - **The gap** is the dark recess, labelled with its block name ("e3").
 - **The last action** stays marked until the next one. After a move, its two squares are tinted. After a slide, each block that moved is outlined where it now stands, with an arrow along the way it went.
-- **Captured pieces** appear beside the banner of the player who took them.
-- **The controls** are **Move | Slide**, **New game** and **Menu**.
-- **The layout follows your screen.** On a phone held upright, the controls are a bar along the bottom. On a tablet held upright they sit under the board. On a phone turned sideways, a tablet lying flat or a computer, the board fills the height of the screen and a panel beside it holds the banners, the move list and the controls.
+- **On a phone turned sideways,** the board takes the full height, and the labels, status line and toolbar run down a column beside it.
 - **Describe board** (in the Menu, and a button just before the board for keyboard players) reads the position out in words: whose turn it is, check, the gap, any slides ko forbids, the last action, then every block and its pieces.
-- **The move list** shows the game in notation. Tap an action to see the board as it stood after it, and **Back to game** to return. Under the list you can **type** a move or a slide instead of tapping, for example `Nf3`, `O-O` or `@e5-e3`.
-- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, Describe board, How to Play and Settings. **Claim draw** appears above the controls when you may claim one.
-- **"Moves without progress: 43 / 50"** appears above the controls once 40 turns each have passed without a capture, a pawn move or a promotion.
+- **The move list** starts folded away. **Moves** opens it (the button shows how many actions have been played), beside the board on a wide screen and under the toolbar on a phone, and the game remembers whether you left it open. Tap an action to see the board as it stood after it, and **Back to game** to return. Under the list you can **type** a move or a slide instead of tapping, for example `Nf3`, `O-O` or `@e5-e3`.
+- **Menu** holds New game, Resign, Offer draw, Copy game link, Copy as text, Describe board, How to Play and Settings. **Claim draw** appears in the status line when you may claim one.
+- **"Moves without progress: 43 / 50"** appears in the status line once 40 turns each have passed without a capture, a pawn move or a promotion.
 
 ## Moving a piece
 
@@ -319,7 +319,7 @@ Settings are in the Menu and are saved in this browser.
 - **Show castling and double-step rights** marks kings and rooks that may still castle with a small square, and pawns that may still double-step with a small dot.
 - **Show block seams** draws faint lines between the blocks.
 - **High-contrast highlights** makes the marks on the board stronger.
-- **Allow takebacks** adds a **Take back** button that removes the last turn. It's off unless you turn it on.
+- **Allow takebacks** adds an **Undo** button to the toolbar that takes back the last turn. It's off unless you turn it on.
 - **Clear saved data** removes the saved game, your settings and the first-run tips from this browser.
 
 ## How a game ends
@@ -328,7 +328,7 @@ Settings are in the Menu and are saved in this browser.
 - Its buttons: **Rematch** (a new random gap, at once), **Copy game link** and **View board**. After View board, tap the board to bring the card back.
 - **Game links** open the game in a replay view, with buttons to step through it.
 - **Resign** and **Offer draw** are in the Menu. A draw offer asks the other player to accept or decline.
-- **Draws you can claim** (threefold repetition, the 50-move rule) appear as a **Claim draw** button above the controls when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.
+- **Draws you can claim** (threefold repetition, the 50-move rule) appear as a **Claim draw** button in the status line when they're available. Automatic draws (fivefold repetition, the 75-move rule, insufficient material, stalemate) end the game by themselves.
 - **Before a move or slide that repeats a position for the third or fifth time, or reaches the 50th or 75th turn each without progress,** the game warns you and lets you choose another action. These are the draws the board alone doesn't show. There is no warning for stalemate or for running out of mating material: those are on the board for both players to see, and setting them up is part of the game.
 
 ---
@@ -412,6 +412,7 @@ The animation above and the link-preview image are recorded from the game itself
 - Based on [xkcd #3139 "Chess Variant"](https://xkcd.com/3139/) by Randall Munroe. This is an unofficial fan project, not affiliated with xkcd.
 - Multi-slide idea: u/TooLateForMeTF.
 - Chess pieces: the Cburnett set by Colin M.L. Burnett, used under the BSD licence. The Bold set is made from [Kenney](https://kenney.nl)'s Board Game Icons, CC0. See `LICENSES/`.
+- Icons: [Material Symbols](https://fonts.google.com/icons) by Google, Apache License 2.0. See `LICENSES/`.
 - Sounds: [Kenney](https://kenney.nl), CC0. See `LICENSES/`.
 - Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). **Report a rules bug**, at the foot of the game page, opens a new issue with your game's replay link and record filled in. Pull requests are not accepted.
 

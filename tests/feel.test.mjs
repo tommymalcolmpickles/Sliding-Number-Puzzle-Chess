@@ -32,11 +32,11 @@ test('the Move | Slide switch and the gap do the same thing and stay in step', (
   assert.equal(game.mode, 'slide');
   assert.equal(modeSlide.attrs['aria-pressed'], 'true');
   assert.equal(modeMove.attrs['aria-pressed'], 'false');
-  assert.equal(game.elements.phaseBelow.textContent, 'White · Slide');
+  assert.equal(game.elements.status.textContent, 'White · Slide');
   clickGap(game);
   assert.equal(game.mode, 'move');
   assert.equal(modeMove.attrs['aria-pressed'], 'true');
-  assert.equal(game.elements.phaseBelow.textContent, 'White to move');
+  assert.equal(game.elements.status.textContent, 'White to move');
   clickGap(game);
   press(modeMove);
   assert.equal(game.mode, 'move');
@@ -88,21 +88,57 @@ test('a piece with no legal move says why: blocked, pinned, or the king is in ch
 test('tapping the other player\'s piece says whose turn it is', () => {
   const game = startPage({ gap: 'e3' });
   clickSquare(game, 'e7');
-  assert.equal(game.elements.phaseBelow.textContent, 'White to move · two players, one device');
-  assert.match(game.elements.phaseBelow.className, /nudge/);
+  assert.equal(game.elements.status.textContent, 'White to move · two players, one device');
+  assert.match(game.elements.status.className, /nudge/);
   assert.equal(game.sel, null);
   clickSquare(game, 'g1'); clickSquare(game, 'h3');
-  assert.equal(game.elements.phaseAbove.textContent, 'Black to move', 'the note goes when the turn passes');
-  assert.equal(game.elements.phaseBelow.textContent, 'White');
+  assert.equal(game.elements.status.textContent, 'Black to move', 'the note goes when the turn passes');
+  assert.equal(game.elements.statusChip.className, 'status-chip chip-b');
 });
 
-test('check is announced on the banner of the player in check', () => {
+test('check is announced in the status line', () => {
   const game = startPage({ gap: 'e3' });
   setPosition(game, 'wK*e1 wR*a2 bK*h8', { gap: 'c5', toMove: 'w' });
   clickSquare(game, 'a2'); clickSquare(game, 'a8');
-  assert.equal(game.elements.phaseAbove.textContent, 'Check · Black to move');
-  assert.match(game.elements.phaseAbove.className, /in-check/);
+  assert.equal(game.elements.status.textContent, 'Check · Black to move');
+  assert.match(game.elements.status.className, /in-check/);
   assert.equal(withClass(game.renderer.under, 'check-glow').length, 1);
+});
+
+// ---------- The status line, the players' labels and the move list ----------
+
+test('the players\' labels only name the players; the status line says whose turn it is', () => {
+  const game = startPage({ gap: 'e3' });
+  assert.equal(game.elements.phaseAbove.textContent, 'Black');
+  assert.equal(game.elements.phaseBelow.textContent, 'White');
+  assert.equal(game.elements.status.textContent, 'White to move');
+  assert.equal(game.elements.statusChip.className, 'status-chip chip-w');
+  clickSquare(game, 'd2'); clickSquare(game, 'd4');
+  assert.equal(game.elements.phaseAbove.textContent, 'Black', 'unchanged when the turn passes');
+  assert.equal(game.elements.status.textContent, 'Black to move');
+});
+
+test('the move list is folded away until Moves is pressed, which is remembered; Moves shows the count', () => {
+  const storage = new FakeStorage();
+  const game = visit(storage);
+  pressButton(game, 'Start');
+  const { movesBtn, movesBox, movesCount, app } = game.elements;
+  assert.equal(movesBox.hidden, true, 'folded by default');
+  assert.equal(movesBtn.attrs['aria-expanded'], 'false');
+  assert.equal(movesCount.textContent, '');
+  clickSquare(game, 'd2'); clickSquare(game, 'd4');
+  clickSquare(game, 'd7'); clickSquare(game, 'd5');
+  assert.equal(movesCount.textContent, '2');
+  press(movesBtn);
+  assert.equal(movesBox.hidden, false);
+  assert.equal(movesBtn.attrs['aria-expanded'], 'true');
+  assert.ok(app.classList.contains('moves-open'));
+  const later = visit(storage);
+  pressButton(later, 'Resume');
+  assert.equal(later.elements.movesBox.hidden, false, 'still open on the next visit');
+  press(later.elements.movesBtn);
+  assert.equal(later.elements.movesBox.hidden, true);
+  assert.ok(!later.elements.app.classList.contains('moves-open'));
 });
 
 // ---------- Previewing and confirming slides ----------

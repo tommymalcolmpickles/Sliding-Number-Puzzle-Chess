@@ -1,16 +1,15 @@
 /* Sliding Number Puzzle Chess.
 
-   The layout follows the screen's shape, and the board is as big as the screen allows:
-   - Portrait (phones and tablets held upright, tall windows): one column. Black's row
-     above the board, White's below, then the move list. On a phone the controls are a
-     bar along the bottom; on a larger screen they sit under White's row.
-   - Landscape (phones turned sideways, tablets lying flat, laptops, desktops, ultrawide):
-     the board on the left, sized to the height; beside it a panel as tall as the board,
-     with Black's row at its top, then the move list and the controls, and White's row at
-     its bottom.
-   - Short landscape screens (a phone turned sideways) hide the title bar, so the board
-     can use the full height. How to Play stays in the Menu.
-   --board is the board's side; every layout sets it from the width and the height. */
+   The board is the focus. On every screen it is the largest thing, with Black's label
+   just above it and White's just below; under those, one status line and one toolbar.
+   The move list is folded away until Moves is pressed.
+   - Most screens: one column. When the move list is open it sits beside the board if
+     the screen is wide enough, otherwise under the toolbar.
+   - Short landscape screens (a phone turned sideways): the board takes the full height,
+     and the labels, status line and toolbar run down a column beside it. The title bar
+     is hidden; How to Play stays in the Menu.
+   --board is the board's side; every layout sets it from the width and the height.
+   --chrome is the height of everything stacked with the board in one column. */
 
 :root {
   --light: #f0d9b5;
@@ -27,12 +26,11 @@
   --moves-bg: #0b0e1a;
   --button-bg: #151a2b;
   --ui-secondary: #cbd5e0;
-  --bar-height: 60px;
+  --moves-width: 300px;
   /* The screen's height, without the browser's own bars where it can tell */
   --vh: 100vh;
-  /* Phone held upright: the full width, leaving room for the title, both players' rows
-     and the bottom bar */
-  --board: min(calc(100vw - 8px), calc(var(--vh) - 196px));
+  --chrome: 244px;
+  --board: min(calc(100vw - 12px), calc(var(--vh) - var(--chrome)), 1100px);
 }
 @supports (height: 1svh) {
   :root { --vh: 100svh; }
@@ -46,13 +44,14 @@ html, body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 16px;
 }
-body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area-inset-bottom, 0px) + 8px); }
+body { min-height: 100vh; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Out of sight until it has keyboard focus */
 .skip-btn { position: absolute; left: -9999px; top: 8px; z-index: 20; }
 .skip-btn:focus { left: 8px; }
 .description p { margin: 0 0 6px; font-size: 15px; color: var(--ui-secondary); line-height: 1.45; }
 .piece-sprite { position: absolute; }
+[hidden] { display: none !important; }
 
 /* ===== Buttons and icons ===== */
 .btn {
@@ -76,10 +75,11 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .btn:hover:not([disabled]) { background: var(--uiBorder); border-color: var(--accent); }
 .btn:active:not([disabled]) { transform: translateY(1px); }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
-.btn:focus-visible, .seg:focus-visible, .moves-table td.action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:focus-visible, .tool:focus-visible, .moves-table td.action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn-primary { background: #1e4f7a; border-color: var(--accent); }
 .btn-primary:hover:not([disabled]) { background: #24608f; }
-.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Material Symbols, drawn in the text colour */
+.msi { width: 24px; height: 24px; flex: none; fill: currentColor; }
 .icon-only { min-width: 44px; padding: 8px; }
 /* Pieces off the board (captured strips, promotion buttons) keep their own size, whatever
    the page says about other drawings */
@@ -95,7 +95,8 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 }
 .top-bar h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mode-label { margin: 0 0 0 auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
-.top-btn { display: none; min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.top-btn { display: none; min-height: 36px; padding: 4px 12px 4px 8px; font-size: 14px; }
+.top-btn .msi { width: 20px; height: 20px; }
 .page-footer { text-align: center; padding: 14px 8px 6px; font-size: 14px; color: var(--muted); }
 .page-footer p { margin: 0; line-height: 1.7; }
 .page-footer a { color: var(--accent); }
@@ -104,18 +105,18 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .app {
   display: grid;
   grid-template-columns: var(--board);
-  grid-template-areas: "black" "board" "white" "notice" "replay" "controls" "moves";
+  grid-template-areas: "black" "board" "white" "status" "replay" "toolbar" "moves";
   justify-content: center;
   row-gap: 4px;
-  padding: 0 4px;
+  padding: 0 6px 12px;
 }
 .row-black { grid-area: black; }
 .board-wrap { grid-area: board; }
 .row-white { grid-area: white; }
-.notice-row { grid-area: notice; }
+.status-bar { grid-area: status; }
 .replay-bar { grid-area: replay; }
-.controls { grid-area: controls; }
-.moves { grid-area: moves; margin-top: 8px; }
+.toolbar { grid-area: toolbar; }
+.moves { grid-area: moves; }
 
 .board-wrap {
   width: var(--board);
@@ -128,40 +129,9 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 #board { display: block; width: 100%; height: 100%; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #board text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; pointer-events: none; }
 
-/* ===== A player's row: the turn banner and the pieces that player has captured ===== */
-.player-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; min-height: 36px; }
-.banner {
-  flex: none;
-  max-width: 100%;
-  padding: 5px 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  border-left-width: 6px;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* The banner of the player to move is lit, in that player's colour */
-.banner-white.active { background: #f4f4f1; color: #16181d; border-color: #f4f4f1 #f4f4f1 #f4f4f1 var(--accent); }
-.banner-black.active { background: #000; color: #fff; border-color: #6b7280 #6b7280 #6b7280 var(--accent); }
-.banner.in-check { border-left-color: var(--danger); }
-.banner.in-check::before {
-  content: "";
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-right: 6px;
-  vertical-align: -0.14em;
-  /* A warning triangle */
-  background: var(--danger);
-  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
-}
-.banner.nudge { animation: nudge .5s ease 2; }
-@keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* ===== A player's label: the name and the pieces that player has captured ===== */
+.player-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; min-height: 30px; padding: 0 2px; }
+.player-name { font-size: 15px; font-weight: 700; color: var(--muted); }
 /* A mid-grey strip, so captured white and black pieces both stand out */
 .captured { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; min-height: 26px; padding: 2px 12px 2px 6px; border-radius: 8px; background: #7f8794; }
 .captured:empty { display: none; }
@@ -169,54 +139,87 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .captured .piece-icon.new-kind { margin-left: 8px; }
 .captured .piece-icon:first-child { margin-left: 0; }
 
-.notice-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.notice-row.empty { display: none; }
-.progress-line { font-size: 15px; color: var(--ui-secondary); }
-.progress-line:empty { display: none; }
-
-/* ===== Controls: Move | Slide, Take back, New game, Menu ===== */
-.controls {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 15;
+/* ===== The status line ===== */
+.status-bar {
   display: flex;
-  align-items: stretch;
-  gap: 6px;
-  height: calc(var(--bar-height) + env(safe-area-inset-bottom, 0px));
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  background: var(--ui);
-  border-top: 1px solid var(--uiBorder);
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin-top: 4px;
+  padding: 5px 6px 5px 12px;
+  background: var(--status-bg);
+  border: 1px solid var(--uiBorder);
+  border-radius: 10px;
 }
-.mode-switch { display: flex; flex: 1.6; min-width: 0; border: 1px solid var(--uiBorder); border-radius: 10px; overflow: hidden; }
-.seg {
+/* A disc in the colour of the player to move (or of the winner) */
+.status-chip { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid transparent; }
+.status-chip.chip-w { background: #f4f4f1; border-color: #f4f4f1; }
+.status-chip.chip-b { background: #000; border-color: #8a93a3; }
+.status-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.status { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.status.in-check { color: #ff8a80; }
+.status.in-check::before {
+  content: "";
+  display: inline-block;
+  width: .95em;
+  height: .95em;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  /* A warning triangle */
+  background: var(--danger);
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}
+.status.nudge { display: inline-block; animation: nudge .5s ease 2; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.progress-line { font-size: 13px; color: var(--ui-secondary); }
+.progress-line:empty { display: none; }
+.status-bar .btn { flex: none; min-height: 34px; padding: 4px 10px; font-size: 14px; }
+
+/* ===== The toolbar: Move | Slide, Undo, New, Moves, Menu ===== */
+.toolbar { display: flex; align-items: stretch; gap: 6px; margin-top: 2px; container: toolbar / inline-size; }
+.tool {
   appearance: none;
-  flex: 1;
-  min-height: 44px;
-  padding: 0 6px;
-  border: 0;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 54px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px;
   background: var(--button-bg);
   color: var(--ui-secondary);
+  border: 1px solid var(--uiBorder);
+  border-radius: 10px;
   font: inherit;
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
 }
-.seg + .seg { border-left: 1px solid var(--uiBorder); }
+.tool span { white-space: nowrap; }
+.tool:hover:not([disabled]) { background: var(--uiBorder); color: var(--uiText); }
+.tool[disabled] { opacity: .45; cursor: not-allowed; }
+.tool[aria-expanded="true"] { color: var(--uiText); border-color: var(--accent); }
+/* Move | Slide: two halves of one control */
+.mode-switch { display: flex; flex: 2 1 0; min-width: 0; }
+.mode-switch .tool { border-radius: 0; }
+.mode-switch .tool:first-child { border-radius: 10px 0 0 10px; }
+.mode-switch .tool:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
 .seg[aria-pressed="true"] { background: #1e4f7a; color: #fff; box-shadow: inset 0 -3px 0 var(--accent); }
-.seg[disabled] { opacity: .5; cursor: not-allowed; }
-.bar-btn { flex: 1; min-width: 0; padding: 4px 6px; flex-direction: column; gap: 1px; font-size: 12px; }
-.bar-btn span { white-space: nowrap; }
+/* The number of actions played, on the Moves button */
+.badge { position: absolute; top: 4px; right: 6px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #2c3550; color: var(--uiText); font-size: 11px; line-height: 18px; text-align: center; }
+.badge:empty { display: none; }
 
 /* ===== Replay controls ===== */
-.replay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+.replay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
 .replay-status { flex: 1; min-width: 140px; text-align: center; font-size: 14px; color: var(--ui-secondary); }
 
-/* ===== The move list ===== */
-.moves { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ui); border: 1px solid var(--uiBorder); border-radius: 12px; padding: 10px; }
-.moves-title { flex: none; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ui-secondary); }
-#movesContainer { max-height: 232px; overflow-y: auto; background: var(--moves-bg); border-radius: 8px; }
+/* ===== The move list (folded away until Moves is pressed) ===== */
+.moves { display: flex; flex-direction: column; min-width: 0; min-height: 0; margin-top: 6px; background: var(--ui); border: 1px solid var(--uiBorder); border-radius: 12px; padding: 8px; }
+#movesContainer { max-height: 240px; min-height: 48px; overflow-y: auto; background: var(--moves-bg); border-radius: 8px; }
 .moves-table { width: 100%; border-collapse: collapse; font: 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 /* Each action is a tap target: 44px tall where fingers are used */
 .moves-table td { padding: 12px 8px; }
@@ -241,6 +244,7 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 }
 .type-move input:focus { outline: 2px solid var(--accent); }
 .type-message { min-height: 1.3em; margin-top: 4px; font-size: 14px; color: var(--ui-secondary); }
+.type-message:empty { min-height: 0; margin: 0; }
 
 /* ===== Dialogs ===== */
 .overlay {
@@ -288,8 +292,8 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--bar-height) + env(safe-area-inset-bottom, 0px) + 14px);
-  transform: translateX(-50%) translateY(20px);
+  top: 8px;
+  transform: translateX(-50%) translateY(-20px);
   width: max-content;
   max-width: min(440px, 92vw);
   padding: 10px 16px;
@@ -318,9 +322,9 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 @keyframes line-fade { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-pulse, .slide-hint, .banner.nudge { animation: none; }
+  .reveal-pulse, .slide-hint, .status.nudge { animation: none; }
   .signature-line { animation: none; stroke-dashoffset: 0; }
-  .toast, .btn { transition: none; }
+  .toast, .btn, .tool { transition: none; }
 }
 
 /* ===== How to Play (its text is generated from README.md by tools/build-howto.mjs) ===== */
@@ -356,82 +360,85 @@ body { min-height: 100vh; padding-bottom: calc(var(--bar-height) + env(safe-area
 .rules-part pre { background: var(--moves-bg); border: 1px solid var(--uiBorder); border-radius: 8px; padding: 8px; overflow-x: auto; }
 .rules-part pre code { background: none; padding: 0; }
 
-/* ===== Larger screens held upright (tablets, tall windows) =====
-   The controls sit under White's row; the board leaves room for them and a little of the
-   move list. */
+/* ===== Wider screens: a larger title bar and toolbar ===== */
 @media (min-width: 600px) {
-  :root { --bar-height: 0px; --board: min(calc(100vw - 32px), calc(var(--vh) - 236px), 900px); }
-  body { padding-bottom: 0; }
+  :root { --chrome: 262px; }
   .top-bar { padding: 10px 16px; }
   .top-bar h1 { font-size: 20px; }
   .top-btn { display: inline-flex; margin-left: auto; }
   .mode-label { margin-left: 4px; }
   .mode-label::before { content: "· "; }
-  .app { padding: 0 16px; row-gap: 6px; }
-  .controls { position: static; height: auto; padding: 0; margin-top: 4px; background: none; border: 0; }
-  .mode-switch { flex: 2; }
-  .bar-btn { flex-direction: row; gap: 6px; padding: 8px 12px; font-size: 15px; }
-  #movesContainer { max-height: 232px; }
-  /* Clear of the board and the controls: at the top of the page */
-  .toast { top: 8px; bottom: auto; transform: translateX(-50%) translateY(-20px); }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+  .app { padding: 0 16px 16px; }
+  .tool { flex-direction: row; gap: 6px; min-height: 48px; font-size: 14px; }
+  .badge { position: static; }
 }
 
-/* ===== Landscape: the board on the left, the panel beside it =====
-   From a phone turned sideways to an ultrawide monitor. The board takes the height (less
-   the title bar); the panel takes what width is left, between --side and 420px. */
-@media (min-aspect-ratio: 11/10) and (min-width: 480px) {
-  :root {
-    --bar-height: 0px;
-    --top: 60px;
-    --side: clamp(200px, 30vw, 280px);
-    /* 72px: the gap, the page's padding and room for a scroll bar */
-    --board: min(calc(var(--vh) - var(--top) - 20px), calc(100vw - var(--side) - 72px), 1200px);
+/* ===== Wide screens: an open move list sits beside the board ===== */
+@media (min-aspect-ratio: 11/10) and (min-width: 720px) and (min-height: 521px) {
+  .app.moves-open {
+    /* The board gives up the move list's width, never its height */
+    --board: min(calc(100vw - var(--moves-width) - 64px), calc(var(--vh) - var(--chrome)), 1100px);
+    grid-template-columns: var(--board) var(--moves-width);
+    grid-template-rows: auto auto auto auto auto auto;
+    grid-template-areas:
+      "black moves"
+      "board moves"
+      "white moves"
+      "status moves"
+      "replay moves"
+      "toolbar moves";
+    column-gap: 16px;
   }
-  body { padding-bottom: 0; }
-  .app {
-    grid-template-columns: var(--board) minmax(var(--side), 420px);
-    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+  .app.moves-open .moves { margin-top: 0; }
+  .app.moves-open #movesContainer { flex: 1 1 auto; max-height: none; }
+}
+
+/* ===== A short landscape screen (a phone turned sideways) =====
+   The board takes the full height; the labels, status line and toolbar run down a column
+   beside it, Black's label at the top and White's at the bottom. */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  :root {
+    --side: clamp(200px, 34vw, 360px);
+    --board: min(calc(var(--vh) - 16px), calc(100vw - var(--side) - 48px));
+  }
+  .top-bar { display: none; }
+  .app, .app.moves-open {
+    --board: min(calc(var(--vh) - 16px), calc(100vw - var(--side) - 48px));
+    grid-template-columns: var(--board) minmax(var(--side), 400px);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
       "board black"
-      "board moves"
-      "board notice"
+      "board status"
       "board replay"
-      "board controls"
+      "board toolbar"
+      "board moves"
       "board white";
-    column-gap: 16px;
-    row-gap: 0;
+    column-gap: 14px;
+    row-gap: 6px;
     align-items: start;
-    padding: 0 16px;
-    /* Exactly as tall as the board: the move list scrolls rather than push the controls off */
+    padding: 8px 14px 0;
+    /* Exactly as tall as the board: the move list scrolls rather than push White's label off */
     box-sizing: content-box;
     height: var(--board);
   }
-  .board-wrap { align-self: start; }
-  .row-black { padding-bottom: 8px; }
-  .row-white { padding-top: 8px; align-self: end; }
-  .moves { margin-top: 0; height: 100%; }
-  #movesContainer { flex: 1 1 auto; min-height: 48px; max-height: none; }
-  .notice-row, .replay-bar { margin-top: 8px; }
-  .replay-status { min-width: 0; flex-basis: 100%; order: -1; }
-  .controls { position: static; height: auto; flex-wrap: wrap; padding: 0; margin-top: 8px; background: none; border: 0; }
+  .row-white { align-self: end; }
+  .status-bar { margin-top: 0; }
+  .toolbar { flex-wrap: wrap; }
   .mode-switch { flex: 1 1 100%; }
-  .bar-btn { flex: 1 1 0; flex-direction: row; gap: 6px; padding: 8px 10px; font-size: 15px; }
+  /* Here the toolbar wraps (Move | Slide on a row of its own), so its buttons stay wide */
+  .toolbar { container-type: normal; }
+  .tool { min-height: 42px; flex-direction: row; gap: 4px; font-size: 13px; }
+  .badge { position: static; }
+  .moves { margin-top: 0; height: 100%; padding: 6px; }
+  #movesContainer { flex: 1 1 auto; max-height: none; }
+  .moves-table td { padding: 8px; }
+  /* The message appears over the side column, clear of the board */
+  .toast { top: 8px; left: auto; right: 14px; max-width: min(400px, 44vw); transform: translateY(-20px); }
+  .toast.show { transform: translateY(0); }
 }
 
-/* A short landscape screen (a phone turned sideways): no title bar, a tighter panel */
-@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
-  :root { --top: 0px; }
-  .top-bar { display: none; }
-  .app { padding-top: 8px; }
-  .moves { padding: 6px; }
-  .moves-title, .type-message:empty { display: none; }
-  .type-move { margin-top: 6px; }
-  .player-row { min-height: 32px; }
-  .banner { padding: 3px 10px; font-size: 15px; }
-  .controls .btn, .seg { min-height: 40px; }
-  .moves-table td { padding: 8px; }
-  /* The message appears over the top of the move list, clear of the board and the controls */
-  .toast { top: 52px; bottom: auto; left: auto; right: 16px; max-width: min(400px, 44vw); transform: translateY(-20px); }
-  .toast.show { transform: translateY(0); }
+/* A narrow toolbar (a small board on a wide, short screen): each icon above its label */
+@container toolbar (max-width: 540px) {
+  .tool { flex-direction: column; gap: 2px; min-height: 54px; font-size: 12px; }
+  .badge { position: absolute; }
 }

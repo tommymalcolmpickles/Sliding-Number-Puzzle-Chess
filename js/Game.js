@@ -48,6 +48,7 @@ export default class Game {
     this.slidePreview = null;
     this.bannerNote = null;    // a short-lived message in the mover's banner
     this.koExplained = false;  // the ko message has been shown once in this game
+    this.movesOpen = storage.get('movesOpen') === '1'; // the move list is folded away unless opened
     this.board = new BoardView(this);
     this.moveGenerator = new RulesView(this);
     this.renderer = new Renderer(elements.boardSvg, elements.phaseAbove, elements.phaseBelow, this);
@@ -133,9 +134,23 @@ export default class Game {
       takeBack.style.display = this.settings.get('takebacks') ? '' : 'none';
       takeBack.disabled = !this.playing || !this.match.actions.length;
     }
+    // Moves: open or folded, with the number of actions played
+    const { movesBtn, movesCount, movesBox, app } = this.elements;
+    if (movesBtn) movesBtn.setAttribute('aria-expanded', String(this.movesOpen));
+    if (movesCount) movesCount.textContent = this.match.actions.length ? String(this.match.actions.length) : '';
+    if (movesBox) movesBox.hidden = !this.movesOpen;
+    if (app && app.classList) app.classList.toggle('moves-open', this.movesOpen);
   }
 
-  // The other player's piece was tapped: the banner says whose turn it is
+  // Opens or folds the move list (remembered on this device)
+  toggleMoves(open = !this.movesOpen) {
+    this.movesOpen = open;
+    storage.set('movesOpen', open ? '1' : '0');
+    this.updateControls();
+    if (open) this.notation.refresh(); // and scroll to the newest action
+  }
+
+  // The other player's piece was tapped: the status line says whose turn it is
   nudge() {
     this.bannerNote = `${this.colourName(this.toMove)} to move · two players, one device`;
     clearTimeout(this.nudgeTimer);
@@ -433,18 +448,13 @@ export default class Game {
     if (claims.length) button.textContent = `Claim draw: ${claims[0]}`;
   }
 
-  // Under the board: the result once the game is over; before that, the count toward the
-  // 50-move rule once it is in sight (40 turns each without a capture, pawn move or promotion)
+  // In the status line, under the main text: the count toward the 50-move rule once it is
+  // in sight (40 turns each without a capture, pawn move or promotion)
   updateProgressLine() {
     const el = this.elements.progressLine;
     if (!el) return;
     const quiet = Math.floor(this.match.position.halfmove / 2);
-    if (this.over && this.gapSelected && !this.replay) el.textContent = this.dialogManager.resultTitle();
-    else if (this.playing && quiet >= 40) el.textContent = `Moves without progress: ${quiet} / 50`;
-    else el.textContent = '';
-    // The row takes no space while it has nothing to show
-    const row = el.parentNode, claim = this.elements.claimDraw;
-    if (row && row.classList) row.classList.toggle('empty', !el.textContent && (!claim || claim.style.display === 'none'));
+    el.textContent = this.playing && quiet >= 40 ? `Moves without progress: ${quiet} / 50` : '';
   }
 
   claimDraw() {

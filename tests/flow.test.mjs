@@ -39,7 +39,7 @@ test('the first visit shows the New game card: who plays, the drawn gap, and Sta
   pressButton(game, 'Start');
   assert.equal(game.playing, true);
   assert.deepEqual(game.board.gap, block('e5'));
-  assert.equal(game.elements.phaseBelow.textContent, 'White to move');
+  assert.equal(game.elements.status.textContent, 'White to move');
 });
 
 test('the gap is drawn at random, 50/50', () => {
@@ -154,8 +154,8 @@ test('resigning: confirm, then the end card names the result; the loser\'s king 
   assert.match(moves(game), /1-0$/);
   const king = game.renderer.pieces.children.find(ch => ch.attrs.href === '#pc-standard-bK');
   assert.ok(king.attrs.transform && king.attrs.transform.startsWith('rotate'), 'Black\'s king lies on its side');
-  assert.equal(game.elements.phaseBelow.textContent, 'White wins');
-  assert.equal(game.elements.progressLine.textContent, 'Black resigned: White wins', 'the result stays on show under the board');
+  assert.equal(game.elements.status.textContent, 'Black resigned: White wins', 'the result stays in the status line');
+  assert.equal(game.elements.statusChip.className, 'status-chip chip-w');
 });
 
 test('a draw offer is put to the other player: accepted, it ends the game; declined, play goes on', () => {
@@ -212,7 +212,7 @@ test('opening a link shows the game in the replay view, with step controls', () 
   assert.ok(game.replay);
   assert.equal(game.elements.replayBar.style.display, '');
   assert.equal(game.elements.replayStatus.textContent, 'Action 3 of 3');
-  assert.equal(game.elements.phaseBelow.textContent, 'White', 'no turn banner in a replay');
+  assert.equal(game.elements.status.textContent, 'Replay', 'no turn in a replay');
   assert.equal(game.elements.replayExit.textContent, 'New game');
   assert.equal(moves(game), '1. d4 d5 2. @e5-e3');
   assert.deepEqual(game.board.gap, block('e5'));

@@ -88,7 +88,7 @@ await evaluate(`__sq('b8'); __sq('c6')`); await sleep(300);
 report.afterMoves = await evaluate(`__text('movesText')`);
 const gapSq = gapOnWhiteSide ? 'e3' : 'e5', otherSq = gapOnWhiteSide ? 'e5' : 'e3';
 await evaluate(`__click('modeSlide')`); await sleep(200);       // slide mode, by the switch
-report.slideBanner = await evaluate(`__text('phase-below')`);
+report.slideBanner = await evaluate(`__text('status')`);
 report.slideMarkers = await evaluate(`document.querySelectorAll('#board .slide-marker').length`);
 await evaluate(`__sq('${otherSq}')`); await sleep(1200);       // push the empty block; wait for the animation
 report.afterSlide = await evaluate(`__text('movesText')`);

@@ -9,7 +9,7 @@ class FakeClassList {
   add(...c) { c.forEach(x => this.s.add(x)); }
   remove(...c) { c.forEach(x => this.s.delete(x)); }
   contains(c) { return this.s.has(c); }
-  toggle(c) { this.s.has(c) ? this.s.delete(c) : this.s.add(c); }
+  toggle(c, force) { const on = force === undefined ? !this.s.has(c) : !!force; on ? this.s.add(c) : this.s.delete(c); return on; }
 }
 
 export class FakeEl {

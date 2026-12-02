@@ -2,6 +2,13 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.6.0 (2026-12-01)
+
+- **The board is the focus.** It's the largest thing on every screen, with Black's label just above it and White's just below.
+- **One status line** under the board says whose turn it is, check, and the result. The players' labels now only name the players and show what they've captured.
+- **A toolbar** under the status line: Move | Slide, New, Moves and Menu (and Undo when takebacks are on), with icons from Google's Material Symbols.
+- **The move list starts folded away.** Moves opens it, beside the board on a wide screen, and shows how many actions have been played. The game remembers whether you left it open.
+
 ## 1.5.3 (2026-12-01)
 
 - **A Bold piece set** (Settings → Piece set): solid shapes with a strong outline, easier to see on a small screen or with low vision. Made from Kenney's Board Game Icons.
