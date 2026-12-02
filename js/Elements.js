@@ -9,6 +9,7 @@ export const ELEMENT_IDS = {
   typeForm: 'typeForm', typeInput: 'typeInput', typeMessage: 'typeMessage',
   replayBar: 'replayBar', replayStart: 'replayStart', replayBack: 'replayBack', replayForward: 'replayForward',
   replayEnd: 'replayEnd', replayExit: 'replayExit', replayStatus: 'replayStatus',
+  puzzleBar: 'puzzleBar', puzzleTitle: 'puzzleTitle', puzzleHint: 'puzzleHint', puzzleSolution: 'puzzleSolution', puzzleRetry: 'puzzleRetry', puzzleRestart: 'puzzleRestart', puzzleExit: 'puzzleExit',
   cardDlg: 'cardDlg', cardTitle: 'cardTitle', cardBody: 'cardBody', cardButtons: 'cardButtons', toast: 'toast',
   warnDlg: 'warnDlg', warnMessage: 'warnMessage', warnConfirm: 'warnConfirm', warnCancel: 'warnCancel',
   howToPlayDlg: 'howToPlayDlg', closeHowToPlay: 'closeHowToPlay',

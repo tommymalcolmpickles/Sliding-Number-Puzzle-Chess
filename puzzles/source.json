@@ -1,0 +1,286 @@
+{
+ "collections": [
+  {
+   "id": "first-slides",
+   "title": "First slides",
+   "about": "Mate in one, with a slide. Start here."
+  },
+  {
+   "id": "board-attack",
+   "title": "Attack with the board",
+   "about": "Pushes, lifts and kidnaps: mates made by moving the board itself."
+  },
+  {
+   "id": "rule-tricks",
+   "title": "Rule tricks",
+   "about": "The gap, double steps, castling: the rules as weapons."
+  },
+  {
+   "id": "defence",
+   "title": "Hold on",
+   "about": "You're about to be mated. Find the only way out."
+  },
+  {
+   "id": "chess-twists",
+   "title": "Chess, twisted",
+   "about": "Familiar chess moves, made strange by a sliding board."
+  },
+  {
+   "id": "endgames",
+   "title": "Endgame curiosities",
+   "about": "Few pieces, surprising results."
+  }
+ ],
+ "daily": {
+  "from": null
+ },
+ "puzzles": [
+  {
+   "id": "into-the-line",
+   "collection": "first-slides",
+   "title": "Into the line",
+   "fen": "k1**4/2**K3/8/2R5/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the corner block one step right carries Black's king from a8 to c8, onto your rook's file. Your king guards d7 and d8, b7 and b8 are now the gap, and ko stops Black sliding the block straight back."
+  },
+  {
+   "id": "dropped-in",
+   "collection": "first-slides",
+   "title": "Dropped in",
+   "fen": "7k/8/4Q1**/6**/7K/8/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the g7 block down drops Black's king from h8 to h6, onto your queen's rank. Your king guards g5 and h5, and g7 and h7 are now the gap."
+  },
+  {
+   "id": "step-aside",
+   "collection": "first-slides",
+   "title": "Step aside",
+   "fen": "k7/8/1KR5/8/8/8/**6/**6 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The push moves three blocks down at once: Black's king from a8 to a6, and your own king from b6 to b4, out of the rook's way. Now the rook checks along the 6th rank, and your king guards a5 and b5."
+  },
+  {
+   "id": "out-of-the-way",
+   "collection": "first-slides",
+   "title": "Out of the way",
+   "fen": "8/8/8/8/8/2R5/2K1**2/k3**2 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The push carries Black's king from a1 to c1, and your own king from c2 to e2, which opens the rook's file. Your king guards d1 and d2, and b1 and b2 are now the gap."
+  },
+  {
+   "id": "lift-to-promote",
+   "collection": "first-slides",
+   "title": "A lift to promote",
+   "fen": "2**4/1p**4/1k1P4/R7/8/8/5K2/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The slide lifts your pawn from d6 to d8, where it becomes a queen and checks down the diagonal. The rook covers the a-file and the 5th rank, and even a5 is covered: the queen's line runs on through the king."
+  },
+  {
+   "id": "dropped-in-black",
+   "collection": "first-slides",
+   "title": "Dropped in, as Black",
+   "fen": "7k/8/4R1**/6**/7K/8/8/8 w - - - - 0 1",
+   "mirror": true,
+   "goal": "mate 1",
+   "note": "Sliding the g1 block up lifts White's king from h1 to h3, onto your rook's rank. Your king guards g4 and h4, and g1 and g2 are now the gap."
+  },
+  {
+   "id": "push-mate",
+   "collection": "board-attack",
+   "title": "Push mate",
+   "position": "wK*c1 wN*e2 wQ*f4 bN*e4 bP*g6 bK*h5",
+   "gap": "a5",
+   "goal": "mate 1",
+   "note": "Pushing the whole row carries Black's king from h5 to f5, right beside your queen. The knight guards the queen, and ko stops Black from pushing the row straight back."
+  },
+  {
+   "id": "elevator",
+   "collection": "board-attack",
+   "title": "The elevator",
+   "position": "wK*e7 wP*c6 wR*h1 bK*g8",
+   "gap": "c7",
+   "goal": "mate 2",
+   "note": "Pushing the whole c-column up, from c1, lifts the pawn to c8, where it becomes a queen with check. Ko stops Black pushing the column back, so the king has to run: Kg7, and Qg4 is mate. Why push from c1 and not c3? Both lift the pawn, but the shorter push leaves the gap on c3, on the queen's row, and after Qg4 Black would slide the queen's block away."
+  },
+  {
+   "collection": "board-attack",
+   "id": "quiet-queen",
+   "title": "A quiet queen",
+   "fen": "8/4K1kb/8/5Q2/6**/6**/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Qf6 isn't check, but it leaves Black one move: Kg8. Then the push drags Black's king two squares down, from g8 to g6, right beside your queen, which your king guards. The squares it came from are now the gap."
+  },
+  {
+   "collection": "board-attack",
+   "id": "pushed-into-the-net",
+   "title": "Pushed into the net",
+   "fen": "4**2/1k2**2/4Q3/2R2K2/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "The push carries Black's king from b7 to d7, beside your queen, and leaves it one move: Kd8. Then Rc8 is mate: a8 and b8 are the gap, and your queen covers the rest."
+  },
+  {
+   "collection": "board-attack",
+   "id": "kidnapped",
+   "title": "Kidnapped",
+   "fen": "2**2k1/2**4/3K1Q2/8/8/3p4/8/8 w - - - - 0 1",
+   "mirror": true,
+   "goal": "mate 2",
+   "note": "Your push carries White's king from g1 to e1, right in front of your king. Whatever White does, Qe2 is mate, with your king guarding the queen."
+  },
+  {
+   "collection": "board-attack",
+   "id": "knight-first",
+   "title": "Knight first",
+   "fen": "8/8/6N1/7k/6**/6**/7Q/7K w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Ne5 isn't check, but it covers g4. Black's king steps to h6, and then a slide carries it down to h4, into your queen's file, with the knight covering its way out."
+  },
+  {
+   "collection": "rule-tricks",
+   "id": "behind-the-wall",
+   "title": "Behind the wall",
+   "fen": "1k6/p7/2K1**R1/4**2/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Rg8 isn't check: the gap blocks the back rank. Black's best is to slide the empty e7 block down, which keeps the gap in the way. But then you slide your rook's block left: the rook lands on e8, and it's mate."
+  },
+  {
+   "id": "two-steps-to-a-queen",
+   "collection": "rule-tricks",
+   "title": "Two steps to a queen",
+   "fen": "1k2**2/4**2/3P4/3Q4/8/7K/8/8 w - - d6 - 0 1",
+   "goal": "mate 2",
+   "note": "Your pawn on d6 has never moved (it was slid there), so it may still step two squares: straight to d8, where it becomes a queen with check. Black's king has to step to a7, and your other queen comes from d5 to a8: mate."
+  },
+  {
+   "collection": "rule-tricks",
+   "id": "between-the-rooks",
+   "title": "Between the rooks",
+   "fen": "3R**2/1R2**2/8/k7/8/7K/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Ra8 is check down the a-file. Black's only way out is to push the 7th-rank row right, which carries both your rooks away with it. Then slide Black's king up to a7, between them: mate."
+  },
+  {
+   "collection": "rule-tricks",
+   "id": "castle-up-the-file",
+   "title": "Castle up the file",
+   "fen": "8/7k/8/4P2K/5Q2/8/**5R/**6 w H2 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Qf7 boxes Black's king in: its only move is Kh8. Your king on h5 and rook on h2 have never moved, so they may castle down the h-file: the king goes to h3, the rook jumps to h4, and it checks all the way up to h8."
+  },
+  {
+   "collection": "rule-tricks",
+   "id": "castle-first",
+   "title": "Castle first",
+   "fen": "2R2K1k/5R2/4**2/4**2/8/7p/8/8 w C8 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Castling along the back rank puts your rook on e8 with check. Black's only defence is to slide your rooks down out of the way. Then slide Black's corner block left: the king lands on f8, in your other rook's file, and your king and rook cover the rest."
+  },
+  {
+   "id": "send-the-queen-away",
+   "collection": "defence",
+   "title": "Send the queen away",
+   "fen": "8/8/4**2/4**2/8/6k1/5q2/7K w - - - - 0 1",
+   "mirror": true,
+   "goal": "survive 1",
+   "note": "White threatens mate around your king. Your push moves the whole e-column down, and White's queen rides with it from f7 to f5, too far away to mate."
+  },
+  {
+   "id": "move-the-helper",
+   "collection": "defence",
+   "title": "Move the helper",
+   "fen": "8/8/2**P3/2**4/p7/3kp3/6q1/4K3 w - - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black's queen threatens to mate on e2 or d2, guarded by Black's king. Your slide carries that king from d3 to d5, too far away to help, and no mate is left."
+  },
+  {
+   "id": "build-a-wall",
+   "collection": "defence",
+   "title": "Build a wall",
+   "fen": "3k2r1/8/3P4/8/**6/**4q1/8/7K w g8 - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black threatens Qg2, mate, with the rook on g8 guarding the queen. Your push moves the gap onto the g-file, which cuts the rook off, and the queen alone can't mate."
+  },
+  {
+   "id": "knight-to-the-rescue",
+   "collection": "defence",
+   "title": "Knight to the rescue",
+   "fen": "4**2/P1k1**2/8/8/2r5/p7/P1q5/K7 w c4 - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black threatens Qb2, mate. A new queen on a8 wouldn't stop it, but a knight on a8 checks Black's king, and Black must deal with that first."
+  },
+  {
+   "id": "the-big-push",
+   "collection": "defence",
+   "title": "The big push",
+   "fen": "4r3/4n1K1/8/4k2q/4**2/4**2/8/8 w e8 - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black's queen, knight and rook are closing in. One push drags Black's king, knight and rook down the e-file together, and the attack falls apart."
+  },
+  {
+   "id": "castle-in-the-middle",
+   "collection": "chess-twists",
+   "title": "Castle in the middle",
+   "fen": "6**/1Q4**/8/k2K2R1/rp6/8/8/8 w G5 - - - 0 1",
+   "goal": "mate 1",
+   "note": "Your king on d5 and rook on g5 have never moved, so even in the middle of the board they may castle. The king goes to f5, the rook jumps to e5 and checks along the 5th rank, and your queen covers every square Black's king could reach."
+  },
+  {
+   "id": "two-steps-to-the-end",
+   "collection": "chess-twists",
+   "title": "Two steps to the end",
+   "fen": "3k4/8/1P2K3/8/8/8/**6/**6 w - - b6 - 0 1",
+   "goal": "mate 1",
+   "note": "Your pawn on b6 has never moved: it was slid there. So it may step two squares, straight to b8, where it becomes a queen. That's mate."
+  },
+  {
+   "id": "in-passing",
+   "collection": "chess-twists",
+   "title": "In passing",
+   "fen": "6K1/k7/p7/2pP4/1Q6/8/6**/6** w - c6 - - 0 1",
+   "goal": "mate 2",
+   "note": "Black's pawn has just stepped from c7 to c5, right past yours. Capture it en passant: your pawn lands on c6, where it guards b7. Then Qb7 is mate, whatever Black does."
+  },
+  {
+   "id": "castle-to-clear",
+   "collection": "chess-twists",
+   "title": "Castle to clear the way",
+   "fen": "6k1/R2K4/**5Q/**6/8/8/8/8 w A7 - - - 0 1",
+   "mirror": true,
+   "goal": "mate 2",
+   "note": "Your king on d2 and rook on a2 have never moved, so they may castle along the 2nd rank: the king goes to b2 and the rook jumps to c2. That clears the rank, the rook now guards g2, and Qg2 is mate next, whatever White does."
+  },
+  {
+   "id": "a-knight-not-a-queen",
+   "collection": "chess-twists",
+   "title": "A knight, not a queen",
+   "fen": "5k2/7P/**3P2/**R1K3/8/8/8/8 w - - h7 - 0 1",
+   "goal": "mate 2",
+   "note": "Rc8 is check, and Black's only move is Kf7. Now promote, but to a knight: h8=N gives check, and with the rook on the back rank and your king and pawn covering the rest, it's mate."
+  },
+  {
+   "collection": "endgames",
+   "id": "rook-can-win",
+   "title": "King and rook can win",
+   "fen": "**5k/**3K2/8/8/8/5R2/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "King and rook against king is usually a draw here, because the lone king slides away. Not this time. The push moves both kings: Black's from h8 to f8, into the rook's file, and yours from f7 to d7, out of the rook's way. Your king covers e7 and e8, and g7 and g8 are now the gap."
+  },
+  {
+   "collection": "endgames",
+   "id": "queen-and-king",
+   "title": "Queen and king",
+   "fen": "6k1/8/8/5Q2/5K2/8/6**/6** w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "The push drags Black's king from g8 down to g6, and its only move is Kh6. Then Qg5 is mate, with your king guarding the queen, and g7 and h7 now the gap."
+  },
+  {
+   "id": "queen-kidnap",
+   "collection": "endgames",
+   "title": "The queen's kidnap",
+   "fen": "1k4**/6**/2Q1K3/8/8/8/8/8 w - - - - 0 1",
+   "mirror": true,
+   "goal": "mate 2",
+   "note": "Pushing the bottom row carries White's king from b1 to d1, right in front of yours. Whatever White does, Qd2 is mate, with your king guarding the queen."
+  }
+ ]
+}

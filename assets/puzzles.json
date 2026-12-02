@@ -1,0 +1,4700 @@
+{
+ "format": 1,
+ "collections": [
+  {
+   "id": "first-slides",
+   "title": "First slides",
+   "about": "Mate in one, with a slide. Start here."
+  },
+  {
+   "id": "board-attack",
+   "title": "Attack with the board",
+   "about": "Pushes, lifts and kidnaps: mates made by moving the board itself."
+  },
+  {
+   "id": "rule-tricks",
+   "title": "Rule tricks",
+   "about": "The gap, double steps, castling: the rules as weapons."
+  },
+  {
+   "id": "defence",
+   "title": "Hold on",
+   "about": "You're about to be mated. Find the only way out."
+  },
+  {
+   "id": "chess-twists",
+   "title": "Chess, twisted",
+   "about": "Familiar chess moves, made strange by a sliding board."
+  },
+  {
+   "id": "endgames",
+   "title": "Endgame curiosities",
+   "about": "Few pieces, surprising results."
+  }
+ ],
+ "daily": {
+  "from": null
+ },
+ "puzzles": [
+  {
+   "id": "into-the-line",
+   "collection": "first-slides",
+   "title": "Into the line",
+   "fen": "k1**4/2**K3/8/2R5/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the corner block one step right carries Black's king from a8 to c8, onto your rook's file. Your king guards d7 and d8, b7 and b8 are now the gap, and ko stops Black sliding the block straight back.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "@a7c7"
+   ],
+   "tree": {
+    "ok": {
+     "@a7c7": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "e7e8": {
+      "reply": "@c1c7"
+     },
+     "e7f8": {
+      "reply": "@c1c7"
+     },
+     "e7f7": {
+      "reply": "@c1c7"
+     },
+     "e7d6": {
+      "reply": "@c1c7"
+     },
+     "e7e6": {
+      "reply": "@c1c7"
+     },
+     "e7f6": {
+      "reply": "@c1c7"
+     },
+     "c5c4": {
+      "reply": "@c1c7"
+     },
+     "c5c3": {
+      "reply": "@c1c7"
+     },
+     "c5c2": {
+      "reply": "@c1c7"
+     },
+     "c5c1": {
+      "reply": "@c1c7"
+     },
+     "c5c6": {
+      "reply": "@e7c7"
+     },
+     "c5d5": {
+      "reply": "@a7c7"
+     },
+     "c5e5": {
+      "reply": "@a7c7"
+     },
+     "c5f5": {
+      "reply": "@a7c7"
+     },
+     "c5g5": {
+      "reply": "@a7c7"
+     },
+     "c5h5": {
+      "reply": "@a7c7"
+     },
+     "c5b5": {
+      "reply": "@a7c7"
+     },
+     "c5a5": {
+      "reply": "@a7c7"
+     },
+     "@c5c7": {
+      "reply": "@a5c5"
+     },
+     "@c3c7": {
+      "reply": "@a3c3"
+     },
+     "@c1c7": {
+      "reply": "@a1c1"
+     },
+     "@e7c7": {
+      "reply": "@e1e7"
+     },
+     "@g7c7": {
+      "reply": "@g1g7"
+     }
+    }
+   }
+  },
+  {
+   "id": "dropped-in",
+   "collection": "first-slides",
+   "title": "Dropped in",
+   "fen": "7k/8/4Q1**/6**/7K/8/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the g7 block down drops Black's king from h8 to h6, onto your queen's rank. Your king guards g5 and h5, and g7 and h7 are now the gap.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "@g7g5"
+   ],
+   "tree": {
+    "ok": {
+     "@g7g5": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "e6e5": {
+      "reply": "@a5g5"
+     },
+     "e6e4": {
+      "reply": "@a5g5"
+     },
+     "e6e3": {
+      "reply": "@a5g5"
+     },
+     "e6e2": {
+      "reply": "@a5g5"
+     },
+     "e6e1": {
+      "reply": "@a5g5"
+     },
+     "e6e7": {
+      "reply": "@a5g5"
+     },
+     "e6e8": {
+      "reply": "@g7g5"
+     },
+     "e6f6": {
+      "reply": "h8g8"
+     },
+     "e6d6": {
+      "reply": "@e5g5"
+     },
+     "e6c6": {
+      "reply": "@a5g5"
+     },
+     "e6b6": {
+      "reply": "@a5g5"
+     },
+     "e6a6": {
+      "reply": "@a5g5"
+     },
+     "e6f5": {
+      "reply": "@g1g5"
+     },
+     "e6g4": {
+      "reply": "@a5g5"
+     },
+     "e6h3": {
+      "reply": "@a5g5"
+     },
+     "e6d5": {
+      "reply": "@a5g5"
+     },
+     "e6c4": {
+      "reply": "@a5g5"
+     },
+     "e6b3": {
+      "reply": "@a5g5"
+     },
+     "e6a2": {
+      "reply": "@a5g5"
+     },
+     "e6f7": {
+      "reply": "@a5g5"
+     },
+     "e6g8": {
+      "reply": "h8g8"
+     },
+     "e6d7": {
+      "reply": "@a5g5"
+     },
+     "e6c8": {
+      "reply": "@g7g5"
+     },
+     "h4g4": {
+      "reply": "@a5g5"
+     },
+     "h4g3": {
+      "reply": "@a5g5"
+     },
+     "h4h3": {
+      "reply": "@a5g5"
+     },
+     "@g3g5": {
+      "wins": 3
+     },
+     "@g1g5": {
+      "wins": 3
+     },
+     "@e5g5": {
+      "reply": "@a5e5"
+     },
+     "@c5g5": {
+      "reply": "@a5c5"
+     },
+     "@a5g5": {
+      "reply": "@a1a5"
+     }
+    }
+   }
+  },
+  {
+   "id": "step-aside",
+   "collection": "first-slides",
+   "title": "Step aside",
+   "fen": "k7/8/1KR5/8/8/8/**6/**6 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The push moves three blocks down at once: Black's king from a8 to a6, and your own king from b6 to b4, out of the rook's way. Now the rook checks along the 6th rank, and your king guards a5 and b5.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "push"
+   ],
+   "line": [
+    "@a7a1"
+   ],
+   "tree": {
+    "ok": {
+     "@a7a1": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "b6c7": {
+      "reply": "@a3a1"
+     },
+     "b6a6": {
+      "reply": "@a3a1"
+     },
+     "b6a5": {
+      "reply": "@a3a1"
+     },
+     "b6b5": {
+      "reply": "@a3a1"
+     },
+     "b6c5": {
+      "reply": "@a3a1"
+     },
+     "c6c5": {
+      "reply": "@a3a1"
+     },
+     "c6c4": {
+      "reply": "@a3a1"
+     },
+     "c6c3": {
+      "reply": "@a3a1"
+     },
+     "c6c2": {
+      "reply": "@a3a1"
+     },
+     "c6c1": {
+      "reply": "@a3a1"
+     },
+     "c6c7": {
+      "reply": "@a3a1"
+     },
+     "c6c8": {
+      "wins": 3
+     },
+     "c6d6": {
+      "reply": "@a3a1"
+     },
+     "c6e6": {
+      "reply": "@a3a1"
+     },
+     "c6f6": {
+      "reply": "@a3a1"
+     },
+     "c6g6": {
+      "reply": "@a3a1"
+     },
+     "c6h6": {
+      "reply": "@a3a1"
+     },
+     "@a3a1": {
+      "reply": "@a5a3"
+     },
+     "@a5a1": {
+      "reply": "a8a7"
+     },
+     "@c1a1": {
+      "reply": "@c3c1"
+     },
+     "@e1a1": {
+      "reply": "@e3e1"
+     },
+     "@g1a1": {
+      "reply": "@g3g1"
+     }
+    }
+   }
+  },
+  {
+   "id": "out-of-the-way",
+   "collection": "first-slides",
+   "title": "Out of the way",
+   "fen": "8/8/8/8/8/2R5/2K1**2/k3**2 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The push carries Black's king from a1 to c1, and your own king from c2 to e2, which opens the rook's file. Your king guards d1 and d2, and b1 and b2 are now the gap.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "push"
+   ],
+   "line": [
+    "@a1e1"
+   ],
+   "tree": {
+    "ok": {
+     "@a1e1": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "c3c4": {
+      "reply": "@c1e1"
+     },
+     "c3c5": {
+      "reply": "@c1e1"
+     },
+     "c3c6": {
+      "reply": "@c1e1"
+     },
+     "c3c7": {
+      "reply": "@c1e1"
+     },
+     "c3c8": {
+      "reply": "@c1e1"
+     },
+     "c3d3": {
+      "reply": "@a1e1"
+     },
+     "c3e3": {
+      "reply": "@a1e1"
+     },
+     "c3f3": {
+      "reply": "@a1e1"
+     },
+     "c3g3": {
+      "reply": "@a1e1"
+     },
+     "c3h3": {
+      "reply": "@a1e1"
+     },
+     "c3b3": {
+      "reply": "@a1e1"
+     },
+     "c3a3": {
+      "wins": 3
+     },
+     "c2b3": {
+      "reply": "@c1e1"
+     },
+     "c2d3": {
+      "reply": "@c1e1"
+     },
+     "c2d2": {
+      "reply": "@c1e1"
+     },
+     "c2c1": {
+      "reply": "@c1e1"
+     },
+     "c2d1": {
+      "reply": "@c1e1"
+     },
+     "@e3e1": {
+      "reply": "@a3e3"
+     },
+     "@e5e1": {
+      "reply": "@a5e5"
+     },
+     "@e7e1": {
+      "reply": "@a7e7"
+     },
+     "@g1e1": {
+      "reply": "@g3g1"
+     },
+     "@c1e1": {
+      "reply": "a1a2"
+     }
+    }
+   }
+  },
+  {
+   "id": "lift-to-promote",
+   "collection": "first-slides",
+   "title": "A lift to promote",
+   "fen": "2**4/1p**4/1k1P4/R7/8/8/5K2/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The slide lifts your pawn from d6 to d8, where it becomes a queen and checks down the diagonal. The rook covers the a-file and the 5th rank, and even a5 is covered: the queen's line runs on through the king.",
+   "tags": [
+    "elevator",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "@c5c7q"
+   ],
+   "tree": {
+    "ok": {
+     "@c5c7q": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "a5a4": {
+      "reply": "@a7c7"
+     },
+     "a5a3": {
+      "reply": "@a7c7"
+     },
+     "a5a2": {
+      "reply": "@a7c7"
+     },
+     "a5a1": {
+      "reply": "@a7c7"
+     },
+     "a5a6": {
+      "reply": "b6a6"
+     },
+     "a5a7": {
+      "reply": "b6a7"
+     },
+     "a5a8": {
+      "reply": "@a7c7"
+     },
+     "a5b5": {
+      "reply": "b6b5"
+     },
+     "a5c5": {
+      "reply": "b6c5"
+     },
+     "a5d5": {
+      "reply": "@a7c7"
+     },
+     "a5e5": {
+      "reply": "@a7c7"
+     },
+     "a5f5": {
+      "reply": "@a7c7"
+     },
+     "a5g5": {
+      "reply": "@a7c7"
+     },
+     "a5h5": {
+      "reply": "@a7c7"
+     },
+     "f2e3": {
+      "reply": "b6a5"
+     },
+     "f2f3": {
+      "reply": "b6a5"
+     },
+     "f2g3": {
+      "reply": "b6a5"
+     },
+     "f2e2": {
+      "reply": "b6a5"
+     },
+     "f2g2": {
+      "reply": "b6a5"
+     },
+     "f2e1": {
+      "reply": "b6a5"
+     },
+     "f2f1": {
+      "reply": "b6a5"
+     },
+     "f2g1": {
+      "reply": "b6a5"
+     },
+     "@c5c7r": {
+      "reply": "b6a5"
+     },
+     "@c5c7b": {
+      "reply": "@a5c5"
+     },
+     "@c5c7n": {
+      "reply": "b6a5"
+     },
+     "@c3c7q": {
+      "reply": "b6c6"
+     },
+     "@c3c7r": {
+      "reply": "b6a5"
+     },
+     "@c3c7b": {
+      "reply": "b6c6"
+     },
+     "@c3c7n": {
+      "reply": "b6a5"
+     },
+     "@c1c7q": {
+      "reply": "b6c6"
+     },
+     "@c1c7r": {
+      "reply": "b6a5"
+     },
+     "@c1c7b": {
+      "reply": "b6c6"
+     },
+     "@c1c7n": {
+      "reply": "b6a5"
+     },
+     "@e7c7": {
+      "reply": "b6a5"
+     },
+     "@g7c7": {
+      "reply": "b6a5"
+     },
+     "@a7c7": {
+      "reply": "b6a5"
+     }
+    }
+   }
+  },
+  {
+   "id": "dropped-in-black",
+   "collection": "first-slides",
+   "title": "Dropped in, as Black",
+   "fen": "8/8/8/7k/6**/4r1**/8/7K b - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the g1 block up lifts White's king from h1 to h3, onto your rook's rank. Your king guards g4 and h4, and g1 and g2 are now the gap.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "@g1g3"
+   ],
+   "tree": {
+    "ok": {
+     "@g1g3": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "h5g6": {
+      "reply": "@a3g3"
+     },
+     "h5h6": {
+      "reply": "@a3g3"
+     },
+     "h5g5": {
+      "reply": "@a3g3"
+     },
+     "e3e2": {
+      "reply": "@a3g3"
+     },
+     "e3e1": {
+      "reply": "@g1g3"
+     },
+     "e3e4": {
+      "reply": "@a3g3"
+     },
+     "e3e5": {
+      "reply": "@a3g3"
+     },
+     "e3e6": {
+      "reply": "@a3g3"
+     },
+     "e3e7": {
+      "reply": "@a3g3"
+     },
+     "e3e8": {
+      "reply": "@a3g3"
+     },
+     "e3f3": {
+      "reply": "@g5g3"
+     },
+     "e3d3": {
+      "reply": "@a3g3"
+     },
+     "e3c3": {
+      "reply": "@a3g3"
+     },
+     "e3b3": {
+      "reply": "@a3g3"
+     },
+     "e3a3": {
+      "reply": "@a3g3"
+     },
+     "@g5g3": {
+      "reply": "@a5g5"
+     },
+     "@g7g3": {
+      "reply": "@a7g7"
+     },
+     "@e3g3": {
+      "reply": "@a3e3"
+     },
+     "@c3g3": {
+      "reply": "@a3c3"
+     },
+     "@a3g3": {
+      "reply": "@a1a3"
+     }
+    }
+   }
+  },
+  {
+   "id": "push-mate",
+   "collection": "board-attack",
+   "title": "Push mate",
+   "fen": "8/8/**4p1/**5k/4nQ2/8/4N3/2K5 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Pushing the whole row carries Black's king from h5 to f5, right beside your queen. The knight guards the queen, and ko stops Black from pushing the row straight back.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "push"
+   ],
+   "line": [
+    "@g5a5"
+   ],
+   "tree": {
+    "ok": {
+     "@g5a5": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "f4f3": {
+      "reply": "h5g5"
+     },
+     "f4f2": {
+      "reply": "e4f2"
+     },
+     "f4f1": {
+      "reply": "@a1a5"
+     },
+     "f4f5": {
+      "reply": "g6f5"
+     },
+     "f4f6": {
+      "reply": "e4f6"
+     },
+     "f4f7": {
+      "reply": "@a1a5"
+     },
+     "f4f8": {
+      "reply": "@a1a5"
+     },
+     "f4g4": {
+      "reply": "h5g4"
+     },
+     "f4h4": {
+      "reply": "h5h4"
+     },
+     "f4e4": {
+      "reply": "@a1a5"
+     },
+     "f4g3": {
+      "reply": "e4g3"
+     },
+     "f4h2": {
+      "reply": "@g5a5"
+     },
+     "f4e3": {
+      "reply": "@a1a5"
+     },
+     "f4d2": {
+      "reply": "e4d2"
+     },
+     "f4g5": {
+      "reply": "e4g5"
+     },
+     "f4h6": {
+      "reply": "h5h6"
+     },
+     "f4e5": {
+      "reply": "@e5a5"
+     },
+     "f4d6": {
+      "reply": "e4d6"
+     },
+     "f4c7": {
+      "reply": "@a1a5"
+     },
+     "f4b8": {
+      "reply": "@a1a5"
+     },
+     "e2g1": {
+      "reply": "@a1a5"
+     },
+     "e2g3": {
+      "reply": "e4g3"
+     },
+     "e2c3": {
+      "reply": "e4c3"
+     },
+     "e2d4": {
+      "reply": "@a1a5"
+     },
+     "c1b2": {
+      "reply": "@a1a5"
+     },
+     "c1c2": {
+      "reply": "@a1a5"
+     },
+     "c1b1": {
+      "reply": "e4c3"
+     },
+     "c1d1": {
+      "reply": "e4c3"
+     },
+     "@a3a5": {
+      "reply": "@a1a3"
+     },
+     "@a1a5": {
+      "reply": "@c1a1"
+     },
+     "@a7a5": {
+      "reply": "@c7a7"
+     },
+     "@c5a5": {
+      "reply": "@c1c5"
+     },
+     "@e5a5": {
+      "reply": "@e1e5"
+     }
+    }
+   }
+  },
+  {
+   "id": "elevator",
+   "collection": "board-attack",
+   "title": "The elevator",
+   "fen": "2**2k1/2**K3/2P5/8/8/8/8/7R w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Pushing the whole c-column up, from c1, lifts the pawn to c8, where it becomes a queen with check. Ko stops Black pushing the column back, so the king has to run: Kg7, and Qg4 is mate. Why push from c1 and not c3? Both lift the pawn, but the shorter push leaves the gap on c3, on the queen's row, and after Qg4 Black would slide the queen's block away.",
+   "tags": [
+    "elevator",
+    "push"
+   ],
+   "line": [
+    "@c1c7q",
+    "g8g7",
+    "c8g4"
+   ],
+   "tree": {
+    "ok": {
+     "@c1c7q": {
+      "reply": "g8g7",
+      "next": {
+       "ok": {
+        "c8g4": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "c8c7": {
+         "reply": "@a1c1"
+        },
+        "c8c6": {
+         "reply": "@a1c1"
+        },
+        "c8c5": {
+         "reply": "@a1c1"
+        },
+        "c8c4": {
+         "reply": "@a1c1"
+        },
+        "c8c3": {
+         "reply": "@c3c1"
+        },
+        "c8d8": {
+         "reply": "@a1c1"
+        },
+        "c8e8": {
+         "reply": "@a1c1"
+        },
+        "c8f8": {
+         "reply": "g7g6"
+        },
+        "c8g8": {
+         "reply": "g7g8"
+        },
+        "c8h8": {
+         "reply": "g7g6"
+        },
+        "c8b8": {
+         "reply": "@a1c1"
+        },
+        "c8a8": {
+         "reply": "@a1c1"
+        },
+        "c8d7": {
+         "reply": "@a1c1"
+        },
+        "c8e6": {
+         "reply": "@a1c1"
+        },
+        "c8f5": {
+         "reply": "@a1c1"
+        },
+        "c8h3": {
+         "reply": "@a1c1"
+        },
+        "c8b7": {
+         "reply": "@a1c1"
+        },
+        "c8a6": {
+         "reply": "@a1c1"
+        },
+        "e7d8": {
+         "reply": "@a1c1"
+        },
+        "e7e8": {
+         "reply": "@a1c1"
+        },
+        "e7d7": {
+         "reply": "@a1c1"
+        },
+        "e7d6": {
+         "reply": "@a1c1"
+        },
+        "e7e6": {
+         "reply": "@a1c1"
+        },
+        "h1h2": {
+         "reply": "@a1c1"
+        },
+        "h1h3": {
+         "reply": "@a1c1"
+        },
+        "h1h4": {
+         "reply": "@a1c1"
+        },
+        "h1h5": {
+         "reply": "@a1c1"
+        },
+        "h1h6": {
+         "reply": "g7h6"
+        },
+        "h1h7": {
+         "reply": "g7h7"
+        },
+        "h1h8": {
+         "reply": "@a1c1"
+        },
+        "h1g1": {
+         "reply": "@g1c1"
+        },
+        "h1f1": {
+         "reply": "@a1c1"
+        },
+        "h1e1": {
+         "reply": "@a1c1"
+        },
+        "@c3c1": {
+         "reply": "@a3c3"
+        },
+        "@c5c1": {
+         "reply": "@a5c5"
+        },
+        "@c7c1": {
+         "reply": "@a7c7"
+        },
+        "@e1c1": {
+         "reply": "@e3e1"
+        },
+        "@g1c1": {
+         "reply": "@g3g1"
+        },
+        "@a1c1": {
+         "reply": "@a3a1"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "e7e8": {
+      "reply": "@a7c7"
+     },
+     "e7d6": {
+      "reply": "@a7c7"
+     },
+     "e7e6": {
+      "reply": "@a7c7"
+     },
+     "e7f6": {
+      "reply": "@a7c7"
+     },
+     "h1h2": {
+      "reply": "@a7c7"
+     },
+     "h1h3": {
+      "reply": "@a7c7"
+     },
+     "h1h4": {
+      "reply": "@a7c7"
+     },
+     "h1h5": {
+      "reply": "@a7c7"
+     },
+     "h1h6": {
+      "reply": "@a7c7"
+     },
+     "h1h7": {
+      "reply": "g8h7"
+     },
+     "h1h8": {
+      "reply": "g8h8"
+     },
+     "h1g1": {
+      "reply": "@g7c7"
+     },
+     "h1f1": {
+      "reply": "@a7c7"
+     },
+     "h1e1": {
+      "reply": "@a7c7"
+     },
+     "h1d1": {
+      "reply": "@a7c7"
+     },
+     "h1c1": {
+      "reply": "@a7c7"
+     },
+     "h1b1": {
+      "reply": "@a7c7"
+     },
+     "h1a1": {
+      "reply": "@a7c7"
+     },
+     "@c5c7q": {
+      "wins": 3
+     },
+     "@c5c7r": {
+      "reply": "g8g7"
+     },
+     "@c5c7b": {
+      "reply": "@a5c5"
+     },
+     "@c5c7n": {
+      "reply": "@a5c5"
+     },
+     "@c3c7q": {
+      "wins": 3
+     },
+     "@c3c7r": {
+      "reply": "g8g7"
+     },
+     "@c3c7b": {
+      "reply": "@a3c3"
+     },
+     "@c3c7n": {
+      "reply": "@a3c3"
+     },
+     "@c1c7r": {
+      "reply": "g8g7"
+     },
+     "@c1c7b": {
+      "reply": "@a1c1"
+     },
+     "@c1c7n": {
+      "reply": "@a1c1"
+     },
+     "@e7c7": {
+      "reply": "@e1e7"
+     },
+     "@g7c7": {
+      "reply": "@g1g7"
+     },
+     "@a7c7": {
+      "reply": "@a1a7"
+     }
+    }
+   }
+  },
+  {
+   "id": "quiet-queen",
+   "collection": "board-attack",
+   "title": "A quiet queen",
+   "fen": "8/4K1kb/8/5Q2/6**/6**/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Qf6 isn't check, but it leaves Black one move: Kg8. Then the push drags Black's king two squares down, from g8 to g6, right beside your queen, which your king guards. The squares it came from are now the gap.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "push"
+   ],
+   "line": [
+    "f5f6",
+    "g7g8",
+    "@g7g3"
+   ],
+   "tree": {
+    "ok": {
+     "f5f6": {
+      "reply": "g7g8",
+      "next": {
+       "ok": {
+        "@g7g3": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "e7d8": {
+         "reply": "@a3g3"
+        },
+        "e7e8": {
+         "reply": "h7g6"
+        },
+        "e7d7": {
+         "reply": "h7f5"
+        },
+        "e7d6": {
+         "reply": "@a3g3"
+        },
+        "e7e6": {
+         "reply": "h7f5"
+        },
+        "f6f5": {
+         "reply": "h7f5"
+        },
+        "f6f4": {
+         "reply": "@a3g3"
+        },
+        "f6f3": {
+         "reply": "@a3g3"
+        },
+        "f6f2": {
+         "reply": "@a3g3"
+        },
+        "f6f1": {
+         "reply": "@a3g3"
+        },
+        "f6f7": {
+         "reply": "g8h8"
+        },
+        "f6f8": {
+         "reply": "@g7g3"
+        },
+        "f6g6": {
+         "reply": "h7g6"
+        },
+        "f6h6": {
+         "reply": "@a3g3"
+        },
+        "f6e6": {
+         "reply": "g8g7"
+        },
+        "f6d6": {
+         "reply": "@a3g3"
+        },
+        "f6c6": {
+         "reply": "@a3g3"
+        },
+        "f6b6": {
+         "reply": "@a3g3"
+        },
+        "f6a6": {
+         "reply": "@a3g3"
+        },
+        "f6g5": {
+         "reply": "@g5g3"
+        },
+        "f6e5": {
+         "reply": "@a3g3"
+        },
+        "f6d4": {
+         "reply": "@a3g3"
+        },
+        "f6c3": {
+         "reply": "@a3g3"
+        },
+        "f6b2": {
+         "reply": "@a3g3"
+        },
+        "f6a1": {
+         "reply": "@a3g3"
+        },
+        "f6g7": {
+         "reply": "g8g7"
+        },
+        "f6h8": {
+         "reply": "g8h8"
+        },
+        "@g1g3": {
+         "reply": "@a1g1"
+        },
+        "@g5g3": {
+         "reply": "@a5g5"
+        },
+        "@e3g3": {
+         "reply": "@a3e3"
+        },
+        "@c3g3": {
+         "reply": "@a3c3"
+        },
+        "@a3g3": {
+         "reply": "@a1a3"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "e7d8": {
+      "reply": "h7f5"
+     },
+     "e7e8": {
+      "reply": "h7f5"
+     },
+     "e7d7": {
+      "reply": "h7f5"
+     },
+     "e7d6": {
+      "reply": "h7f5"
+     },
+     "e7e6": {
+      "reply": "h7f5"
+     },
+     "f5f4": {
+      "reply": "@a3g3"
+     },
+     "f5f3": {
+      "reply": "@a3g3"
+     },
+     "f5f2": {
+      "reply": "@a3g3"
+     },
+     "f5f1": {
+      "reply": "@a3g3"
+     },
+     "f5f7": {
+      "reply": "@g7g3"
+     },
+     "f5f8": {
+      "reply": "@g7g3"
+     },
+     "f5g5": {
+      "reply": "@g5g3"
+     },
+     "f5h5": {
+      "reply": "@a3g3"
+     },
+     "f5e5": {
+      "reply": "g7g6"
+     },
+     "f5d5": {
+      "reply": "@a3g3"
+     },
+     "f5c5": {
+      "reply": "@a3g3"
+     },
+     "f5b5": {
+      "reply": "@a3g3"
+     },
+     "f5a5": {
+      "reply": "@a3g3"
+     },
+     "f5e4": {
+      "reply": "h7e4"
+     },
+     "f5d3": {
+      "reply": "h7d3"
+     },
+     "f5c2": {
+      "reply": "h7c2"
+     },
+     "f5b1": {
+      "reply": "h7b1"
+     },
+     "f5g6": {
+      "reply": "g7g6"
+     },
+     "f5h7": {
+      "reply": "g7h7"
+     },
+     "f5e6": {
+      "reply": "@a3g3"
+     },
+     "f5d7": {
+      "reply": "@a3g3"
+     },
+     "f5c8": {
+      "reply": "@a3g3"
+     },
+     "@g1g3": {
+      "reply": "h7f5"
+     },
+     "@g5g3": {
+      "reply": "@a5g5"
+     },
+     "@g7g3": {
+      "reply": "g5f5"
+     },
+     "@e3g3": {
+      "reply": "h7f5"
+     },
+     "@c3g3": {
+      "reply": "h7f5"
+     },
+     "@a3g3": {
+      "reply": "h7f5"
+     }
+    }
+   }
+  },
+  {
+   "id": "pushed-into-the-net",
+   "collection": "board-attack",
+   "title": "Pushed into the net",
+   "fen": "4**2/1k2**2/4Q3/2R2K2/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "The push carries Black's king from b7 to d7, beside your queen, and leaves it one move: Kd8. Then Rc8 is mate: a8 and b8 are the gap, and your queen covers the rest.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "push"
+   ],
+   "line": [
+    "@a7e7",
+    "d7d8",
+    "c5c8"
+   ],
+   "tree": {
+    "ok": {
+     "@a7e7": {
+      "reply": "d7d8",
+      "next": {
+       "ok": {
+        "c5c8": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "e6e5": {
+         "reply": "@a1a7"
+        },
+        "e6e4": {
+         "reply": "@a1a7"
+        },
+        "e6e3": {
+         "reply": "@a1a7"
+        },
+        "e6e2": {
+         "reply": "@a1a7"
+        },
+        "e6e1": {
+         "reply": "@a1a7"
+        },
+        "e6e7": {
+         "reply": "d8e7"
+        },
+        "e6e8": {
+         "reply": "d8e8"
+        },
+        "e6f6": {
+         "reply": "@c7a7"
+        },
+        "e6g6": {
+         "reply": "@a1a7"
+        },
+        "e6h6": {
+         "reply": "@a1a7"
+        },
+        "e6d6": {
+         "reply": "@c7a7"
+        },
+        "e6c6": {
+         "reply": "@a1a7"
+        },
+        "e6b6": {
+         "reply": "d8d7"
+        },
+        "e6a6": {
+         "reply": "@c7a7"
+        },
+        "e6d5": {
+         "reply": "@c7a7"
+        },
+        "e6c4": {
+         "reply": "@a1a7"
+        },
+        "e6b3": {
+         "reply": "@a1a7"
+        },
+        "e6a2": {
+         "reply": "@a1a7"
+        },
+        "e6f7": {
+         "reply": "@a1a7"
+        },
+        "e6g8": {
+         "reply": "@c7a7"
+        },
+        "e6d7": {
+         "reply": "d8d7"
+        },
+        "e6c8": {
+         "reply": "d8e7"
+        },
+        "c5c4": {
+         "reply": "@a1a7"
+        },
+        "c5c3": {
+         "reply": "@a1a7"
+        },
+        "c5c2": {
+         "reply": "@a1a7"
+        },
+        "c5c1": {
+         "reply": "@a1a7"
+        },
+        "c5c6": {
+         "reply": "@a1a7"
+        },
+        "c5c7": {
+         "reply": "d8c7"
+        },
+        "c5d5": {
+         "reply": "@c7a7"
+        },
+        "c5e5": {
+         "reply": "@a1a7"
+        },
+        "c5b5": {
+         "reply": "@a1a7"
+        },
+        "c5a5": {
+         "reply": "@a1a7"
+        },
+        "f5f6": {
+         "reply": "@a1a7"
+        },
+        "f5g6": {
+         "reply": "@a1a7"
+        },
+        "f5e5": {
+         "reply": "@a1a7"
+        },
+        "f5g5": {
+         "reply": "@a1a7"
+        },
+        "f5e4": {
+         "reply": "@a1a7"
+        },
+        "f5f4": {
+         "reply": "@a1a7"
+        },
+        "f5g4": {
+         "reply": "@a1a7"
+        },
+        "@a5a7": {
+         "reply": "@a1a5"
+        },
+        "@a3a7": {
+         "reply": "@a1a3"
+        },
+        "@a1a7": {
+         "reply": "@c1a1"
+        },
+        "@c7a7": {
+         "reply": "@c1c7"
+        },
+        "@e7a7": {
+         "reply": "@g7e7"
+        },
+        "@g7a7": {
+         "reply": "@g1g7"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "e6e5": {
+      "reply": "@a7e7"
+     },
+     "e6e4": {
+      "reply": "@a7e7"
+     },
+     "e6e3": {
+      "reply": "@a7e7"
+     },
+     "e6e2": {
+      "reply": "@a7e7"
+     },
+     "e6e1": {
+      "reply": "@a7e7"
+     },
+     "e6f6": {
+      "reply": "@a7e7"
+     },
+     "e6g6": {
+      "reply": "@a7e7"
+     },
+     "e6h6": {
+      "reply": "@a7e7"
+     },
+     "e6d6": {
+      "reply": "@c7e7"
+     },
+     "e6c6": {
+      "reply": "b7a7"
+     },
+     "e6b6": {
+      "reply": "b7b6"
+     },
+     "e6a6": {
+      "reply": "b7a6"
+     },
+     "e6d5": {
+      "reply": "b7a6"
+     },
+     "e6c4": {
+      "reply": "@a7e7"
+     },
+     "e6b3": {
+      "reply": "@a7e7"
+     },
+     "e6a2": {
+      "reply": "@a7e7"
+     },
+     "e6d7": {
+      "reply": "@c7e7"
+     },
+     "e6c8": {
+      "reply": "@c7e7"
+     },
+     "c5c4": {
+      "reply": "@c7e7"
+     },
+     "c5c3": {
+      "reply": "@c7e7"
+     },
+     "c5c2": {
+      "reply": "@c7e7"
+     },
+     "c5c1": {
+      "reply": "@c7e7"
+     },
+     "c5c6": {
+      "reply": "@c7e7"
+     },
+     "c5c7": {
+      "reply": "b7c7"
+     },
+     "c5c8": {
+      "reply": "@c7e7"
+     },
+     "c5d5": {
+      "reply": "@c7e7"
+     },
+     "c5e5": {
+      "reply": "@c7e7"
+     },
+     "c5b5": {
+      "reply": "b7a7"
+     },
+     "c5a5": {
+      "reply": "@c7e7"
+     },
+     "f5f6": {
+      "reply": "@c7e7"
+     },
+     "f5g6": {
+      "reply": "@c7e7"
+     },
+     "f5e5": {
+      "reply": "@c7e7"
+     },
+     "f5g5": {
+      "reply": "@c7e7"
+     },
+     "f5e4": {
+      "reply": "@c7e7"
+     },
+     "f5f4": {
+      "reply": "@c7e7"
+     },
+     "f5g4": {
+      "reply": "@c7e7"
+     },
+     "@e5e7": {
+      "reply": "@c5e5"
+     },
+     "@e3e7": {
+      "reply": "@a3e3"
+     },
+     "@e1e7": {
+      "reply": "@a1e1"
+     },
+     "@g7e7": {
+      "reply": "@g1g7"
+     },
+     "@c7e7": {
+      "wins": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "kidnapped",
+   "collection": "board-attack",
+   "title": "Kidnapped",
+   "fen": "8/8/3P4/8/8/3k1q2/2**4/2**2K1 b - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Your push carries White's king from g1 to e1, right in front of your king. Whatever White does, Qe2 is mate, with your king guarding the queen.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "push"
+   ],
+   "line": [
+    "@g1c1",
+    "@g3g1",
+    "f3e2"
+   ],
+   "tree": {
+    "ok": {
+     "@g1c1": {
+      "reply": "@g3g1",
+      "next": {
+       "ok": {
+        "f3e2": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d3c4": {
+         "reply": "@a3g3"
+        },
+        "d3d4": {
+         "reply": "@a3g3"
+        },
+        "d3e4": {
+         "reply": "@a3g3"
+        },
+        "d3c3": {
+         "reply": "@a3g3"
+        },
+        "d3e3": {
+         "reply": "@a3g3"
+        },
+        "d3c2": {
+         "reply": "@a3g3"
+        },
+        "f3f2": {
+         "reply": "e1f2"
+        },
+        "f3f1": {
+         "reply": "e1f1"
+        },
+        "f3f4": {
+         "reply": "@g1g3"
+        },
+        "f3f5": {
+         "reply": "@a3g3"
+        },
+        "f3f6": {
+         "reply": "@a3g3"
+        },
+        "f3f7": {
+         "reply": "@a3g3"
+        },
+        "f3f8": {
+         "reply": "@a3g3"
+        },
+        "f3e3": {
+         "reply": "e1d1"
+        },
+        "f3g2": {
+         "reply": "@a3g3"
+        },
+        "f3h1": {
+         "reply": "@g1g3"
+        },
+        "f3d1": {
+         "reply": "e1d1"
+        },
+        "f3e4": {
+         "reply": "@a3g3"
+        },
+        "f3d5": {
+         "reply": "@a3g3"
+        },
+        "f3c6": {
+         "reply": "@a3g3"
+        },
+        "f3b7": {
+         "reply": "@a3g3"
+        },
+        "f3a8": {
+         "reply": "@a3g3"
+        },
+        "@g5g3": {
+         "reply": "@a5g5"
+        },
+        "@g7g3": {
+         "reply": "@a7g7"
+        },
+        "@e3g3": {
+         "reply": "@a3e3"
+        },
+        "@c3g3": {
+         "reply": "@a3c3"
+        },
+        "@a3g3": {
+         "reply": "@a1a3"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "d3c4": {
+      "reply": "@a1c1"
+     },
+     "d3d4": {
+      "reply": "@a1c1"
+     },
+     "d3e4": {
+      "reply": "@a1c1"
+     },
+     "d3c3": {
+      "reply": "@a1c1"
+     },
+     "d3e3": {
+      "reply": "@a1c1"
+     },
+     "d3e2": {
+      "reply": "@a1c1"
+     },
+     "f3f2": {
+      "reply": "g1f2"
+     },
+     "f3f1": {
+      "reply": "g1f1"
+     },
+     "f3f4": {
+      "reply": "@a1c1"
+     },
+     "f3f5": {
+      "reply": "@a1c1"
+     },
+     "f3f6": {
+      "reply": "@a1c1"
+     },
+     "f3f7": {
+      "reply": "@a1c1"
+     },
+     "f3f8": {
+      "reply": "@a1c1"
+     },
+     "f3g3": {
+      "reply": "g1f1"
+     },
+     "f3h3": {
+      "reply": "@a1c1"
+     },
+     "f3e3": {
+      "reply": "@e1c1"
+     },
+     "f3g2": {
+      "reply": "g1g2"
+     },
+     "f3h1": {
+      "reply": "g1h1"
+     },
+     "f3e2": {
+      "reply": "@a1c1"
+     },
+     "f3g4": {
+      "reply": "g1f1"
+     },
+     "f3h5": {
+      "reply": "@a1c1"
+     },
+     "f3e4": {
+      "reply": "@a1c1"
+     },
+     "f3d5": {
+      "reply": "@a1c1"
+     },
+     "f3c6": {
+      "reply": "@a1c1"
+     },
+     "f3b7": {
+      "reply": "@a1c1"
+     },
+     "f3a8": {
+      "reply": "@a1c1"
+     },
+     "@c3c1": {
+      "reply": "@a3c3"
+     },
+     "@c5c1": {
+      "reply": "@a5c5"
+     },
+     "@c7c1": {
+      "reply": "@a7c7"
+     },
+     "@e1c1": {
+      "reply": "d6d7"
+     },
+     "@a1c1": {
+      "reply": "@a3a1"
+     }
+    }
+   }
+  },
+  {
+   "id": "knight-first",
+   "collection": "board-attack",
+   "title": "Knight first",
+   "fen": "8/8/6N1/7k/6**/6**/7Q/7K w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Ne5 isn't check, but it covers g4. Black's king steps to h6, and then a slide carries it down to h4, into your queen's file, with the knight covering its way out.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "g6e5",
+    "h5h6",
+    "@g5g3"
+   ],
+   "tree": {
+    "ok": {
+     "g6e5": {
+      "reply": "h5h6",
+      "next": {
+       "ok": {
+        "@g5g3": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "e5f3": {
+         "reply": "@a3g3"
+        },
+        "e5g6": {
+         "reply": "h6g6"
+        },
+        "e5f7": {
+         "reply": "h6g6"
+        },
+        "e5c4": {
+         "reply": "h6g5"
+        },
+        "e5d3": {
+         "reply": "h6g5"
+        },
+        "e5c6": {
+         "reply": "h6g5"
+        },
+        "e5d7": {
+         "reply": "h6g5"
+        },
+        "h2g2": {
+         "reply": "@a3g3"
+        },
+        "h2f2": {
+         "reply": "@a3g3"
+        },
+        "h2e2": {
+         "reply": "@a3g3"
+        },
+        "h2d2": {
+         "reply": "@e3g3"
+        },
+        "h2c2": {
+         "reply": "@a3g3"
+        },
+        "h2b2": {
+         "reply": "@a3g3"
+        },
+        "h2a2": {
+         "reply": "@a3g3"
+        },
+        "h2g1": {
+         "reply": "@a3g3"
+        },
+        "h1g2": {
+         "reply": "h6g5"
+        },
+        "h1g1": {
+         "reply": "h6g5"
+        },
+        "@g1g3": {
+         "reply": "h6g7"
+        },
+        "@g7g3": {
+         "reply": "h4g5"
+        },
+        "@e3g3": {
+         "reply": "h6g5"
+        },
+        "@c3g3": {
+         "reply": "h6g5"
+        },
+        "@a3g3": {
+         "reply": "h6g5"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "g6h8": {
+      "reply": "h5g5"
+     },
+     "g6f4": {
+      "reply": "@a3g3"
+     },
+     "g6e7": {
+      "reply": "h5h6"
+     },
+     "g6f8": {
+      "reply": "h5g5"
+     },
+     "h2g2": {
+      "reply": "h5g6"
+     },
+     "h2f2": {
+      "reply": "h5g6"
+     },
+     "h2e2": {
+      "reply": "h5g6"
+     },
+     "h2d2": {
+      "reply": "h5g6"
+     },
+     "h2c2": {
+      "reply": "@a3g3"
+     },
+     "h2b2": {
+      "reply": "h5g6"
+     },
+     "h2a2": {
+      "reply": "h5g6"
+     },
+     "h2g1": {
+      "reply": "h5g6"
+     },
+     "h1g2": {
+      "reply": "h5g6"
+     },
+     "h1g1": {
+      "reply": "h5g6"
+     },
+     "@g1g3": {
+      "reply": "h5g6"
+     },
+     "@g5g3": {
+      "reply": "h3g4"
+     },
+     "@g7g3": {
+      "reply": "h3g4"
+     },
+     "@e3g3": {
+      "reply": "h5g6"
+     },
+     "@c3g3": {
+      "reply": "h5g6"
+     },
+     "@a3g3": {
+      "reply": "h5g6"
+     }
+    }
+   }
+  },
+  {
+   "id": "behind-the-wall",
+   "collection": "rule-tricks",
+   "title": "Behind the wall",
+   "fen": "1k6/p7/2K1**R1/4**2/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Rg8 isn't check: the gap blocks the back rank. Black's best is to slide the empty e7 block down, which keeps the gap in the way. But then you slide your rook's block left: the rook lands on e8, and it's mate.",
+   "tags": [
+    "ko-lock",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "g6g8",
+    "@e7e5",
+    "@g7e7"
+   ],
+   "tree": {
+    "ok": {
+     "g6g8": {
+      "reply": "@e7e5",
+      "next": {
+       "ok": {
+        "@g7e7": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "g8g7": {
+         "reply": "@a7e7"
+        },
+        "g8g6": {
+         "reply": "@a7e7"
+        },
+        "g8g5": {
+         "reply": "@a7e7"
+        },
+        "g8g4": {
+         "reply": "@a7e7"
+        },
+        "g8g3": {
+         "reply": "@a7e7"
+        },
+        "g8g2": {
+         "reply": "@a7e7"
+        },
+        "g8g1": {
+         "reply": "@a7e7"
+        },
+        "g8h8": {
+         "reply": "@c7e7"
+        },
+        "c6d7": {
+         "reply": "@c7e7"
+        },
+        "c6d6": {
+         "reply": "@c7e7"
+        },
+        "c6b5": {
+         "reply": "a7a6"
+        },
+        "c6c5": {
+         "reply": "@c7e7"
+        },
+        "c6d5": {
+         "reply": "@c7e7"
+        },
+        "@c7e7": {
+         "reply": "a7a5"
+        },
+        "@a7e7": {
+         "reply": "d8e7"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "c6d7": {
+      "reply": "@a5e5"
+     },
+     "c6d6": {
+      "reply": "@a5e5"
+     },
+     "c6b5": {
+      "reply": "a7a6"
+     },
+     "c6c5": {
+      "reply": "@a5e5"
+     },
+     "c6d5": {
+      "reply": "@a5e5"
+     },
+     "g6g5": {
+      "reply": "@a5e5"
+     },
+     "g6g4": {
+      "reply": "@a5e5"
+     },
+     "g6g3": {
+      "reply": "@a5e5"
+     },
+     "g6g2": {
+      "reply": "@a5e5"
+     },
+     "g6g1": {
+      "reply": "@a5e5"
+     },
+     "g6g7": {
+      "reply": "@a5e5"
+     },
+     "g6h6": {
+      "reply": "@a5e5"
+     },
+     "@e3e5": {
+      "reply": "@c3e3"
+     },
+     "@e1e5": {
+      "reply": "@c1e1"
+     },
+     "@e7e5": {
+      "reply": "@a7e7"
+     },
+     "@g5e5": {
+      "reply": "@g7g5"
+     },
+     "@c5e5": {
+      "reply": "@a5c5"
+     },
+     "@a5e5": {
+      "reply": "@a1a5"
+     }
+    }
+   }
+  },
+  {
+   "id": "two-steps-to-a-queen",
+   "collection": "rule-tricks",
+   "title": "Two steps to a queen",
+   "fen": "1k2**2/4**2/3P4/3Q4/8/7K/8/8 w - - d6 - 0 1",
+   "goal": "mate 2",
+   "note": "Your pawn on d6 has never moved (it was slid there), so it may still step two squares: straight to d8, where it becomes a queen with check. Black's king has to step to a7, and your other queen comes from d5 to a8: mate.",
+   "tags": [
+    "ko-lock",
+    "surprise-double-step"
+   ],
+   "line": [
+    "d6d8q",
+    "b8a7",
+    "d5a8"
+   ],
+   "tree": {
+    "ok": {
+     "d6d8q": {
+      "reply": "b8a7",
+      "next": {
+       "ok": {
+        "d5a8": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d8d7": {
+         "reply": "@c7e7"
+        },
+        "d8d6": {
+         "reply": "@c7e7"
+        },
+        "d8c8": {
+         "reply": "@a7e7"
+        },
+        "d8b8": {
+         "reply": "a7b8"
+        },
+        "d8a8": {
+         "reply": "a7b6"
+        },
+        "d8c7": {
+         "reply": "@c7e7"
+        },
+        "d8b6": {
+         "reply": "a7b6"
+        },
+        "d8a5": {
+         "reply": "a7b8"
+        },
+        "d5d4": {
+         "reply": "@a7e7"
+        },
+        "d5d3": {
+         "reply": "@a7e7"
+        },
+        "d5d2": {
+         "reply": "@a7e7"
+        },
+        "d5d1": {
+         "reply": "@a7e7"
+        },
+        "d5d6": {
+         "reply": "@c7e7"
+        },
+        "d5d7": {
+         "reply": "@c7e7"
+        },
+        "d5e5": {
+         "reply": "@c7e7"
+        },
+        "d5f5": {
+         "reply": "@a7e7"
+        },
+        "d5g5": {
+         "reply": "@a7e7"
+        },
+        "d5h5": {
+         "reply": "@a7e7"
+        },
+        "d5c5": {
+         "reply": "a7a6"
+        },
+        "d5b5": {
+         "reply": "@a7e7"
+        },
+        "d5a5": {
+         "reply": "a7b7"
+        },
+        "d5e4": {
+         "reply": "@a7e7"
+        },
+        "d5f3": {
+         "reply": "@a7e7"
+        },
+        "d5g2": {
+         "reply": "@a7e7"
+        },
+        "d5h1": {
+         "reply": "@a7e7"
+        },
+        "d5c4": {
+         "reply": "@c7e7"
+        },
+        "d5b3": {
+         "reply": "@a7e7"
+        },
+        "d5a2": {
+         "reply": "@a7e7"
+        },
+        "d5e6": {
+         "reply": "@a7e7"
+        },
+        "d5c6": {
+         "reply": "@c7e7"
+        },
+        "d5b7": {
+         "reply": "a7b7"
+        },
+        "h3g4": {
+         "reply": "@a7e7"
+        },
+        "h3h4": {
+         "reply": "@a7e7"
+        },
+        "h3g3": {
+         "reply": "@a7e7"
+        },
+        "h3g2": {
+         "reply": "@a7e7"
+        },
+        "h3h2": {
+         "reply": "@a7e7"
+        },
+        "@e5e7": {
+         "reply": "@a5e5"
+        },
+        "@e3e7": {
+         "reply": "@a3e3"
+        },
+        "@e1e7": {
+         "reply": "@a1e1"
+        },
+        "@g7e7": {
+         "reply": "@g1g7"
+        },
+        "@c7e7": {
+         "reply": "@a7c7"
+        },
+        "@a7e7": {
+         "reply": "@a1a7"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "d6d7": {
+      "reply": "@c7e7"
+     },
+     "d6d8r": {
+      "reply": "b8a7"
+     },
+     "d6d8b": {
+      "reply": "@c7e7"
+     },
+     "d6d8n": {
+      "reply": "@c7e7"
+     },
+     "d5d4": {
+      "reply": "@a7e7"
+     },
+     "d5d3": {
+      "reply": "@a7e7"
+     },
+     "d5d2": {
+      "reply": "@a7e7"
+     },
+     "d5d1": {
+      "reply": "@a7e7"
+     },
+     "d5e5": {
+      "reply": "@a7e7"
+     },
+     "d5f5": {
+      "reply": "@a7e7"
+     },
+     "d5g5": {
+      "reply": "@c7e7"
+     },
+     "d5h5": {
+      "reply": "@a7e7"
+     },
+     "d5c5": {
+      "reply": "@a7e7"
+     },
+     "d5b5": {
+      "reply": "@a7e7"
+     },
+     "d5a5": {
+      "reply": "@c7e7"
+     },
+     "d5e4": {
+      "reply": "@a7e7"
+     },
+     "d5f3": {
+      "reply": "@a7e7"
+     },
+     "d5g2": {
+      "reply": "@a7e7"
+     },
+     "d5h1": {
+      "reply": "@a7e7"
+     },
+     "d5c4": {
+      "reply": "@a7e7"
+     },
+     "d5b3": {
+      "reply": "@a7e7"
+     },
+     "d5a2": {
+      "reply": "@a7e7"
+     },
+     "d5e6": {
+      "reply": "@a7e7"
+     },
+     "d5c6": {
+      "reply": "@a7e7"
+     },
+     "d5b7": {
+      "reply": "b8b7"
+     },
+     "d5a8": {
+      "reply": "b8a8"
+     },
+     "h3g4": {
+      "reply": "@a7e7"
+     },
+     "h3h4": {
+      "reply": "@a7e7"
+     },
+     "h3g3": {
+      "reply": "@a7e7"
+     },
+     "h3g2": {
+      "reply": "@a7e7"
+     },
+     "h3h2": {
+      "reply": "@a7e7"
+     },
+     "@e5e7": {
+      "reply": "@a5e5"
+     },
+     "@e3e7": {
+      "reply": "@a3e3"
+     },
+     "@e1e7": {
+      "reply": "@a1e1"
+     },
+     "@g7e7": {
+      "reply": "@g1g7"
+     },
+     "@c7e7": {
+      "reply": "@a7c7"
+     },
+     "@a7e7": {
+      "reply": "@a1a7"
+     }
+    }
+   }
+  },
+  {
+   "id": "between-the-rooks",
+   "collection": "rule-tricks",
+   "title": "Between the rooks",
+   "fen": "3R**2/1R2**2/8/k7/8/7K/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Ra8 is check down the a-file. Black's only way out is to push the 7th-rank row right, which carries both your rooks away with it. Then slide Black's king up to a7, between them: mate.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "slide"
+   ],
+   "line": [
+    "d8a8",
+    "@a7e7",
+    "@a5a7"
+   ],
+   "tree": {
+    "ok": {
+     "d8a8": {
+      "reply": "@a7e7",
+      "next": {
+       "ok": {
+        "@a5a7": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "c8c7": {
+         "reply": "a5a4"
+        },
+        "c8c6": {
+         "reply": "@c7a7"
+        },
+        "c8c5": {
+         "reply": "a5a4"
+        },
+        "c8c4": {
+         "reply": "@c7a7"
+        },
+        "c8c3": {
+         "reply": "@c7a7"
+        },
+        "c8c2": {
+         "reply": "@c7a7"
+        },
+        "c8c1": {
+         "reply": "@c7a7"
+        },
+        "c8d8": {
+         "reply": "@c7a7"
+        },
+        "c8e8": {
+         "reply": "@c7a7"
+        },
+        "c8f8": {
+         "reply": "@c7a7"
+        },
+        "c8g8": {
+         "reply": "@c7a7"
+        },
+        "c8h8": {
+         "reply": "@c7a7"
+        },
+        "d7d6": {
+         "reply": "@a1a7"
+        },
+        "d7d5": {
+         "reply": "@a1a7"
+        },
+        "d7d4": {
+         "reply": "@a1a7"
+        },
+        "d7d3": {
+         "reply": "@a1a7"
+        },
+        "d7d2": {
+         "reply": "@a1a7"
+        },
+        "d7d1": {
+         "reply": "@a1a7"
+        },
+        "d7d8": {
+         "reply": "@a1a7"
+        },
+        "d7e7": {
+         "reply": "a5a4"
+        },
+        "d7f7": {
+         "reply": "a5a4"
+        },
+        "d7g7": {
+         "reply": "a5a4"
+        },
+        "d7h7": {
+         "reply": "a5a4"
+        },
+        "d7c7": {
+         "reply": "a5a4"
+        },
+        "h3g4": {
+         "reply": "a5a4"
+        },
+        "h3h4": {
+         "reply": "a5a4"
+        },
+        "h3g3": {
+         "reply": "a5a4"
+        },
+        "h3g2": {
+         "reply": "a5a4"
+        },
+        "h3h2": {
+         "reply": "a5a4"
+        },
+        "@a3a7": {
+         "reply": "a7a6"
+        },
+        "@a1a7": {
+         "reply": "a7a6"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "d8d7": {
+      "reply": "@a7e7"
+     },
+     "d8d6": {
+      "reply": "@a7e7"
+     },
+     "d8d5": {
+      "reply": "a5a4"
+     },
+     "d8d4": {
+      "reply": "@a7e7"
+     },
+     "d8d3": {
+      "reply": "@a7e7"
+     },
+     "d8d2": {
+      "reply": "@a7e7"
+     },
+     "d8d1": {
+      "reply": "@a7e7"
+     },
+     "d8c8": {
+      "reply": "@c7e7"
+     },
+     "d8b8": {
+      "reply": "@c7e7"
+     },
+     "b7b6": {
+      "reply": "a5b6"
+     },
+     "b7b5": {
+      "reply": "a5b5"
+     },
+     "b7b4": {
+      "reply": "a5b4"
+     },
+     "b7b3": {
+      "reply": "@a7e7"
+     },
+     "b7b2": {
+      "reply": "@a7e7"
+     },
+     "b7b1": {
+      "reply": "@a7e7"
+     },
+     "b7b8": {
+      "reply": "@a7e7"
+     },
+     "b7c7": {
+      "reply": "@c7e7"
+     },
+     "b7d7": {
+      "reply": "@c7e7"
+     },
+     "b7a7": {
+      "reply": "a5b4"
+     },
+     "h3g4": {
+      "reply": "@c7e7"
+     },
+     "h3h4": {
+      "reply": "@c7e7"
+     },
+     "h3g3": {
+      "reply": "@c7e7"
+     },
+     "h3g2": {
+      "reply": "@c7e7"
+     },
+     "h3h2": {
+      "reply": "@c7e7"
+     },
+     "@e5e7": {
+      "reply": "@a5e5"
+     },
+     "@e3e7": {
+      "reply": "@a3e3"
+     },
+     "@e1e7": {
+      "reply": "@a1e1"
+     },
+     "@g7e7": {
+      "reply": "@g5g7"
+     },
+     "@c7e7": {
+      "reply": "@c5c7"
+     },
+     "@a7e7": {
+      "reply": "a5a4"
+     }
+    }
+   }
+  },
+  {
+   "id": "castle-up-the-file",
+   "collection": "rule-tricks",
+   "title": "Castle up the file",
+   "fen": "8/7k/8/4P2K/5Q2/8/**5R/**6 w H2 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Qf7 boxes Black's king in: its only move is Kh8. Your king on h5 and rook on h2 have never moved, so they may castle down the h-file: the king goes to h3, the rook jumps to h4, and it checks all the way up to h8.",
+   "tags": [
+    "odd-castling"
+   ],
+   "line": [
+    "f4f7",
+    "h7h8",
+    "h5h3"
+   ],
+   "tree": {
+    "ok": {
+     "f4f7": {
+      "reply": "h7h8",
+      "next": {
+       "ok": {
+        "h5h3": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "f7f6": {
+         "reply": "h8g8"
+        },
+        "f7f5": {
+         "reply": "@a3a1"
+        },
+        "f7f4": {
+         "reply": "@a3a1"
+        },
+        "f7f3": {
+         "reply": "@a3a1"
+        },
+        "f7f2": {
+         "reply": "@a3a1"
+        },
+        "f7f1": {
+         "reply": "@a3a1"
+        },
+        "f7f8": {
+         "reply": "h8h7"
+        },
+        "f7g7": {
+         "reply": "h8g7"
+        },
+        "f7h7": {
+         "reply": "h8h7"
+        },
+        "f7e7": {
+         "reply": "@a3a1"
+        },
+        "f7d7": {
+         "reply": "@a3a1"
+        },
+        "f7c7": {
+         "reply": "@a3a1"
+        },
+        "f7b7": {
+         "reply": "@a3a1"
+        },
+        "f7a7": {
+         "reply": "@a3a1"
+        },
+        "f7g6": {
+         "reply": "@a3a1"
+        },
+        "f7e6": {
+         "reply": "@a3a1"
+        },
+        "f7d5": {
+         "reply": "@a3a1"
+        },
+        "f7c4": {
+         "reply": "@a3a1"
+        },
+        "f7b3": {
+         "reply": "@a3a1"
+        },
+        "f7g8": {
+         "reply": "h8g8"
+        },
+        "f7e8": {
+         "reply": "h8g7"
+        },
+        "e5e6": {
+         "reply": "@a3a1"
+        },
+        "h5g6": {
+         "reply": "@g1a1"
+        },
+        "h5h6": {
+         "reply": "@a3a1"
+        },
+        "h5g5": {
+         "reply": "@g1a1"
+        },
+        "h5g4": {
+         "reply": "@g1a1"
+        },
+        "h5h4": {
+         "reply": "@a3a1"
+        },
+        "h2h1": {
+         "reply": "@a3a1"
+        },
+        "h2h3": {
+         "reply": "@a3a1"
+        },
+        "h2h4": {
+         "reply": "@a3a1"
+        },
+        "h2g2": {
+         "reply": "@a3a1"
+        },
+        "h2f2": {
+         "reply": "@a3a1"
+        },
+        "h2e2": {
+         "reply": "@a3a1"
+        },
+        "h2d2": {
+         "reply": "@a3a1"
+        },
+        "h2c2": {
+         "reply": "@a3a1"
+        },
+        "@a3a1": {
+         "reply": "@a5a3"
+        },
+        "@a5a1": {
+         "reply": "@a7a5"
+        },
+        "@a7a1": {
+         "reply": "@c7a7"
+        },
+        "@c1a1": {
+         "reply": "@c3c1"
+        },
+        "@e1a1": {
+         "reply": "@e3e1"
+        },
+        "@g1a1": {
+         "reply": "@g3g1"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "e5e6": {
+      "reply": "@a3a1"
+     },
+     "h5g5": {
+      "reply": "@g1a1"
+     },
+     "h5g4": {
+      "reply": "@g1a1"
+     },
+     "h5h4": {
+      "reply": "@a3a1"
+     },
+     "h5h3": {
+      "wins": 3
+     },
+     "f4f3": {
+      "reply": "@a3a1"
+     },
+     "f4f2": {
+      "reply": "@a3a1"
+     },
+     "f4f1": {
+      "reply": "@a3a1"
+     },
+     "f4f5": {
+      "reply": "h7g7"
+     },
+     "f4f6": {
+      "reply": "@a3a1"
+     },
+     "f4f8": {
+      "reply": "@a3a1"
+     },
+     "f4g4": {
+      "reply": "@a5a1"
+     },
+     "f4h4": {
+      "reply": "@a3a1"
+     },
+     "f4e4": {
+      "reply": "h7g7"
+     },
+     "f4d4": {
+      "reply": "@a3a1"
+     },
+     "f4c4": {
+      "reply": "@a3a1"
+     },
+     "f4b4": {
+      "reply": "@a3a1"
+     },
+     "f4a4": {
+      "reply": "@a3a1"
+     },
+     "f4g3": {
+      "reply": "@a3a1"
+     },
+     "f4e3": {
+      "reply": "@a3a1"
+     },
+     "f4d2": {
+      "reply": "@a3a1"
+     },
+     "f4c1": {
+      "reply": "@a3a1"
+     },
+     "f4g5": {
+      "reply": "@a3a1"
+     },
+     "f4h6": {
+      "wins": 3
+     },
+     "h2h1": {
+      "reply": "@a3a1"
+     },
+     "h2h3": {
+      "reply": "@a3a1"
+     },
+     "h2h4": {
+      "reply": "@a3a1"
+     },
+     "h2g2": {
+      "reply": "@a5a1"
+     },
+     "h2f2": {
+      "reply": "@a3a1"
+     },
+     "h2e2": {
+      "reply": "@a3a1"
+     },
+     "h2d2": {
+      "reply": "@a3a1"
+     },
+     "h2c2": {
+      "reply": "@a3a1"
+     },
+     "@a3a1": {
+      "reply": "@a5a3"
+     },
+     "@a5a1": {
+      "reply": "@a7a5"
+     },
+     "@a7a1": {
+      "reply": "@c7a7"
+     },
+     "@c1a1": {
+      "reply": "@c3c1"
+     },
+     "@e1a1": {
+      "reply": "@e3e1"
+     },
+     "@g1a1": {
+      "reply": "@g3g1"
+     }
+    }
+   }
+  },
+  {
+   "id": "castle-first",
+   "collection": "rule-tricks",
+   "title": "Castle first",
+   "fen": "2R2K1k/5R2/4**2/4**2/8/7p/8/8 w C8 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Castling along the back rank puts your rook on e8 with check. Black's only defence is to slide your rooks down out of the way. Then slide Black's corner block left: the king lands on f8, in your other rook's file, and your king and rook cover the rest.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "odd-castling",
+    "slide"
+   ],
+   "line": [
+    "f8d8",
+    "@e7e5",
+    "@g7e7"
+   ],
+   "tree": {
+    "ok": {
+     "f8d8": {
+      "reply": "@e7e5",
+      "next": {
+       "ok": {
+        "@g7e7": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d8c8": {
+         "reply": "@a7e7"
+        },
+        "d8c7": {
+         "reply": "@a7e7"
+        },
+        "d8d7": {
+         "reply": "@a7e7"
+        },
+        "e6e5": {
+         "reply": "@a7e7"
+        },
+        "e6e4": {
+         "reply": "@a7e7"
+        },
+        "e6e3": {
+         "reply": "@a7e7"
+        },
+        "e6e2": {
+         "reply": "@a7e7"
+        },
+        "e6e1": {
+         "reply": "@a7e7"
+        },
+        "e6f6": {
+         "reply": "@a7e7"
+        },
+        "e6g6": {
+         "reply": "@a7e7"
+        },
+        "e6h6": {
+         "reply": "h8g7"
+        },
+        "e6d6": {
+         "reply": "@a7e7"
+        },
+        "e6c6": {
+         "reply": "@a7e7"
+        },
+        "e6b6": {
+         "reply": "@a7e7"
+        },
+        "e6a6": {
+         "reply": "@a7e7"
+        },
+        "f5f4": {
+         "reply": "@a7e7"
+        },
+        "f5f3": {
+         "reply": "@a7e7"
+        },
+        "f5f2": {
+         "reply": "@a7e7"
+        },
+        "f5f1": {
+         "reply": "@a7e7"
+        },
+        "f5f6": {
+         "reply": "@a7e7"
+        },
+        "f5g5": {
+         "reply": "@a7e7"
+        },
+        "f5h5": {
+         "reply": "@g7e7"
+        },
+        "f5e5": {
+         "reply": "@a7e7"
+        },
+        "f5d5": {
+         "reply": "@a7e7"
+        },
+        "f5c5": {
+         "reply": "@a7e7"
+        },
+        "f5b5": {
+         "reply": "@a7e7"
+        },
+        "f5a5": {
+         "reply": "@a7e7"
+        },
+        "@c7e7": {
+         "reply": "@a7c7"
+        },
+        "@a7e7": {
+         "reply": "@a1a7"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "c8c7": {
+      "reply": "@e7e5"
+     },
+     "c8c6": {
+      "reply": "@a5e5"
+     },
+     "c8c5": {
+      "reply": "@a5e5"
+     },
+     "c8c4": {
+      "reply": "@a5e5"
+     },
+     "c8c3": {
+      "reply": "@a5e5"
+     },
+     "c8c2": {
+      "reply": "@a5e5"
+     },
+     "c8c1": {
+      "reply": "@a5e5"
+     },
+     "c8d8": {
+      "reply": "@c5e5"
+     },
+     "c8e8": {
+      "reply": "@e1e5"
+     },
+     "c8b8": {
+      "reply": "@a5e5"
+     },
+     "c8a8": {
+      "reply": "@a5e5"
+     },
+     "f8e8": {
+      "reply": "@c5e5"
+     },
+     "f8e7": {
+      "reply": "@e7e5"
+     },
+     "f7g7": {
+      "reply": "@c5e5"
+     },
+     "f7h7": {
+      "reply": "h8h7"
+     },
+     "f7e7": {
+      "reply": "@e1e5"
+     },
+     "f7d7": {
+      "reply": "@e1e5"
+     },
+     "f7c7": {
+      "reply": "@e1e5"
+     },
+     "f7b7": {
+      "reply": "@e1e5"
+     },
+     "f7a7": {
+      "reply": "@e1e5"
+     },
+     "@e3e5": {
+      "reply": "@e1e3"
+     },
+     "@e1e5": {
+      "reply": "@g1e1"
+     },
+     "@e7e5": {
+      "wins": 3
+     },
+     "@g5e5": {
+      "reply": "@g1g5"
+     },
+     "@c5e5": {
+      "wins": 3
+     },
+     "@a5e5": {
+      "wins": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "send-the-queen-away",
+   "collection": "defence",
+   "title": "Send the queen away",
+   "fen": "7k/5Q2/6K1/8/4**2/4**2/8/8 b - - - - 0 1",
+   "goal": "survive 1",
+   "note": "White threatens mate around your king. Your push moves the whole e-column down, and White's queen rides with it from f7 to f5, too far away to mate.",
+   "tags": [
+    "push"
+   ],
+   "line": [
+    "@e7e3"
+   ],
+   "tree": {
+    "ok": {
+     "@e7e3": {
+      "safe": true
+     }
+    },
+    "wrong": {
+     "@e1e3": {
+      "reply": "f7f8",
+      "mateIn": 1
+     },
+     "@e5e3": {
+      "reply": "f7f8",
+      "mateIn": 1
+     },
+     "@g3e3": {
+      "reply": "f7g7",
+      "mateIn": 1
+     },
+     "@c3e3": {
+      "reply": "f7e8",
+      "mateIn": 1
+     },
+     "@a3e3": {
+      "reply": "f7e8",
+      "mateIn": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "move-the-helper",
+   "collection": "defence",
+   "title": "Move the helper",
+   "fen": "8/8/2**P3/2**4/p7/3kp3/6q1/4K3 w - - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black's queen threatens to mate on e2 or d2, guarded by Black's king. Your slide carries that king from d3 to d5, too far away to help, and no mate is left.",
+   "tags": [
+    "kidnap",
+    "slide"
+   ],
+   "line": [
+    "@c3c5"
+   ],
+   "tree": {
+    "ok": {
+     "@c3c5": {
+      "safe": true
+     }
+    },
+    "wrong": {
+     "e6e7": {
+      "reply": "g2e2",
+      "mateIn": 1
+     },
+     "e1d1": {
+      "reply": "g2d2",
+      "mateIn": 1
+     },
+     "@c1c5": {
+      "reply": "g2f2",
+      "mateIn": 1
+     },
+     "@c7c5": {
+      "reply": "g2e2",
+      "mateIn": 1
+     },
+     "@e5c5": {
+      "reply": "g2e2",
+      "mateIn": 1
+     },
+     "@g5c5": {
+      "reply": "g2e2",
+      "mateIn": 1
+     },
+     "@a5c5": {
+      "reply": "g2e2",
+      "mateIn": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "build-a-wall",
+   "collection": "defence",
+   "title": "Build a wall",
+   "fen": "3k2r1/8/3P4/8/**6/**4q1/8/7K w g8 - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black threatens Qg2, mate, with the rook on g8 guarding the queen. Your push moves the gap onto the g-file, which cuts the rook off, and the queen alone can't mate.",
+   "tags": [
+    "push"
+   ],
+   "line": [
+    "@g3a3"
+   ],
+   "tree": {
+    "ok": {
+     "@g3a3": {
+      "safe": true
+     }
+    },
+    "wrong": {
+     "d6d7": {
+      "reply": "g3g1",
+      "mateIn": 1
+     },
+     "@a1a3": {
+      "reply": "g3g1",
+      "mateIn": 1
+     },
+     "@a5a3": {
+      "reply": "g3g1",
+      "mateIn": 1
+     },
+     "@a7a3": {
+      "reply": "g3g1",
+      "mateIn": 1
+     },
+     "@c3a3": {
+      "reply": "g3g1",
+      "mateIn": 1
+     },
+     "@e3a3": {
+      "reply": "g3g1",
+      "mateIn": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "knight-to-the-rescue",
+   "collection": "defence",
+   "title": "Knight to the rescue",
+   "fen": "4**2/P1k1**2/8/8/2r5/p7/P1q5/K7 w c4 - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black threatens Qb2, mate. A new queen on a8 wouldn't stop it, but a knight on a8 checks Black's king, and Black must deal with that first.",
+   "tags": [
+    "underpromotion"
+   ],
+   "line": [
+    "a7a8n"
+   ],
+   "tree": {
+    "ok": {
+     "a7a8n": {
+      "safe": true
+     }
+    },
+    "wrong": {
+     "a7a8q": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "a7a8r": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "a7a8b": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "@e5e7": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "@e3e7": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "@e1e7": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "@g7e7": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "@c7e7": {
+      "reply": "c2b2",
+      "mateIn": 1
+     },
+     "@a7e7": {
+      "reply": "c2b2",
+      "mateIn": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "the-big-push",
+   "collection": "defence",
+   "title": "The big push",
+   "fen": "4r3/4n1K1/8/4k2q/4**2/4**2/8/8 w e8 - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black's queen, knight and rook are closing in. One push drags Black's king, knight and rook down the e-file together, and the attack falls apart.",
+   "tags": [
+    "kidnap",
+    "push"
+   ],
+   "line": [
+    "@e7e3"
+   ],
+   "tree": {
+    "ok": {
+     "@e7e3": {
+      "safe": true
+     }
+    },
+    "wrong": {
+     "@e1e3": {
+      "reply": "e8g8",
+      "mateIn": 1
+     },
+     "@e5e3": {
+      "reply": "e8g8",
+      "mateIn": 1
+     },
+     "@g3e3": {
+      "reply": "e8g8",
+      "mateIn": 1
+     },
+     "@c3e3": {
+      "reply": "e7f5",
+      "mateIn": 1
+     },
+     "@a3e3": {
+      "reply": "e7f5",
+      "mateIn": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "castle-in-the-middle",
+   "collection": "chess-twists",
+   "title": "Castle in the middle",
+   "fen": "6**/1Q4**/8/k2K2R1/rp6/8/8/8 w G5 - - - 0 1",
+   "goal": "mate 1",
+   "note": "Your king on d5 and rook on g5 have never moved, so even in the middle of the board they may castle. The king goes to f5, the rook jumps to e5 and checks along the 5th rank, and your queen covers every square Black's king could reach.",
+   "tags": [
+    "odd-castling"
+   ],
+   "line": [
+    "d5f5"
+   ],
+   "tree": {
+    "ok": {
+     "d5f5": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "b7b6": {
+      "reply": "a5b6"
+     },
+     "b7b5": {
+      "reply": "a5b5"
+     },
+     "b7b4": {
+      "reply": "a4b4"
+     },
+     "b7b8": {
+      "reply": "@c7g7"
+     },
+     "b7c7": {
+      "reply": "@a7g7"
+     },
+     "b7d7": {
+      "reply": "@a7g7"
+     },
+     "b7e7": {
+      "reply": "@a7g7"
+     },
+     "b7f7": {
+      "reply": "@a7g7"
+     },
+     "b7a7": {
+      "wins": 3
+     },
+     "b7c6": {
+      "reply": "@a7g7"
+     },
+     "b7a6": {
+      "reply": "a5a6"
+     },
+     "b7c8": {
+      "reply": "@a7g7"
+     },
+     "b7a8": {
+      "reply": "@a7g7"
+     },
+     "d5c6": {
+      "wins": 2
+     },
+     "d5d6": {
+      "reply": "@g1g7"
+     },
+     "d5e6": {
+      "reply": "@g1g7"
+     },
+     "d5c5": {
+      "wins": 2
+     },
+     "d5e5": {
+      "reply": "@a7g7"
+     },
+     "d5c4": {
+      "wins": 2
+     },
+     "d5d4": {
+      "reply": "@g1g7"
+     },
+     "d5e4": {
+      "reply": "@g1g7"
+     },
+     "g5g4": {
+      "reply": "@a7g7"
+     },
+     "g5g3": {
+      "reply": "@a7g7"
+     },
+     "g5g2": {
+      "reply": "@a7g7"
+     },
+     "g5g1": {
+      "reply": "@a7g7"
+     },
+     "g5g6": {
+      "reply": "@a7g7"
+     },
+     "g5h5": {
+      "reply": "@a7g7"
+     },
+     "g5f5": {
+      "wins": 3
+     },
+     "g5e5": {
+      "wins": 3
+     },
+     "@g5g7": {
+      "reply": "@a5g5"
+     },
+     "@g3g7": {
+      "reply": "@a3g3"
+     },
+     "@g1g7": {
+      "reply": "@a1g1"
+     },
+     "@e7g7": {
+      "wins": 3
+     },
+     "@c7g7": {
+      "wins": 3
+     },
+     "@a7g7": {
+      "reply": "a4a1"
+     }
+    }
+   }
+  },
+  {
+   "id": "two-steps-to-the-end",
+   "collection": "chess-twists",
+   "title": "Two steps to the end",
+   "fen": "3k4/8/1P2K3/8/8/8/**6/**6 w - - b6 - 0 1",
+   "goal": "mate 1",
+   "note": "Your pawn on b6 has never moved: it was slid there. So it may step two squares, straight to b8, where it becomes a queen. That's mate.",
+   "tags": [
+    "surprise-double-step"
+   ],
+   "line": [
+    "b6b8q"
+   ],
+   "tree": {
+    "ok": {
+     "b6b8q": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "b6b7": {
+      "reply": "@a3a1"
+     },
+     "b6b8r": {
+      "reply": "@a7a1"
+     },
+     "b6b8b": {
+      "reply": "@a3a1"
+     },
+     "b6b8n": {
+      "reply": "@a3a1"
+     },
+     "e6f7": {
+      "reply": "@a3a1"
+     },
+     "e6d6": {
+      "reply": "@a3a1"
+     },
+     "e6f6": {
+      "reply": "@a3a1"
+     },
+     "e6d5": {
+      "reply": "@a3a1"
+     },
+     "e6e5": {
+      "reply": "@a3a1"
+     },
+     "e6f5": {
+      "reply": "@a3a1"
+     },
+     "@a3a1": {
+      "reply": "@a5a3"
+     },
+     "@a5a1": {
+      "reply": "@a7a5"
+     },
+     "@a7a1": {
+      "reply": "@c7a7"
+     },
+     "@c1a1": {
+      "reply": "@c3c1"
+     },
+     "@e1a1": {
+      "reply": "@e3e1"
+     },
+     "@g1a1": {
+      "reply": "@g3g1"
+     }
+    }
+   }
+  },
+  {
+   "id": "in-passing",
+   "collection": "chess-twists",
+   "title": "In passing",
+   "fen": "6K1/k7/p7/2pP4/1Q6/8/6**/6** w - c6 - - 0 1",
+   "goal": "mate 2",
+   "note": "Black's pawn has just stepped from c7 to c5, right past yours. Capture it en passant: your pawn lands on c6, where it guards b7. Then Qb7 is mate, whatever Black does.",
+   "tags": [
+    "en-passant"
+   ],
+   "line": [
+    "d5c6",
+    "@a1g1",
+    "b4b7"
+   ],
+   "tree": {
+    "ok": {
+     "d5c6": {
+      "reply": "@a1g1",
+      "next": {
+       "ok": {
+        "b4b7": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "g8f8": {
+         "reply": "@a3a1"
+        },
+        "g8h8": {
+         "reply": "@a3a1"
+        },
+        "g8f7": {
+         "reply": "@a3a1"
+        },
+        "g8g7": {
+         "reply": "@a3a1"
+        },
+        "g8h7": {
+         "reply": "@a3a1"
+        },
+        "c6c7": {
+         "reply": "@a3a1"
+        },
+        "b4b3": {
+         "reply": "@a3a1"
+        },
+        "b4b5": {
+         "reply": "a6b5"
+        },
+        "b4b6": {
+         "reply": "a7b6"
+        },
+        "b4b8": {
+         "reply": "a7b8"
+        },
+        "b4c4": {
+         "reply": "@a3a1"
+        },
+        "b4d4": {
+         "reply": "@a5a1"
+        },
+        "b4e4": {
+         "reply": "@a3a1"
+        },
+        "b4f4": {
+         "reply": "@a3a1"
+        },
+        "b4g4": {
+         "reply": "@a3a1"
+        },
+        "b4h4": {
+         "reply": "@a3a1"
+        },
+        "b4a4": {
+         "reply": "@a3a1"
+        },
+        "b4c3": {
+         "reply": "@a3a1"
+        },
+        "b4d2": {
+         "reply": "@a3a1"
+        },
+        "b4e1": {
+         "reply": "@a3a1"
+        },
+        "b4a3": {
+         "reply": "@a3a1"
+        },
+        "b4c5": {
+         "reply": "@a5a1"
+        },
+        "b4d6": {
+         "reply": "@a3a1"
+        },
+        "b4e7": {
+         "reply": "@a7a1"
+        },
+        "b4f8": {
+         "reply": "@a3a1"
+        },
+        "b4a5": {
+         "reply": "@a3a1"
+        },
+        "@a3a1": {
+         "reply": "@a5a3"
+        },
+        "@a5a1": {
+         "reply": "@a7a5"
+        },
+        "@a7a1": {
+         "reply": "@c7a7"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "g8f8": {
+      "reply": "c5b4"
+     },
+     "g8h8": {
+      "reply": "c5b4"
+     },
+     "g8f7": {
+      "reply": "c5b4"
+     },
+     "g8g7": {
+      "reply": "c5b4"
+     },
+     "g8h7": {
+      "reply": "c5b4"
+     },
+     "d5d6": {
+      "reply": "c5b4"
+     },
+     "b4b3": {
+      "reply": "@a1g1"
+     },
+     "b4b2": {
+      "reply": "@a1g1"
+     },
+     "b4b1": {
+      "reply": "@a1g1"
+     },
+     "b4b5": {
+      "reply": "a6b5"
+     },
+     "b4b6": {
+      "reply": "a7b6"
+     },
+     "b4b7": {
+      "reply": "a7b7"
+     },
+     "b4b8": {
+      "reply": "a7b8"
+     },
+     "b4c4": {
+      "reply": "@a1g1"
+     },
+     "b4d4": {
+      "reply": "c5d4"
+     },
+     "b4e4": {
+      "reply": "@a1g1"
+     },
+     "b4f4": {
+      "reply": "@a1g1"
+     },
+     "b4g4": {
+      "reply": "@a1g1"
+     },
+     "b4h4": {
+      "reply": "@a1g1"
+     },
+     "b4a4": {
+      "reply": "@a1g1"
+     },
+     "b4c3": {
+      "reply": "@a1g1"
+     },
+     "b4d2": {
+      "reply": "@a1g1"
+     },
+     "b4e1": {
+      "reply": "@a1g1"
+     },
+     "b4a3": {
+      "reply": "@a1g1"
+     },
+     "b4c5": {
+      "reply": "a7a8"
+     },
+     "b4a5": {
+      "reply": "@a1g1"
+     },
+     "@g3g1": {
+      "reply": "c5b4"
+     },
+     "@g5g1": {
+      "reply": "c5b4"
+     },
+     "@g7g1": {
+      "reply": "c5b4"
+     },
+     "@e1g1": {
+      "reply": "c5b4"
+     },
+     "@c1g1": {
+      "reply": "c5b4"
+     },
+     "@a1g1": {
+      "reply": "c5b4"
+     }
+    }
+   }
+  },
+  {
+   "id": "castle-to-clear",
+   "collection": "chess-twists",
+   "title": "Castle to clear the way",
+   "fen": "8/8/8/8/**6/**5q/r2k4/6K1 b a2 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Your king on d2 and rook on a2 have never moved, so they may castle along the 2nd rank: the king goes to b2 and the rook jumps to c2. That clears the rank, the rook now guards g2, and Qg2 is mate next, whatever White does.",
+   "tags": [
+    "odd-castling"
+   ],
+   "line": [
+    "d2b2",
+    "@a1a3",
+    "h3g2"
+   ],
+   "tree": {
+    "ok": {
+     "d2b2": {
+      "reply": "@a1a3",
+      "next": {
+       "ok": {
+        "h3g2": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "b4a5": {
+         "reply": "@a3a1"
+        },
+        "b4b5": {
+         "reply": "@a3a1"
+        },
+        "b4c5": {
+         "reply": "@a3a1"
+        },
+        "b4a4": {
+         "reply": "@a3a1"
+        },
+        "b4c4": {
+         "reply": "@a3a1"
+        },
+        "b4a3": {
+         "reply": "@a3a1"
+        },
+        "b4b3": {
+         "reply": "@a3a1"
+        },
+        "b4c3": {
+         "reply": "@a3a1"
+        },
+        "h3h2": {
+         "reply": "g1f1"
+        },
+        "h3h1": {
+         "reply": "g1h1"
+        },
+        "h3h4": {
+         "reply": "@a3a1"
+        },
+        "h3h5": {
+         "reply": "@a3a1"
+        },
+        "h3h6": {
+         "reply": "@a3a1"
+        },
+        "h3h7": {
+         "reply": "@a3a1"
+        },
+        "h3h8": {
+         "reply": "@a3a1"
+        },
+        "h3g3": {
+         "reply": "g1f1"
+        },
+        "h3f3": {
+         "reply": "@a3a1"
+        },
+        "h3e3": {
+         "reply": "@e1a1"
+        },
+        "h3d3": {
+         "reply": "@a3a1"
+        },
+        "h3c3": {
+         "reply": "@a3a1"
+        },
+        "h3b3": {
+         "reply": "@c1a1"
+        },
+        "h3a3": {
+         "reply": "@c1a1"
+        },
+        "h3f1": {
+         "reply": "g1f1"
+        },
+        "h3g4": {
+         "reply": "@g1a1"
+        },
+        "h3f5": {
+         "reply": "@a3a1"
+        },
+        "h3e6": {
+         "reply": "@a3a1"
+        },
+        "h3d7": {
+         "reply": "@a3a1"
+        },
+        "h3c8": {
+         "reply": "@a3a1"
+        },
+        "c2c1": {
+         "reply": "@c1a1"
+        },
+        "c2c3": {
+         "reply": "@a3a1"
+        },
+        "c2c4": {
+         "reply": "@a3a1"
+        },
+        "c2c5": {
+         "reply": "@a3a1"
+        },
+        "c2c6": {
+         "reply": "@a3a1"
+        },
+        "c2c7": {
+         "reply": "@a3a1"
+        },
+        "c2c8": {
+         "reply": "@a3a1"
+        },
+        "c2d2": {
+         "reply": "@a3a1"
+        },
+        "c2e2": {
+         "reply": "@a3a1"
+        },
+        "c2f2": {
+         "reply": "g1f2"
+        },
+        "c2g2": {
+         "reply": "g1f1"
+        },
+        "c2h2": {
+         "reply": "@a3a1"
+        },
+        "@c1a1": {
+         "reply": "@c3c1"
+        },
+        "@e1a1": {
+         "reply": "@e3e1"
+        },
+        "@g1a1": {
+         "reply": "e1d1"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "h3h2": {
+      "reply": "g1h2"
+     },
+     "h3h1": {
+      "reply": "g1h1"
+     },
+     "h3h4": {
+      "reply": "@a1a3"
+     },
+     "h3h5": {
+      "reply": "@a1a3"
+     },
+     "h3h6": {
+      "reply": "@a1a3"
+     },
+     "h3h7": {
+      "reply": "@a1a3"
+     },
+     "h3h8": {
+      "reply": "@a1a3"
+     },
+     "h3g3": {
+      "reply": "g1f1"
+     },
+     "h3f3": {
+      "reply": "@a1a3"
+     },
+     "h3e3": {
+      "reply": "@e3a3"
+     },
+     "h3d3": {
+      "reply": "@a1a3"
+     },
+     "h3c3": {
+      "reply": "@a1a3"
+     },
+     "h3g2": {
+      "reply": "g1g2"
+     },
+     "h3f1": {
+      "reply": "g1f1"
+     },
+     "h3g4": {
+      "reply": "@g3a3"
+     },
+     "h3f5": {
+      "reply": "@a1a3"
+     },
+     "h3e6": {
+      "reply": "@a1a3"
+     },
+     "h3d7": {
+      "reply": "@a1a3"
+     },
+     "h3c8": {
+      "reply": "@a1a3"
+     },
+     "a2a1": {
+      "wins": 3
+     },
+     "a2b2": {
+      "reply": "@a1a3"
+     },
+     "a2c2": {
+      "reply": "@a1a3"
+     },
+     "d2c3": {
+      "reply": "@a1a3"
+     },
+     "d2d3": {
+      "reply": "@a1a3"
+     },
+     "d2e3": {
+      "wins": 3
+     },
+     "d2c2": {
+      "reply": "@a1a3"
+     },
+     "d2e2": {
+      "reply": "@a1a3"
+     },
+     "d2c1": {
+      "reply": "@a1a3"
+     },
+     "d2d1": {
+      "reply": "@a1a3"
+     },
+     "d2e1": {
+      "wins": 3
+     },
+     "@a1a3": {
+      "reply": "@c1a1"
+     },
+     "@a5a3": {
+      "reply": "@a7a5"
+     },
+     "@a7a3": {
+      "reply": "@c7a7"
+     },
+     "@c3a3": {
+      "reply": "@c1c3"
+     },
+     "@e3a3": {
+      "reply": "@e1e3"
+     },
+     "@g3a3": {
+      "reply": "@g5g3"
+     }
+    }
+   }
+  },
+  {
+   "id": "a-knight-not-a-queen",
+   "collection": "chess-twists",
+   "title": "A knight, not a queen",
+   "fen": "5k2/7P/**3P2/**R1K3/8/8/8/8 w - - h7 - 0 1",
+   "goal": "mate 2",
+   "note": "Rc8 is check, and Black's only move is Kf7. Now promote, but to a knight: h8=N gives check, and with the rook on the back rank and your king and pawn covering the rest, it's mate.",
+   "tags": [
+    "underpromotion"
+   ],
+   "line": [
+    "c5c8",
+    "f8f7",
+    "h7h8n"
+   ],
+   "tree": {
+    "ok": {
+     "c5c8": {
+      "reply": "f8f7",
+      "next": {
+       "ok": {
+        "h7h8n": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "c8c7": {
+         "reply": "f7e8"
+        },
+        "c8c6": {
+         "reply": "@a1a5"
+        },
+        "c8c5": {
+         "reply": "@a1a5"
+        },
+        "c8c4": {
+         "reply": "@a1a5"
+        },
+        "c8c3": {
+         "reply": "@a1a5"
+        },
+        "c8c2": {
+         "reply": "@a1a5"
+        },
+        "c8c1": {
+         "reply": "@a1a5"
+        },
+        "c8d8": {
+         "reply": "@a1a5"
+        },
+        "c8e8": {
+         "reply": "f7e8"
+        },
+        "c8f8": {
+         "reply": "f7f8"
+        },
+        "c8g8": {
+         "reply": "@a1a5"
+        },
+        "c8h8": {
+         "reply": "@a1a5"
+        },
+        "c8b8": {
+         "reply": "@a1a5"
+        },
+        "c8a8": {
+         "reply": "@a1a5"
+        },
+        "h7h8q": {
+         "reply": "@a1a5"
+        },
+        "h7h8r": {
+         "reply": "@a1a5"
+        },
+        "h7h8b": {
+         "reply": "@a1a5"
+        },
+        "e5d6": {
+         "reply": "f7f6"
+        },
+        "e5d5": {
+         "reply": "f7f6"
+        },
+        "e5f5": {
+         "reply": "@a1a5"
+        },
+        "e5d4": {
+         "reply": "f7f6"
+        },
+        "e5e4": {
+         "reply": "f7f6"
+        },
+        "e5f4": {
+         "reply": "f7f6"
+        },
+        "@a3a5": {
+         "reply": "@a1a3"
+        },
+        "@a1a5": {
+         "reply": "@c1a1"
+        },
+        "@a7a5": {
+         "reply": "@c7a7"
+        },
+        "@c5a5": {
+         "reply": "@c1c5"
+        },
+        "@e5a5": {
+         "reply": "@e1e5"
+        },
+        "@g5a5": {
+         "reply": "@g1g5"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "h7h8q": {
+      "wins": 3
+     },
+     "h7h8r": {
+      "reply": "f8f7"
+     },
+     "h7h8b": {
+      "reply": "@a1a5"
+     },
+     "h7h8n": {
+      "reply": "@a7a5"
+     },
+     "f6f7": {
+      "reply": "f8f7"
+     },
+     "c5c4": {
+      "reply": "@a1a5"
+     },
+     "c5c3": {
+      "reply": "@a1a5"
+     },
+     "c5c2": {
+      "reply": "@a1a5"
+     },
+     "c5c1": {
+      "reply": "@a1a5"
+     },
+     "c5c6": {
+      "reply": "@a1a5"
+     },
+     "c5c7": {
+      "reply": "@a7a5"
+     },
+     "c5d5": {
+      "reply": "@a1a5"
+     },
+     "e5d6": {
+      "reply": "@a1a5"
+     },
+     "e5e6": {
+      "reply": "@a7a5"
+     },
+     "e5d5": {
+      "reply": "@a1a5"
+     },
+     "e5f5": {
+      "reply": "@a1a5"
+     },
+     "e5d4": {
+      "reply": "@a1a5"
+     },
+     "e5e4": {
+      "reply": "@a1a5"
+     },
+     "e5f4": {
+      "reply": "@a1a5"
+     },
+     "@a3a5": {
+      "reply": "@a1a3"
+     },
+     "@a1a5": {
+      "reply": "@c1a1"
+     },
+     "@a7a5": {
+      "reply": "@c7a7"
+     },
+     "@c5a5": {
+      "reply": "@c1c5"
+     },
+     "@e5a5": {
+      "reply": "@e1e5"
+     },
+     "@g5a5": {
+      "reply": "@g1g5"
+     }
+    }
+   }
+  },
+  {
+   "id": "rook-can-win",
+   "collection": "endgames",
+   "title": "King and rook can win",
+   "fen": "**5k/**3K2/8/8/8/5R2/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "King and rook against king is usually a draw here, because the lone king slides away. Not this time. The push moves both kings: Black's from h8 to f8, into the rook's file, and yours from f7 to d7, out of the rook's way. Your king covers e7 and e8, and g7 and g8 are now the gap.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "push"
+   ],
+   "line": [
+    "@g7a7"
+   ],
+   "tree": {
+    "ok": {
+     "@g7a7": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "f7e8": {
+      "reply": "@a1a7"
+     },
+     "f7f8": {
+      "reply": "@a1a7"
+     },
+     "f7e7": {
+      "reply": "@a1a7"
+     },
+     "f7e6": {
+      "reply": "@a1a7"
+     },
+     "f7f6": {
+      "reply": "@a1a7"
+     },
+     "f7g6": {
+      "reply": "@a1a7"
+     },
+     "f3f2": {
+      "reply": "@a1a7"
+     },
+     "f3f1": {
+      "reply": "@a1a7"
+     },
+     "f3f4": {
+      "reply": "@a1a7"
+     },
+     "f3f5": {
+      "reply": "@a1a7"
+     },
+     "f3f6": {
+      "reply": "@a1a7"
+     },
+     "f3g3": {
+      "reply": "@a1a7"
+     },
+     "f3h3": {
+      "reply": "@g7a7"
+     },
+     "f3e3": {
+      "reply": "@a1a7"
+     },
+     "f3d3": {
+      "reply": "@a1a7"
+     },
+     "f3c3": {
+      "reply": "@a1a7"
+     },
+     "f3b3": {
+      "reply": "@a1a7"
+     },
+     "f3a3": {
+      "reply": "@a1a7"
+     },
+     "@a5a7": {
+      "reply": "@a1a5"
+     },
+     "@a3a7": {
+      "reply": "@a1a3"
+     },
+     "@a1a7": {
+      "wins": 3
+     },
+     "@c7a7": {
+      "reply": "@c1c7"
+     },
+     "@e7a7": {
+      "reply": "@e1e7"
+     }
+    }
+   }
+  },
+  {
+   "id": "queen-and-king",
+   "collection": "endgames",
+   "title": "Queen and king",
+   "fen": "6k1/8/8/5Q2/5K2/8/6**/6** w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "The push drags Black's king from g8 down to g6, and its only move is Kh6. Then Qg5 is mate, with your king guarding the queen, and g7 and h7 now the gap.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "push"
+   ],
+   "line": [
+    "@g7g1",
+    "g6h6",
+    "f5g5"
+   ],
+   "tree": {
+    "ok": {
+     "@g7g1": {
+      "reply": "g6h6",
+      "next": {
+       "ok": {
+        "f5g5": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "f5f6": {
+         "reply": "h6h5"
+        },
+        "f5f7": {
+         "reply": "@g1g7"
+        },
+        "f5f8": {
+         "reply": "h6g6"
+        },
+        "f5h5": {
+         "reply": "h6h5"
+        },
+        "f5e5": {
+         "reply": "@a7g7"
+        },
+        "f5d5": {
+         "reply": "@a7g7"
+        },
+        "f5c5": {
+         "reply": "@a7g7"
+        },
+        "f5b5": {
+         "reply": "@a7g7"
+        },
+        "f5a5": {
+         "reply": "@a7g7"
+        },
+        "f5g4": {
+         "reply": "@a7g7"
+        },
+        "f5h3": {
+         "reply": "@g5g7"
+        },
+        "f5e4": {
+         "reply": "@a7g7"
+        },
+        "f5d3": {
+         "reply": "@a7g7"
+        },
+        "f5c2": {
+         "reply": "@a7g7"
+        },
+        "f5b1": {
+         "reply": "@a7g7"
+        },
+        "f5g6": {
+         "reply": "h6g6"
+        },
+        "f5e6": {
+         "reply": "@g1g7"
+        },
+        "f5d7": {
+         "reply": "@a7g7"
+        },
+        "f5c8": {
+         "reply": "@a7g7"
+        },
+        "f4e5": {
+         "reply": "@a7g7"
+        },
+        "f4e4": {
+         "reply": "@a7g7"
+        },
+        "f4g4": {
+         "reply": "@a7g7"
+        },
+        "f4e3": {
+         "reply": "@a7g7"
+        },
+        "f4f3": {
+         "reply": "@a7g7"
+        },
+        "f4g3": {
+         "reply": "@a7g7"
+        },
+        "@g5g7": {
+         "reply": "@g1g5"
+        },
+        "@g3g7": {
+         "reply": "@a3g3"
+        },
+        "@g1g7": {
+         "reply": "@a1g1"
+        },
+        "@e7g7": {
+         "reply": "@a7e7"
+        },
+        "@c7g7": {
+         "reply": "@a7c7"
+        },
+        "@a7g7": {
+         "reply": "@a1a7"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "f5f6": {
+      "reply": "@a1g1"
+     },
+     "f5f7": {
+      "reply": "g8f7"
+     },
+     "f5f8": {
+      "reply": "g8f8"
+     },
+     "f5g5": {
+      "reply": "@g5g1"
+     },
+     "f5h5": {
+      "reply": "@a1g1"
+     },
+     "f5e5": {
+      "reply": "@a1g1"
+     },
+     "f5d5": {
+      "reply": "@g7g1"
+     },
+     "f5c5": {
+      "reply": "@a1g1"
+     },
+     "f5b5": {
+      "reply": "@a1g1"
+     },
+     "f5a5": {
+      "reply": "@a1g1"
+     },
+     "f5g4": {
+      "reply": "@g3g1"
+     },
+     "f5h3": {
+      "reply": "@a1g1"
+     },
+     "f5e4": {
+      "reply": "@a1g1"
+     },
+     "f5d3": {
+      "reply": "@a1g1"
+     },
+     "f5c2": {
+      "reply": "@a1g1"
+     },
+     "f5b1": {
+      "reply": "@a1g1"
+     },
+     "f5g6": {
+      "reply": "@g5g1"
+     },
+     "f5h7": {
+      "reply": "g8h7"
+     },
+     "f5e6": {
+      "reply": "g8f8"
+     },
+     "f5d7": {
+      "reply": "@a1g1"
+     },
+     "f5c8": {
+      "reply": "@g7g1"
+     },
+     "f4e5": {
+      "reply": "@a1g1"
+     },
+     "f4g5": {
+      "reply": "@a1g1"
+     },
+     "f4e4": {
+      "reply": "@a1g1"
+     },
+     "f4g4": {
+      "reply": "@a1g1"
+     },
+     "f4e3": {
+      "reply": "@a1g1"
+     },
+     "f4f3": {
+      "reply": "@a1g1"
+     },
+     "f4g3": {
+      "reply": "@a1g1"
+     },
+     "@g3g1": {
+      "reply": "@a3g3"
+     },
+     "@g5g1": {
+      "reply": "@a5g5"
+     },
+     "@e1g1": {
+      "reply": "@a1e1"
+     },
+     "@c1g1": {
+      "reply": "@a1c1"
+     },
+     "@a1g1": {
+      "reply": "@a3a1"
+     }
+    }
+   }
+  },
+  {
+   "id": "queen-kidnap",
+   "collection": "endgames",
+   "title": "The queen's kidnap",
+   "fen": "8/8/8/8/8/2q1k3/6**/1K4** b - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Pushing the bottom row carries White's king from b1 to d1, right in front of yours. Whatever White does, Qd2 is mate, with your king guarding the queen.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "push"
+   ],
+   "line": [
+    "@a1g1",
+    "@a3a1",
+    "c3d2"
+   ],
+   "tree": {
+    "ok": {
+     "@a1g1": {
+      "reply": "@a3a1",
+      "next": {
+       "ok": {
+        "c3d2": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "c3c2": {
+         "reply": "d1c2"
+        },
+        "c3c1": {
+         "reply": "d1c1"
+        },
+        "c3c4": {
+         "reply": "@a1a3"
+        },
+        "c3c5": {
+         "reply": "@a1a3"
+        },
+        "c3c6": {
+         "reply": "@a1a3"
+        },
+        "c3c7": {
+         "reply": "@a1a3"
+        },
+        "c3c8": {
+         "reply": "@a1a3"
+        },
+        "c3d3": {
+         "reply": "d1c1"
+        },
+        "c3e1": {
+         "reply": "d1e1"
+        },
+        "c3b2": {
+         "reply": "@a1a3"
+        },
+        "c3a1": {
+         "reply": "@a1a3"
+        },
+        "c3d4": {
+         "reply": "@c3a3"
+        },
+        "c3e5": {
+         "reply": "@a1a3"
+        },
+        "c3f6": {
+         "reply": "@a1a3"
+        },
+        "c3g7": {
+         "reply": "@a1a3"
+        },
+        "c3h8": {
+         "reply": "@a1a3"
+        },
+        "e3d4": {
+         "reply": "@a1a3"
+        },
+        "e3e4": {
+         "reply": "@a1a3"
+        },
+        "e3f4": {
+         "reply": "@a1a3"
+        },
+        "e3d3": {
+         "reply": "@a1a3"
+        },
+        "e3f3": {
+         "reply": "@a1a3"
+        },
+        "e3f2": {
+         "reply": "@a1a3"
+        },
+        "@a5a3": {
+         "reply": "@a7a5"
+        },
+        "@a7a3": {
+         "reply": "@c7a7"
+        },
+        "@c3a3": {
+         "reply": "@c5c3"
+        },
+        "@e3a3": {
+         "reply": "@e1e3"
+        },
+        "@g3a3": {
+         "reply": "@g1g3"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "c3c2": {
+      "reply": "b1c2"
+     },
+     "c3c1": {
+      "reply": "b1c1"
+     },
+     "c3c4": {
+      "reply": "@a1g1"
+     },
+     "c3c5": {
+      "reply": "@a1g1"
+     },
+     "c3c6": {
+      "reply": "@a1g1"
+     },
+     "c3c7": {
+      "reply": "@a1g1"
+     },
+     "c3c8": {
+      "reply": "@a1g1"
+     },
+     "c3d3": {
+      "reply": "@c1g1"
+     },
+     "c3b3": {
+      "reply": "b1a1"
+     },
+     "c3a3": {
+      "reply": "@a1g1"
+     },
+     "c3d2": {
+      "reply": "@c1g1"
+     },
+     "c3e1": {
+      "reply": "@c1g1"
+     },
+     "c3b2": {
+      "reply": "b1b2"
+     },
+     "c3a1": {
+      "reply": "b1a1"
+     },
+     "c3d4": {
+      "reply": "@c1g1"
+     },
+     "c3e5": {
+      "reply": "@a1g1"
+     },
+     "c3f6": {
+      "reply": "@a1g1"
+     },
+     "c3g7": {
+      "reply": "@a1g1"
+     },
+     "c3h8": {
+      "reply": "@a1g1"
+     },
+     "c3b4": {
+      "reply": "b1a1"
+     },
+     "c3a5": {
+      "reply": "@c1g1"
+     },
+     "e3d4": {
+      "reply": "@a1g1"
+     },
+     "e3e4": {
+      "reply": "@a1g1"
+     },
+     "e3f4": {
+      "reply": "@a1g1"
+     },
+     "e3d3": {
+      "reply": "@c1g1"
+     },
+     "e3f3": {
+      "reply": "@a1g1"
+     },
+     "e3d2": {
+      "reply": "@a1g1"
+     },
+     "e3e2": {
+      "reply": "@a1g1"
+     },
+     "e3f2": {
+      "reply": "@a1g1"
+     },
+     "@g3g1": {
+      "reply": "@a3g3"
+     },
+     "@g5g1": {
+      "reply": "@a5g5"
+     },
+     "@g7g1": {
+      "reply": "@a7g7"
+     },
+     "@e1g1": {
+      "reply": "@c1e1"
+     },
+     "@c1g1": {
+      "reply": "b1a2"
+     }
+    }
+   }
+  }
+ ]
+}

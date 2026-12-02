@@ -142,7 +142,10 @@ export function setPosition(game, pieces, { gap = 'e3', toMove = 'w' } = {}) {
   game.redraw();
 }
 
+// A tap on the square at row r, column c (from a8), wherever the board shows it: on a board
+// turned round, a8 is at the bottom right
 function click(game, r, c) {
+  if (game.renderer.flipped) { r = 7 - r; c = 7 - c; }
   game.elements.boardSvg.dispatch('click', { clientX: c * 100 + 50, clientY: r * 100 + 50 });
 }
 /** Click a square by name. */

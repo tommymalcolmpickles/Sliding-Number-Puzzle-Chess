@@ -5,18 +5,18 @@
 // searches a few plies ahead from both starting positions and reports, for every White
 // first action, the best result White can force: checkmate, or material won.
 //
-//   node tools/kidnap-probe.mjs [plies after the first action, default 4] [line|exact|none]
+//   node tools/kidnap-probe.mjs [plies after the first action, default 4] [full|line|exact|none]
 //
 // It is a shallow search, so it can only find SHORT forced wins. "Nothing found" means
 // no forced mate or material win within the search depth, not "the opening is balanced".
 // Simplifications: material is the only measure (pawn 1, knight 3, bishop 3, rook 5,
 // queen 9); captures are followed to the end of the exchange so a half-finished trade
 // isn't counted as a win; a slide's promotion choice is treated as the slider's.
-import { startPosition, generate, apply, inCheck, actionCode, EXACT_KO, LINE_KO, NO_KO } from '../js/rules/core.js';
+import { startPosition, generate, apply, inCheck, actionCode, EXACT_KO, LINE_KO, FULL_KO, NO_KO } from '../js/rules/core.js';
 
 const DEPTH = Number(process.argv[2]) || 4;
-const RULES = { exact: EXACT_KO, line: LINE_KO, none: NO_KO }[process.argv[3] || 'line'];
-if (!RULES) { console.error('ko rule must be exact, line or none'); process.exit(2); }
+const RULES = { exact: EXACT_KO, line: LINE_KO, full: FULL_KO, none: NO_KO }[process.argv[3] || 'full'];
+if (!RULES) { console.error('ko rule must be full, line, exact or none'); process.exit(2); }
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const MATE = 1000;
 let nodes = 0;

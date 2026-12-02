@@ -1,13 +1,13 @@
 // Whole games as text: the PGN-style record (notation.md 4.6) and the compact form used by
 // replay links and saved games (notation.md 6.2-6.3). Both rebuild a game by replaying its
 // actions through the rules, so nothing in them is trusted without being checked.
-import { CANON, EXACT_KO, NO_KO, opponent } from './core.js';
+import { CANON, LINE_KO, EXACT_KO, NO_KO, opponent } from './core.js';
 import { Match } from './match.js';
 import { toFEN, fromFEN } from './fen.js';
 import { gameTexts, matchTyped } from './notation.js';
 
 /** The rule sets a record or link may name, by their id. */
-export const RULESETS = { [CANON.id]: CANON, [EXACT_KO.id]: EXACT_KO, [NO_KO.id]: NO_KO };
+export const RULESETS = { [CANON.id]: CANON, [LINE_KO.id]: LINE_KO, [EXACT_KO.id]: EXACT_KO, [NO_KO.id]: NO_KO };
 
 // ---------- The text record ----------
 
@@ -134,7 +134,7 @@ function moveLabel(match) {
 //
 //   <version>.<rules>.<start>.<actions>[.<ending>]
 //     version  1
-//     rules    the rule set's id, e.g. line-ko
+//     rules    the rule set's id, e.g. full-ko
 //     start    e3 or e5, or "f" + an SNPC-FEN with "_" for spaces
 //     actions  each action in turn, with squares and blocks as single characters
 //              (0-63 in the alphabet below; a8 is 0, h1 is 63; blocks 0-15 from a7):

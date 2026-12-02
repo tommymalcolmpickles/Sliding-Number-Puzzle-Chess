@@ -184,7 +184,7 @@ function play(spec) {
 
 // ---------- One picture ----------
 
-function build(spec) {
+export function build(spec) {
   // skip: the first actions only reach the position the picture starts from
   const played = play(spec), skip = spec.skip || 0;
   const states = played.states.slice(skip), actions = played.actions.slice(skip);
@@ -377,7 +377,8 @@ export function buildAll() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const files = buildAll();
   if (process.argv.includes('--check')) {
-    const stale = Object.entries(files).filter(([f, svg]) => !existsSync(path.join(OUT, f)) || readFileSync(path.join(OUT, f), 'utf8') !== svg).map(([f]) => f);
+    // Git may check files out with Windows line endings; only the content matters
+    const stale = Object.entries(files).filter(([f, svg]) => !existsSync(path.join(OUT, f)) || readFileSync(path.join(OUT, f), 'utf8').replace(/\r\n/g, '\n') !== svg).map(([f]) => f);
     console.log(stale.length ? `The guide's pictures are out of date (${stale.join(', ')}): run npm run guide.` : 'The guide\'s pictures are up to date.');
     process.exit(stale.length ? 1 : 0);
   }

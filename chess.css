@@ -113,8 +113,11 @@ body { min-height: 100vh; }
 .row-black { grid-area: black; }
 .board-wrap { grid-area: board; }
 .row-white { grid-area: white; }
+/* With the board turned round (Black at the bottom), the players' labels swap places */
+.app.flipped .row-black { grid-area: white; }
+.app.flipped .row-white { grid-area: black; }
 .status-bar { grid-area: status; }
-.replay-bar { grid-area: replay; }
+.replay-bar, .puzzle-bar { grid-area: replay; }
 .toolbar { grid-area: toolbar; }
 .moves { grid-area: moves; }
 
@@ -215,6 +218,18 @@ body { min-height: 100vh; }
 
 /* ===== Replay controls ===== */
 .replay-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+/* Solving a puzzle: its name, then Hint (only while one is available), Solution and Puzzles */
+.puzzle-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.puzzle-title { flex: 1 1 0; min-width: 0; font-weight: 700; color: var(--uiText); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#puzzleHint { border-color: #b08900; }
+/* On a narrow screen the puzzle's name has a row of its own, the buttons share the next */
+.puzzle-bar .btn { white-space: nowrap; }
+@media (max-width: 599px) { .puzzle-title { flex-basis: 100%; } .puzzle-bar .btn { flex: 1 1 auto; padding: 8px 10px; } }
+/* The puzzles home and a collection: one row per entry, its name and its progress */
+.puzzle-list { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+.puzzle-row { justify-content: space-between; width: 100%; text-align: left; }
+.puzzle-row-detail { font-weight: 500; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.puzzle-row.done .puzzle-row-detail { color: #8fd18f; }
 .replay-status { flex: 1; min-width: 140px; text-align: center; font-size: 14px; color: var(--ui-secondary); }
 
 /* ===== The move list (folded away until Moves is pressed) ===== */
@@ -417,7 +432,8 @@ body { min-height: 100vh; }
     box-sizing: content-box;
     height: var(--board);
   }
-  .row-white { align-self: end; }
+  .row-white, .app.flipped .row-black { align-self: end; }
+  .app.flipped .row-white { align-self: start; }
   .status-bar { margin-top: 0; }
   .toolbar { flex-wrap: wrap; }
   .mode-switch { flex: 1 1 100%; }

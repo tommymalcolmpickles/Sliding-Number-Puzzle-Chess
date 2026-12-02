@@ -223,6 +223,19 @@ New game, Resign, Offer draw, Copy game link, Copy as text, Describe board (read
 - **Allow takebacks** adds an **Undo** button to the toolbar.
 - **Clear saved data** removes your saved game and settings from this browser.
 
+### Puzzles
+
+Tap **Puzzles** on the New game card or in the Menu. They come in collections that run from easy to hard, and most are solved with a slide.
+
+- The status line says what to find: for example "White to play · Mate in 2", or "Escape the mate".
+- Make your move or slide, and the other side answers. You get as many moves as the puzzle says, even if your first one isn't the answer, so you can see how your idea plays out. If it doesn't mate in time, the game says why. Take your time: the message stays until you tap **Try again** (or the board), which takes you back to your last right move.
+- Found a win that takes longer than the puzzle asks? The game tells you so, and asks you to find the faster one. It doesn't count as a miss.
+- **Restart** starts the puzzle again from the beginning, at any time.
+- **Hint** gives a clue, but only if you ask: first what kind of action it is, then which piece or block to look at.
+- After three misses, **Solution** plays the answer for you.
+- When Black is to play, the board turns round so that Black is at the bottom.
+- The puzzles you've solved are remembered in this browser.
+
 ### After the game
 
 The end card says who won and why. **Rematch** starts a new game with a new random gap. **Copy game link** gives you a link that replays the whole game, to keep or to share. **View board** hides the card so you can look at the final position; tap the board to bring the card back.

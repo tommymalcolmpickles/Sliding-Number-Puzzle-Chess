@@ -42,7 +42,7 @@ test('the copied record starts with a header that makes it replayable', () => {
   move(g, 'e2', 'e4');
   const unfinished = g.notation.fullRecord();
   assert.match(unfinished, /\[Variant "Sliding Number Puzzle Chess"\]/);
-  assert.match(unfinished, /\[Rules "line-ko"\]/);
+  assert.match(unfinished, /\[Rules "full-ko"\]/);
   assert.match(unfinished, /\[GapStart "e5"\]/);
   assert.match(unfinished, /\[Build "v\d+\.\d+\.\d+"\]/);
   assert.match(unfinished, /\[Result "\*"\]/);

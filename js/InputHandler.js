@@ -35,6 +35,13 @@ export default class InputHandler {
       if (elements[id]) elements[id].addEventListener('click', () => { if (this.game.replay) this.game.replayGo(step(this.game.replay.index)); });
     }
     if (elements.replayExit) elements.replayExit.addEventListener('click', () => this.game.exitReplay());
+    // The puzzle bar
+    const puzzles = this.game.puzzles;
+    if (elements.puzzleHint) elements.puzzleHint.addEventListener('click', () => { puzzles.hint(); this.game.redraw(); });
+    if (elements.puzzleSolution) elements.puzzleSolution.addEventListener('click', () => puzzles.showSolution());
+    if (elements.puzzleExit) elements.puzzleExit.addEventListener('click', () => puzzles.showHome());
+    if (elements.puzzleRetry) elements.puzzleRetry.addEventListener('click', () => puzzles.retry());
+    if (elements.puzzleRestart) elements.puzzleRestart.addEventListener('click', () => puzzles.restart());
   }
 
   boardCoords(evt) {
@@ -42,12 +49,18 @@ export default class InputHandler {
     const x = evt.clientX - rect.left, y = evt.clientY - rect.top;
     const c = Math.max(0, Math.min(N - 1, Math.floor((x / rect.width) * N)));
     const r = Math.max(0, Math.min(N - 1, Math.floor((y / rect.height) * N)));
-    return { r, c };
+    // On a board turned round (Black at the bottom), the top-left square is h1
+    return this.game.renderer.flipped ? { r: N - 1 - r, c: N - 1 - c } : { r, c };
   }
 
   onBoardClick(evt) {
     const game = this.game;
     if (game.replay) return; // a replay is watched, not played
+    // A solved puzzle: a tap brings its card back. While the game replies, taps wait.
+    if (game.puzzles.current && game.puzzles.current.solved) { if (!game.isLocked()) game.puzzles.showSolvedCard(); return; }
+    // After a wrong try, a tap on the board is "Try again"; any other note is cleared by the tap
+    if (game.puzzles.current && game.puzzles.current.waiting) { game.puzzles.retry(); return; }
+    if (game.puzzles.current && !game.isLocked()) game.bannerNote = null;
     // After the game, a tap on the board brings the end card back
     if (game.winner || game.draw) {
       if (game.gapSelected && !game.isLocked()) game.dialogManager.showResult();

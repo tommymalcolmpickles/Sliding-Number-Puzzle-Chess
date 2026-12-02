@@ -34,7 +34,7 @@ test('the first visit shows the New game card: who plays, the drawn gap, and Sta
   assert.equal(cardTitle(game), 'Two players, one device');
   assert.match(cardText(game), /Playing alone\? You control both sides\./);
   assert.match(cardText(game), /Starting gap: e5 \(Black's side\), drawn at random/);
-  assert.deepEqual(cardButtons(game), ['Start: White moves first']);
+  assert.deepEqual(cardButtons(game), ['Start: White moves first', 'Puzzles']);
   assert.equal(game.playing, false, 'the board waits for Start');
   pressButton(game, 'Start');
   assert.equal(game.playing, true);
@@ -114,7 +114,7 @@ test('a game with no moves yet is not offered for resuming', () => {
 test('the menu offers what fits the moment', () => {
   const game = startPage({ gap: 'e3' });
   game.showMenu();
-  assert.deepEqual(cardButtons(game), ['New game', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'Describe board', 'How to Play', 'Settings', 'Close']);
+  assert.deepEqual(cardButtons(game), ['New game', 'Puzzles', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'Describe board', 'How to Play', 'Settings', 'Close']);
   pressButton(game, 'Close');
   assert.equal(cardTitle(game), null);
 });
@@ -194,7 +194,7 @@ test('Copy game link gives a link that replays the game (copied by hand if the c
   await game.copyGameLink();
   assert.equal(cardTitle(game), 'Game link: copy it by hand');
   const link = game.elements.cardBody.children[1].value;
-  assert.match(link, /^https:\/\/example\.test\/snpc\/#g=1\.line-ko\.e5\./);
+  assert.match(link, /^https:\/\/example\.test\/snpc\/#g=1\.full-ko\.e5\./);
   const { match } = decodeGame(link.split('#g=')[1]);
   assert.deepEqual(match.actions.map(actionCode), ['e2e4', '@e7e5']);
 });

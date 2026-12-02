@@ -9,8 +9,9 @@
 //   over      slide markers and the preview of a slide
 //   anim      the blocks in flight during a slide
 //   flash     short-lived lines and pulses (a check opened by a slide, the gap reveal)
-import { slideOptions, slideChain, blockOf } from './rules/core.js';
+import { slideOptions, slideChain, blockOf, blockFromName } from './rules/core.js';
 import { slideDuration, FILES } from './Constants.js';
+import { goalText } from './Puzzles.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const SQ = 100, BLOCK = 200, SIZE = 800;
@@ -34,9 +35,14 @@ function clear(node) {
   if (node.replaceChildren) node.replaceChildren();
   else while (node.firstChild) node.removeChild(node.firstChild);
 }
-const blockXY = b => ({ x: (b & 3) * BLOCK, y: (b >> 2) * BLOCK });
-const sqXY = s => ({ x: (s & 7) * SQ, y: (s >> 3) * SQ });
-const sqCentre = s => ({ x: (s & 7) * SQ + SQ / 2, y: (s >> 3) * SQ + SQ / 2 });
+// The board can be turned round, Black at the bottom (for puzzles with Black to move). Every
+// drawing goes through these helpers, so turning the board only changes where things land;
+// code that works with a direction multiplies it by turn().
+let flipped = false;
+const turn = () => (flipped ? -1 : 1);
+const blockXY = b => (flipped ? { x: (3 - (b & 3)) * BLOCK, y: (3 - (b >> 2)) * BLOCK } : { x: (b & 3) * BLOCK, y: (b >> 2) * BLOCK });
+const sqXY = s => (flipped ? { x: (7 - (s & 7)) * SQ, y: (7 - (s >> 3)) * SQ } : { x: (s & 7) * SQ, y: (s >> 3) * SQ });
+const sqCentre = s => { const { x, y } = sqXY(s); return { x: x + SQ / 2, y: y + SQ / 2 }; };
 const blockSquares = b => { const s = (b >> 2) * 16 + (b & 3) * 2; return [s, s + 1, s + 8, s + 9]; };
 const blockLabel = b => FILES[(b & 3) * 2] + (7 - (b >> 2) * 2);
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -82,6 +88,10 @@ export default class Renderer {
     this.flash.setAttribute('pointer-events', 'none');
   }
 
+  /** True when the board is turned round, Black at the bottom. */
+  get flipped() { return flipped; }
+  set flipped(value) { flipped = !!value; }
+
   /** The piece set in use: 'standard' or 'bold'. */
   get set() { return this.game.settings.get('pieceSet'); }
   get tints() { return TINTS[this.game.settings.get('highContrast') ? 'high' : 'normal']; }
@@ -110,12 +120,13 @@ export default class Renderer {
         make('line', { x1: 0, y1: i * BLOCK, x2: SIZE, y2: i * BLOCK, stroke: 'rgba(0,0,0,.45)', 'stroke-width': 3, class: 'seam' }, this.squares);
       }
     }
-    // Coordinates, in the opposite tile colour: ranks down the a-file, files along rank 1
+    // Coordinates, in the opposite tile colour: ranks down the left edge, files along the
+    // bottom (the a-file and rank 1, or the h-file and rank 8 when the board is turned)
     for (let i = 0; i < 8; i++) {
-      const rankSq = i * 8, fileSq = 56 + i;
+      const rankSq = flipped ? (7 - i) * 8 + 7 : i * 8, fileSq = flipped ? 7 - i : 56 + i;
       const ink = s => (isFloor(blockOf(s)) ? GAP_INK : ((s >> 3) + (s & 7)) % 2 === 0 ? DARK : LIGHT);
-      make('text', { x: 6, y: i * SQ + 20, 'font-size': 18, 'font-weight': 700, fill: ink(rankSq), class: 'coord' }, this.squares, String(8 - i));
-      make('text', { x: i * SQ + 94, y: SIZE - 7, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end', fill: ink(fileSq), class: 'coord' }, this.squares, FILES[i]);
+      make('text', { x: 6, y: i * SQ + 20, 'font-size': 18, 'font-weight': 700, fill: ink(rankSq), class: 'coord' }, this.squares, String(8 - (rankSq >> 3)));
+      make('text', { x: i * SQ + 94, y: SIZE - 7, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end', fill: ink(fileSq), class: 'coord' }, this.squares, FILES[fileSq & 7]);
     }
     // The gap always shows its block name; the other blocks show theirs if asked
     for (const b of gaps) {
@@ -145,6 +156,12 @@ export default class Renderer {
       }
       if (!game.pending && game.lastMoveSlide) this.drawTrace(game.lastMoveSlide, tints);
       if (game.check) tint(game.check.r * 8 + game.check.c, 'url(#check-glow)', 'check-glow');
+      // A puzzle hint the player asked for: the piece or block to look at
+      const mark = game.puzzles && game.puzzles.current && game.puzzles.current.hintMark;
+      if (mark) {
+        const at = mark.block !== undefined ? { ...blockXY(mark.block), size: BLOCK } : { ...sqXY(mark.square), size: SQ };
+        make('rect', { x: at.x + 5, y: at.y + 5, width: at.size - 10, height: at.size - 10, rx: 6, fill: 'rgba(255,214,10,.18)', stroke: '#ffd60a', 'stroke-width': 8, class: 'hint-mark' }, this.under);
+      }
       if (game.sel) {
         tint(game.sel.r * 8 + game.sel.c, tints.select, 'selection');
         for (const m of game.selMoves) {
@@ -239,7 +256,7 @@ export default class Renderer {
   //   king in check), or a grey dashed outline with a struck-out arrow (ko)
   drawSlideMarker(s, status) {
     const { x, y } = blockXY(s.origin), cx = x + 100, cy = y + 100;
-    const dr = Math.sign((s.gap >> 2) - (s.origin >> 2)), dc = Math.sign((s.gap & 3) - (s.origin & 3));
+    const dr = Math.sign((s.gap >> 2) - (s.origin >> 2)) * turn(), dc = Math.sign((s.gap & 3) - (s.origin & 3)) * turn();
     const g = make('g', { class: 'slide-marker ' + status, 'pointer-events': 'none' }, this.over);
     if (status === 'legal') {
       this.arrow(g, cx - dc * 62, cy - dr * 62, cx + dc * 76, cy + dr * 76, { fill: BLUE, width: 30, head: 40, stroke: '#fff', strokeWidth: 5 });
@@ -306,7 +323,17 @@ export default class Renderer {
     if (!status) return;
     let text, chip = null;
     const classes = ['status'];
-    if (game.replay) text = game.replay.live ? 'Looking back' : 'Replay';
+    const puzzle = game.puzzles && game.puzzles.current;
+    if (puzzle) {
+      // A puzzle: who plays and what to find, who is replying, or what just happened
+      const me = chip = game.toMove;
+      if (puzzle.solved) { text = puzzle.gaveUp ? 'The solution' : 'Solved!'; chip = puzzle.player; }
+      else if (game.bannerNote) { text = game.bannerNote; classes.push('nudge'); }
+      else if (me !== puzzle.player) text = `${name(me)} replies…`;
+      else if (puzzle.offLine) { const left = game.puzzles.movesLeft; text = `${name(me)} to play · ${left === 1 ? 'your last move' : left + ' moves left'}`; }
+      else text = `${name(me)} to play · ${goalText(puzzle.puzzle)}`;
+      if (game.check && !puzzle.solved) classes.push('in-check');
+    } else if (game.replay) text = game.replay.live ? 'Looking back' : 'Replay';
     else if (!game.gapSelected) text = game.revealing ? 'The gap starts here' : 'New game';
     else if (game.winner || game.draw) { text = game.dialogManager.resultTitle(); chip = game.winner; }
     else {
@@ -333,7 +360,7 @@ export default class Renderer {
     game.audioManager.playSlide(chain.length);
     const pos = game.match.position;
     const blocks = chain.map(m => m.fromSr * 4 + m.fromSc);
-    const dx = (chain[0].toSc - chain[0].fromSc) * BLOCK, dy = (chain[0].toSr - chain[0].fromSr) * BLOCK;
+    const dx = (chain[0].toSc - chain[0].fromSc) * BLOCK * turn(), dy = (chain[0].toSr - chain[0].fromSr) * BLOCK * turn();
     this.moving = new Set(blocks);
     this.drawBoard(game); // the board without the lifted blocks
     const group = make('g', { class: 'sliding', 'pointer-events': 'none' }, this.anim);
@@ -383,7 +410,8 @@ export default class Renderer {
     const glide = (from, to) => {
       const el = this.pieceEls.get(to);
       if (!el || el.getAttribute('transform')) return;
-      items.push({ el, dx: ((from & 7) - (to & 7)) * SQ, dy: ((from >> 3) - (to >> 3)) * SQ });
+      const a = sqXY(from), z = sqXY(to);
+      items.push({ el, dx: a.x - z.x, dy: a.y - z.y });
     };
     glide(move.from, move.to);
     if (move.rookFrom !== undefined) glide(move.rookFrom, move.rookTo);
@@ -424,7 +452,7 @@ export default class Renderer {
   // The gap reveal: the named blocks pulse once, then done() runs
   pulseBlocks(names, done) {
     const rects = names.map(name => {
-      const x = FILES.indexOf(name[0]) * SQ, y = (7 - Number(name[1])) * SQ;
+      const { x, y } = blockXY(blockFromName(name));
       return make('rect', { x: x + 4, y: y + 4, width: BLOCK - 8, height: BLOCK - 8, rx: 4, class: 'reveal-pulse' }, this.flash);
     });
     setTimeout(() => {

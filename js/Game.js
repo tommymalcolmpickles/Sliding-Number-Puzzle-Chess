@@ -4,6 +4,7 @@ import PromotionManager from './PromotionManager.js';
 import DialogManager from './DialogManager.js';
 import Notation from './Notation.js';
 import AudioManager from './AudioManager.js';
+import Puzzles from './Puzzles.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
 import { inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName, sqName } from './rules/core.js';
@@ -61,13 +62,14 @@ export default class Game {
     this.promotionManager = new PromotionManager(this, elements.promo, elements.promoTitle, elements.promoChoices, elements.promoHint);
     this.dialogManager = new DialogManager(this, elements);
     this.audioManager = new AudioManager();
+    this.puzzles = new Puzzles(this);
     this.audioManager.setSoundEnabled(this.settings.get('sound'));
     this.inputHandler = new InputHandler(this, elements);
     this.isLocked = () => (
       elements.promo.style.display === 'flex' ||
       this.dialogManager.cardOpen ||
       (elements.warnDlg && elements.warnDlg.style.display === 'flex') ||
-      this.isSliding || this.revealing
+      this.isSliding || this.revealing || this.puzzles.busy
     );
   }
 
@@ -131,7 +133,7 @@ export default class Game {
       el.disabled = !this.playing;
     }
     if (takeBack) {
-      takeBack.style.display = this.settings.get('takebacks') ? '' : 'none';
+      takeBack.style.display = this.settings.get('takebacks') && !this.puzzles.current ? '' : 'none';
       takeBack.disabled = !this.playing || !this.match.actions.length;
     }
     // Moves: open or folded, with the number of actions played
@@ -140,6 +142,23 @@ export default class Game {
     if (movesCount) movesCount.textContent = this.match.actions.length ? String(this.match.actions.length) : '';
     if (movesBox) movesBox.hidden = !this.movesOpen;
     if (app && app.classList) app.classList.toggle('moves-open', this.movesOpen);
+    this.updatePuzzleBar();
+  }
+
+  // The puzzle bar: the puzzle's name, Hint (only while one is available), Solution (after
+  // three misses) and the way back to the puzzles
+  updatePuzzleBar() {
+    const { puzzleBar, puzzleTitle, puzzleHint, puzzleSolution, puzzleRetry, puzzleRestart } = this.elements;
+    if (!puzzleBar) return;
+    const c = this.puzzles.current;
+    puzzleBar.hidden = !c;
+    if (!c) return;
+    if (puzzleTitle) puzzleTitle.textContent = c.daily ? `Daily puzzle #${c.daily} · ${c.puzzle.title}` : c.puzzle.title;
+    if (puzzleHint) puzzleHint.hidden = !this.puzzles.hintAvailable;
+    if (puzzleSolution) puzzleSolution.hidden = !this.puzzles.solutionAvailable;
+    if (puzzleRetry) puzzleRetry.hidden = !(c.waiting || c.offLine) || c.solved;
+    // Restart: once there is anything to undo
+    if (puzzleRestart) puzzleRestart.hidden = !this.match.actions.length;
   }
 
   // Opens or folds the move list (remembered on this device)
@@ -152,6 +171,8 @@ export default class Game {
 
   // The other player's piece was tapped: the status line says whose turn it is
   nudge() {
+    // In a puzzle the note stays until the next tap (some players read slowly)
+    if (this.puzzles.current) { this.bannerNote = `You're playing ${this.colourName(this.puzzles.current.player)} in this puzzle.`; return; }
     this.bannerNote = `${this.colourName(this.toMove)} to move · two players, one device`;
     clearTimeout(this.nudgeTimer);
     this.nudgeTimer = setTimeout(() => { this.bannerNote = null; this.renderer.setPhaseText(this); }, 2400);
@@ -162,8 +183,10 @@ export default class Game {
   // also show for a moment where the blocks would go and the line of the check.
   refuseSlide(option) {
     this.audioManager.playRefusal();
+    // In a puzzle, the reason goes in the status line and stays until the next tap
+    const say = (text, ms) => { if (this.puzzles.current) this.bannerNote = text; else this.dialogManager.toast(text, ms); };
     if (option.status === 'ko') {
-      this.dialogManager.toast(STRINGS.REFUSAL_KO, 3200);
+      say(STRINGS.REFUSAL_KO, 3200);
       this.redraw();
       return;
     }
@@ -174,12 +197,13 @@ export default class Game {
       const king = kingSquare(after, me);
       const from = attackers(after, king, me === 'w' ? 'b' : 'w')[0];
       if (from !== undefined) preview.line = { from, to: king };
-      this.dialogManager.toast('That slide would leave your king in check.', 3200);
+      say('That slide would leave your king in check.', 3200);
     } else {
-      this.dialogManager.toast('That slide would promote a pawn, and one of the pieces it could become would check your king.', 4500);
+      say('That slide would promote a pawn, and one of the pieces it could become would check your king.', 4500);
     }
     this.slidePreview = preview;
     this.redraw();
+    if (this.puzzles.current) return; // the next tap clears it
     const timer = setTimeout(() => { if (this.slidePreview === preview) { this.slidePreview = null; this.redraw(); } }, 1400);
     if (timer && timer.unref) timer.unref();
   }
@@ -284,6 +308,15 @@ export default class Game {
     this.pending = previewBeforePromotion(this.match.position, options[0]);
     const pawns = pawnsToPromote(this.pending.squares).map(sq => ({ r: sq >> 3, c: sq & 7, color: this.pending.squares[sq].c }));
     this.redraw();
+    // In a puzzle the game plays the opponent: it chooses for their pawns, and asks the
+    // player only about the player's own
+    const mover = this.toMove;
+    if (this.puzzles.current && pawns.some(p => p.color !== mover)) {
+      const own = pawns.filter(p => p.color === mover);
+      const finish = (ownPieces) => { this.pending = null; this.commit(this.puzzles.pickPromotion(options, pawns, mover, ownPieces)); };
+      if (own.length) this.promotionManager.ask(own, finish); else finish([]);
+      return true;
+    }
     this.promotionManager.ask(pawns, (pieces) => {
       this.pending = null;
       this.commit(options.find(a => a.promos.join() === pieces.join()));
@@ -297,6 +330,7 @@ export default class Game {
     if (this.replay) return 'This is a replay. Start a new game to play.';
     if (!this.playing) return this.over ? 'The game is over.' : 'Start a game first.';
     if (this.isLocked() || this.pending) return 'Finish the current choice first.';
+    if (this.puzzles.current && this.puzzles.current.waiting) this.puzzles.retry(); // typing after a verdict is trying again
     const found = matchTyped(this.match.position, text, this.match.rules, this.match.legal);
     if (found.action) { this.playAction(found.action); return ''; }
     if (found.needsPiece) {
@@ -366,12 +400,13 @@ export default class Game {
         this.renderer.flashLines(attackers(after, king, mover).map(from => ({ from, to: king })));
       }
       // The first time ko restricts a player in a game, say so once
-      if (!this.match.over && !this.koExplained && slideOptions(after, this.match.rules).some(s => s.status === 'ko')) {
+      if (!this.match.over && !this.koExplained && !this.puzzles.current && slideOptions(after, this.match.rules).some(s => s.status === 'ko')) {
         this.koExplained = true;
         this.dialogManager.toast(`Ko: ${this.colourName(after.toMove)} can't push those blocks straight back this turn.`, 3500);
       }
     }
     this.announce(mover, played, check);
+    this.puzzles.afterAction(played, mover);
   }
 
   // Says the action in words, for screen readers: "White slid block e5 to e3. Check."
@@ -432,6 +467,7 @@ export default class Game {
   // The game has just ended, by any route: write the result and tell the players.
   announceResult() {
     this.notation.refresh();
+    if (this.puzzles.current) return; // a puzzle has its own ending
     this.save();
     this.dialogManager.showResult();
     this.audioManager.playEnd();
@@ -502,12 +538,17 @@ export default class Game {
   showMenu() {
     if (this.isSliding || this.revealing || this.pending) return;
     const items = [];
-    if (this.replay) {
+    if (this.puzzles.current) {
+      // Solving a puzzle: no resigning, draws or game links, just the way out
+      items.push({ label: 'All puzzles', primary: true, onClick: () => this.puzzles.showHome() });
+      items.push({ label: 'New game', onClick: () => this.showNewGameCard() });
+    } else if (this.replay) {
       items.push({ label: this.replay.live ? 'Back to game' : 'New game', primary: true, onClick: () => this.exitReplay() });
       items.push({ label: 'Copy game link', keepOpen: true, onClick: () => this.copyGameLink() });
       items.push({ label: 'Copy as text', keepOpen: true, onClick: () => this.copyRecordText() });
     } else {
       items.push({ label: 'New game', onClick: () => this.askNewGame() });
+      items.push({ label: 'Puzzles', onClick: () => this.puzzles.showHome() });
       if (this.playing) {
         items.push({ label: 'Resign', onClick: () => this.resign() });
         items.push({ label: 'Offer draw', onClick: () => this.offerDraw() });
@@ -519,7 +560,7 @@ export default class Game {
         items.push({ label: 'Copy as text', keepOpen: true, onClick: () => this.copyRecordText() });
       }
     }
-    if (this.gapSelected || this.replay) items.push({ label: 'Describe board', onClick: () => this.showDescription() });
+    if (this.gapSelected || this.replay || this.puzzles.current) items.push({ label: 'Describe board', onClick: () => this.showDescription() });
     items.push({ label: 'How to Play', onClick: () => this.dialogManager.showHowToPlayDialog() });
     items.push({ label: 'Settings', onClick: () => this.showSettings() });
     items.push({ label: 'Close' });
@@ -729,7 +770,7 @@ export default class Game {
 
   // Saves the game on this device after every turn (only real games, never replays)
   save() {
-    if (this.replay || !this.gapSelected) return;
+    if (this.replay || !this.gapSelected || this.puzzles.current) return; // never over a game with a puzzle
     storage.set('game', encodeGame(this.match));
   }
 
@@ -763,6 +804,7 @@ export default class Game {
 
   // A fresh game with the gap at block "e3" or "e5". Not playable until the gap is revealed.
   newMatch(gap) {
+    this.puzzles.leave();
     this.match = new Match({ gap });
     this.startGap = gap;
     this.pending = null;
@@ -804,7 +846,10 @@ export default class Game {
       title: 'Two players, one device',
       message: 'Playing alone? You control both sides.',
       body,
-      buttons: [{ label: 'Start: White moves first', primary: true, onClick: () => this.beginGame(gap) }],
+      buttons: [
+        { label: 'Start: White moves first', primary: true, onClick: () => this.beginGame(gap) },
+        { label: 'Puzzles', onClick: () => this.puzzles.showHome() },
+      ],
     });
     this.newGameGap = gap; // for tests and the reveal
   }
@@ -915,6 +960,7 @@ export default class Game {
       return false;
     }
     this.dialogManager.closeCard(); // whatever was open belongs to the game being left
+    this.puzzles.leave();
     const positions = [match.start];
     for (const a of match.actions) positions.push(apply(positions[positions.length - 1], a, match.rules));
     this.match = match;
@@ -998,14 +1044,29 @@ export default class Game {
     }
   }
 
+  // A link to the daily puzzle (#daily) or the puzzles (#puzzles)
+  async openPuzzleLink(hash) {
+    this.showNewGameCard();
+    try { await this.puzzles.load(); } catch (e) { this.dialogManager.toast(e.message, 4000); return; }
+    this.dialogManager.closeCard();
+    if (hash === '#daily' && this.puzzles.dailyOn) { const { number, puzzle } = this.puzzles.dailyPuzzle(); this.puzzles.start(puzzle, { daily: number }); }
+    else this.puzzles.showHome();
+  }
+
   // ---------- Page start ----------
 
   // Draws the board, then opens what the page was loaded for: a shared game's replay,
   // the saved game (asking first), or the New game card.
   start() {
+    // Developer switches, kept in this browser: ?dev=daily previews the daily puzzle before
+    // its start date is set; ?dev=off ends that
+    const dev = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search).get('dev') : null;
+    if (dev === 'daily') storage.set('devDaily', '1');
+    if (dev === 'off') storage.remove('devDaily');
     this.redraw();
     const hash = typeof location !== 'undefined' ? location.hash || '' : '';
     if (hash.startsWith('#g=')) { this.openReplay(decodeURIComponent(hash.slice(3))); return; }
+    if (hash === '#daily' || hash === '#puzzles') { this.openPuzzleLink(hash); return; }
     const saved = this.savedGame();
     if (saved) {
       this.dialogManager.showCard({

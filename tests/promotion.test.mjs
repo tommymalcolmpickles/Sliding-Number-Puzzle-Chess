@@ -59,12 +59,21 @@ test('a slide that promotes your own pawn: you choose, and it may give check', (
   assert.equal(record(g), '1. @e5-e7=Q+', 'the slider\'s own single pawn: written like a move\'s promotion');
 });
 
-test('a promoting slide creates no ko: sliding the block back is allowed at once', () => {
+test('a promoting slide creates ko like any other slide: the block cannot be pushed straight back', () => {
   const g = makeGame({ pieces: 'wK*a8 wP*a2 bP*e3 bK*h8', gap: 'e1' });
   g.promoChoice = 'n';
   slide(g, 'e3');
-  assert.deepEqual(slides(g).ko, []);
-  assert.ok(slides(g).legal.includes('e1'), 'sliding back does not un-promote, so it is not an undo');
+  assert.deepEqual(slides(g).ko, ['e1'], 'the blocks just slid stay put for a turn, promotion or not');
+  assert.ok(!slides(g).legal.includes('e1'));
+});
+
+test('under the v1.3-v1.6 rules (line-ko), a promoting slide created no ko', async () => {
+  const { makePosition, apply, generate, slideOptions, LINE_KO, blockFromName } = await import('../js/rules/core.js');
+  const pos = makePosition({ pieces: 'wK*a8 wP*a2 bP*e3 bK*h8', gap: 'e1' });
+  const push = generate(pos, LINE_KO).find(a => a.type === 'slide' && a.origin === blockFromName('e3') && a.promos[0] === 'n');
+  const after = apply(pos, push, LINE_KO);
+  assert.equal(after.ko, null);
+  assert.equal(slideOptions(after, LINE_KO).find(o => o.origin === blockFromName('e1')).status, 'legal');
 });
 
 test('two pawns promoted by one slide: the owner chooses for each', () => {

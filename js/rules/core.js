@@ -31,13 +31,22 @@ const FILES = 'abcdefgh';
  * opponent slid:
  *   'line'   the blocks the opponent just slid can't be slid: no push back along that
  *            line, including the longer pushes that bring the blocks home ("partial
- *            undos"). The standard rules since v1.3.
- *   'exact'  only the slide that exactly reverses it (the standard rules up to v1.2,
- *            recorded as "canon-ko");
+ *            undos");
+ *   'exact'  only the slide that exactly reverses it;
  *   false    none (the comic's original rules).
+ * `promotionKo`: a slide that promotes a pawn creates ko too. Without it, a promoting slide
+ * may be pushed straight back (it isn't an undo: the pawn stays promoted).
+ *
+ * Each game's record names its rule set, so a game is always replayed by the rules it was
+ * played under:
+ *   full-ko   the standard rules since v1.7: line ko, promoting slides included
+ *   line-ko   v1.3 to v1.6: line ko, except after a promoting slide
+ *   canon-ko  up to v1.2: exact ko, except after a promoting slide
+ *   classic   no ko
  */
-export const CANON = Object.freeze({ id: 'line-ko', ko: 'line', maxSlide: 3 });
-export const LINE_KO = CANON;
+export const CANON = Object.freeze({ id: 'full-ko', ko: 'line', promotionKo: true, maxSlide: 3 });
+export const FULL_KO = CANON;
+export const LINE_KO = Object.freeze({ id: 'line-ko', ko: 'line', maxSlide: 3 });
 export const EXACT_KO = Object.freeze({ id: 'canon-ko', ko: 'exact', maxSlide: 3 });
 export const NO_KO = Object.freeze({ id: 'classic', ko: false, maxSlide: 3 });
 
@@ -406,11 +415,10 @@ export function apply(pos, a, rules = CANON) {
       if (!a.promos || a.promos.length !== promotes.length) throw new Error('this slide promotes: the action must name the pieces');
       promotes.forEach((sq, i) => { squares[sq] = { ...squares[sq], t: a.promos[i], moved: true }; });
       halfmove = 0; // a promotion can't be undone, so it resets the 50-move count
-    } else if (rules.ko) {
-      // The opponent may not push the same blocks straight back on their next turn.
-      // (A promoting slide has no exact reverse, so it creates no ko.)
-      ko = { origin: a.gap, gap: a.origin };
     }
+    // The opponent may not push the same blocks straight back on their next turn. (Under
+    // the older rule sets, a promoting slide created no ko.)
+    if (rules.ko && (!promotes.length || rules.promotionKo)) ko = { origin: a.gap, gap: a.origin };
   }
   return { squares, gaps, toMove: opponent(mover), ep, ko, halfmove, fullmove: pos.fullmove + (mover === 'b' ? 1 : 0) };
 }

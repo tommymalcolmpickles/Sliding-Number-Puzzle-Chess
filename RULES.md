@@ -134,7 +134,7 @@ These are the only two starting positions. The game shows which one was drawn be
 - **No push back along the line.** That forbids the exact reverse and also the longer pushes from further along the same line that would bring the blocks home by another route. For example, after a single slide from e5 into e3, both e3 (straight back) and e1 (pushing e1 and e3 together) are forbidden. Slides into the gap from the other directions are allowed.
 - **After a multi-slide,** every block it moved is protected, so no push back along that line is allowed, whatever its length.
 - **Only the immediately preceding turn counts.** If the opponent's last action was a move, ko doesn't apply. The blocks may be slid back later, after another action has been played. Long cycles are handled by the repetition rules (9.2).
-- **A promoting slide creates no ko**, because sliding back would not un-promote the pawn.
+- **A promoting slide is covered too.** Its blocks can't be pushed straight back on the next turn, like any other slide's. (From v1.3 to v1.6 a promoting slide created no ko; games recorded under those rules, `[Rules "line-ko"]`, are still replayed that way.)
 - The rule protects both sides equally: an attacker's sneak attack and a defender's escape both hold for at least one turn.
 
 ## 8. Check, checkmate and stalemate
@@ -193,7 +193,7 @@ King and rook against king is **not** on this list. It's rarely winnable here (s
 ```
 [Event "Casual game"]
 [Variant "Sliding Number Puzzle Chess"]
-[Rules "line-ko"]
+[Rules "full-ko"]
 [GapStart "e5"]
 [Result "1-0"]
 [Termination "Checkmate by slide"]
@@ -218,6 +218,6 @@ Ko needs no notation: which slide is forbidden always follows from the previous 
 | Castling vertically, or with the rook on the other side | Allowed, if king and rook never moved and the conditions hold | 6.2, 6.3 |
 | A slide that exposes your own king | Illegal | 7.6 |
 | Pushing back the blocks your opponent just slid | Illegal on that turn (ko); allowed later | 7.7 |
-| Reversing a promoting slide | Allowed (it isn't an undo) | 7.7 |
+| Pushing back a promoting slide | Illegal on that turn, like any slide (ko) | 7.7 |
 | Mate by slide | Allowed, and it ends the game | 8.2 |
 | Sliding forever to avoid losing | The 50/75-move and repetition rules end it | 9.2, 9.3 |

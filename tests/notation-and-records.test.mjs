@@ -199,7 +199,7 @@ test('a record has the full header', () => {
   const match = randomGame(7);
   match.resign('w');
   const rec = recordText(match, { build: 'v1.4.0', date: '2026.11.29' });
-  for (const tag of ['Event "Casual game"', 'Date "2026.11.29"', 'White "?"', 'Black "?"', 'Variant "Sliding Number Puzzle Chess"', 'Rules "line-ko"', 'GapStart "e5"', 'Build "v1.4.0"', 'Result "0-1"', 'Termination "Resignation"']) {
+  for (const tag of ['Event "Casual game"', 'Date "2026.11.29"', 'White "?"', 'Black "?"', 'Variant "Sliding Number Puzzle Chess"', 'Rules "full-ko"', 'GapStart "e5"', 'Build "v1.4.0"', 'Result "0-1"', 'Termination "Resignation"']) {
     assert.ok(rec.includes(`[${tag}]`), tag);
   }
   assert.match(rec, /0-1\n$/);
@@ -241,7 +241,7 @@ test('the compact form is short: about 2-3 characters a ply', () => {
   const match = randomGame(11, { plies: 80 });
   const code = encodeGame(match);
   assert.ok(code.length < 80 * 3 + 20, `${code.length} characters for ${match.actions.length} plies`);
-  assert.match(code, /^1\.line-ko\.e5\./);
+  assert.match(code, /^1\.full-ko\.e5\./);
   assert.match(code, /^[A-Za-z0-9._~qrbn-]+$/, 'only characters that are safe in a URL');
 });
 
@@ -254,5 +254,6 @@ test('a damaged link shows the game up to the damage', () => {
   assert.ok(back.actions.length > 0 && back.actions.length < match.actions.length);
   assert.match(decodeGame('9.line-ko.e3.').error, /newer or unknown version/);
   assert.match(decodeGame('1.house.e3.').error, /rules this version doesn't know/);
-  assert.equal(decodeGame('1.line-ko.e3.').match.actions.length, 0);
+  assert.equal(decodeGame('1.line-ko.e3.').match.actions.length, 0, 'links from v1.3-v1.6 still open');
+  assert.equal(decodeGame('1.line-ko.e3.').match.rules.id, 'line-ko', 'and replay by the rules they were played under');
 });

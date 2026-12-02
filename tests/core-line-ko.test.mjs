@@ -1,5 +1,6 @@
-// Line ko, the standard rule since v1.3: "the blocks your opponent just slid can't be slid
-// on your next turn".
+// Line ko: "the blocks your opponent just slid can't be slid on your next turn". Since v1.7
+// (rule set full-ko) that holds after every slide; from v1.3 to v1.6 (line-ko) a slide that
+// promoted a pawn created no ko, and games recorded under line-ko still replay that way.
 //
 // The core implements it as "no push into the gap in the same direction as the exact
 // reverse". This test checks that against the rule as players read it, written out
@@ -8,7 +9,7 @@
 // turn the legal actions must match exactly.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startPosition, makePosition, generate, apply, actionCode, CANON, NO_KO } from '../js/rules/core.js';
+import { startPosition, makePosition, generate, apply, actionCode, CANON, LINE_KO, NO_KO } from '../js/rules/core.js';
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -26,15 +27,15 @@ function blocksMoved(origin, gap) {
 }
 
 // The rule as written: start from every action without ko, and drop the slides that would
-// move a block the opponent's last slide moved (unless that slide promoted a pawn).
-function legalByDefinition(pos, last) {
+// move a block the opponent's last slide moved (under line-ko, not after a promoting slide).
+function legalByDefinition(pos, last, rules) {
   const all = generate(pos, NO_KO);
-  if (!last || last.type !== 'slide' || last.promos) return all;
+  if (!last || last.type !== 'slide' || (last.promos && !rules.promotionKo)) return all;
   const justSlid = new Set(blocksMoved(last.origin, last.gap).after);
   return all.filter(a => a.type !== 'slide' || !blocksMoved(a.origin, a.gap).before.some(b => justSlid.has(b)));
 }
 
-function play(setup, games, maxPlies, firstSeed) {
+function play(setup, games, maxPlies, firstSeed, rules = CANON) {
   let slideReplies = 0, barred = 0;
   for (let g = 0; g < games; g++) {
     const random = rng(firstSeed + g);
@@ -42,17 +43,17 @@ function play(setup, games, maxPlies, firstSeed) {
     let last = null;
     const log = [];
     for (let ply = 0; ply < maxPlies; ply++) {
-      const core = generate(pos, CANON);
-      const expected = legalByDefinition(pos, last);
+      const core = generate(pos, rules);
+      const expected = legalByDefinition(pos, last, rules);
       assert.deepEqual(core.map(actionCode).sort(), expected.map(actionCode).sort(), `after: ${log.join(' ')} (seed ${firstSeed + g})`);
-      if (last && last.type === 'slide' && !last.promos) { slideReplies++; barred += generate(pos, NO_KO).length - core.length; }
+      if (last && last.type === 'slide' && (!last.promos || rules.promotionKo)) { slideReplies++; barred += generate(pos, NO_KO).length - core.length; }
       if (!core.length) break;
       // Slide often, so slide-after-slide comes up a lot
       const slides = core.filter(a => a.type === 'slide');
       const pool = slides.length && random() < 0.5 ? slides : core;
       const a = pool[Math.floor(random() * pool.length)];
       log.push(actionCode(a));
-      pos = apply(pos, a, CANON);
+      pos = apply(pos, a, rules);
       last = a;
     }
   }
@@ -66,7 +67,14 @@ test('line ko matches "the blocks just slid can\'t be slid" in random games from
   }
 });
 
+const PROMOTIONS = { pieces: 'wK*a1 wP*b6 wP*c7 wPf6 wP*h7 bK*a8 bP*d3 bP*e2 bPg3 bP*h2 wN*d5 bN*e4', gap: 'g5' };
+
 test('line ko matches the definition in endings and around promotions', () => {
   play({ pieces: 'wK*a5 wQ*e1 bK*a3', gap: 'a1' }, 100, 60, 300);
-  play({ pieces: 'wK*a1 wP*b6 wP*c7 wPf6 wP*h7 bK*a8 bP*d3 bP*e2 bPg3 bP*h2 wN*d5 bN*e4', gap: 'g5' }, 100, 40, 400);
+  play(PROMOTIONS, 100, 40, 400);
+});
+
+test('under the older line-ko rules, a promoting slide still creates no ko (old games replay as played)', () => {
+  play({ gap: 'e3' }, 30, 80, 500, LINE_KO);
+  play(PROMOTIONS, 100, 40, 600, LINE_KO);
 });

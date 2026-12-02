@@ -2,6 +2,15 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.7.0 (2026-12-02)
+
+- **Ko now covers promoting slides too.** A slide that carries a pawn to its last rank can no longer be pushed straight back on the next turn, so a promoting slide that gives check is as strong as any other. One rule, no exception. Games saved or shared under the old rules still replay as they were played.
+- **Puzzles.** Collections that run from easy to hard, built on what only this game can do: pushes that mate, pawns lifted to promote, kings dragged out of their corners, castling up the board, mates that only work because of ko. Open them from the New game card or the Menu.
+- **Every puzzle is proved** on the game's own rules to have exactly one solution. A wrong try is answered on the board with the reply that beats it, then the position comes back. Find a slower win instead, and the game says so: it wins too, but there's a faster mate.
+- **Hints only when you ask:** a Hint button says what kind of action to look for, then which piece or block. After three misses, Solution plays the answer.
+- **Play your idea out.** A wrong first move isn't cut short: you get all the puzzle's moves, the game defends, and the verdict stays on screen until you choose Try again. Restart starts a puzzle over at any time.
+- **The board turns round** when a puzzle has Black to play.
+
 ## 1.6.0 (2026-12-01)
 
 - **The board is the focus.** It's the largest thing on every screen, with Black's label just above it and White's just below.

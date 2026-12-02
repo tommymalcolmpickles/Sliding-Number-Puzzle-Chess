@@ -1,6 +1,6 @@
 // Self-play comparison of ko rules: how do whole games change?
 //
-//   node tools/ko-selfplay.mjs [games per rule, default 200] [search depth, default 2] [none|exact|line|all]
+//   node tools/ko-selfplay.mjs [games per rule, default 200] [search depth, default 2] [none|exact|line|full|all]
 //
 // Two copies of a small search bot play each other under each rule, from both starting
 // gaps, with the same seeds. The bot looks `depth` plies ahead on material, follows
@@ -11,7 +11,7 @@
 // Reported per rule: how games end; game length; how often players slide; how often a
 // slide is answered by pushing the same blocks back ("partial undo"); how often a slide
 // gives check, and how often a slide delivers mate.
-import { generate, apply, inCheck, EXACT_KO, LINE_KO, NO_KO } from '../js/rules/core.js';
+import { generate, apply, inCheck, EXACT_KO, LINE_KO, FULL_KO, NO_KO } from '../js/rules/core.js';
 import { Match } from '../js/rules/match.js';
 
 const GAMES = Number(process.argv[2]) || 200;
@@ -108,7 +108,7 @@ function run(label, rules) {
   return s;
 }
 
-const ONLY = process.argv[4] || 'all'; // none | exact | line | all
-for (const [key, label, rules] of [['none', 'no ko (classic)', NO_KO], ['exact', 'exact ko (rules up to v1.2)', EXACT_KO], ['line', 'line ko (standard rules)', LINE_KO]]) {
+const ONLY = process.argv[4] || 'all'; // none | exact | line | full | all
+for (const [key, label, rules] of [['none', 'no ko (classic)', NO_KO], ['exact', 'exact ko (rules up to v1.2)', EXACT_KO], ['line', 'line ko (rules v1.3-v1.6)', LINE_KO], ['full', 'full ko (standard rules since v1.7)', FULL_KO]]) {
   if (ONLY === 'all' || ONLY === key) run(label, rules);
 }

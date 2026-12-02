@@ -12,7 +12,7 @@ Notes on the design and the code of [Sliding Number Puzzle Chess](README.md), fo
 5. **An honest lineage.** The comic's rules plus two stated additions (multi-slide, credited to u/TooLateForMeTF, and ko). Everything else is a labelled variant.
 
 - **One action per turn.** An early prototype allowed a move *and* a slide each turn. It favoured White too much, so each turn is now one or the other, and the tension is what each option costs you.
-- **Why ko.** Without it, every slide could be undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike. Up to v1.2 ko forbade only the exact reverse slide, but in nearly half of slide-for-slide replies players simply pushed the blocks home by a longer route, so since v1.3 ko covers the whole line.
+- **Why ko.** Without it, every slide could be undone on the next turn, so the board could never be a real weapon: no slide could deliver checkmate, and games drifted into repetition. The board is meant for sneak attacks and sneaky escapes, and undoing them makes no sense. Ko protects attacker and defender alike. Up to v1.2 ko forbade only the exact reverse slide, but in nearly half of slide-for-slide replies players simply pushed the blocks home by a longer route, so since v1.3 ko covers the whole line. Until v1.7 a slide that promoted a pawn created no ko, since pushing it back couldn't un-promote the pawn. But that let the defender escape a promoting check by sliding straight back, which made the most dramatic slide the least protected one, and it was one more exception to learn; since v1.7 (rule set `full-ko`) ko covers every slide.
 - **Why multi-slide.** It's the real sliding-puzzle push: a whole row or column of tiles moves at once. Suggested by u/TooLateForMeTF.
 - **What stays chess.** Every standard rule holds, blocks never change a square's colour, and the starting position is the real one.
 
@@ -38,6 +38,21 @@ The rules live in `js/rules/` as plain functions with no connection to the page,
 | Start, gap on Black's side (e5) | 26 | 548 | 14,624 | 339,159 |
 
 Depth 1 is 15 piece moves plus 6 slides with the gap on White's side, and 20 plus 6 with the gap on Black's side. The deeper counts come from this game's own engine; no independent program has confirmed them yet. If you write your own implementation of these rules and get different numbers, please open an issue.
+
+## Puzzles
+
+The puzzles are written in `puzzles/source.json`. Each has a position (pieces and gap, or SNPC-FEN), a goal (`mate N`, or `survive N` for a defence), a title and a short explanation shown once it's solved.
+
+`npm run puzzles` proves every puzzle on the real rules and writes `assets/puzzles.json`, which the game loads. A puzzle is refused unless it is mate in exactly the number of moves it states (no faster mate), and at every step of the line the game plays, exactly one action keeps the mate on time: one key, one finish (for a defence, exactly one escape). Where the defender has several equally long defences, the game plays one after which the finish is unique. Slower wins may exist in the position; the player is told about them but never plays them out. For each puzzle the file holds an answer tree:
+- every action the game accepts, with the reply it then plays (the longest defence) and what follows;
+- every other legal action, with the reply that shows why it fails;
+- a first action that still forces mate, only a little more slowly (within two extra moves for a mate in one, one otherwise), is marked as a slower win instead: the page welcomes it as a solution and asks for the faster one.
+
+So the page only looks answers up; it never searches. When a slide promotes the opponent's pawn, the opponent chooses the piece (rule 5.5): the tool treats those versions as one decision, which must win whatever they choose, and marks the choice the game should play for them. A test fails if `assets/puzzles.json` is out of date.
+
+`node tools/puzzle-finder.mjs [seconds] [file]` looks for candidates on every CPU core: random positions biased toward puzzles (a king near an edge, attackers close by, pawns near promotion on both sides, an unmoved king and rook lined up for an odd castle, a pawn that has just double-stepped). Each candidate is proved as above and tagged with what makes it special (`push`, `elevator`, `kidnap`, `ko-lock`, `odd-castling`, `surprise-double-step`, `their-pawn`, ...). It writes to `shots/` (not committed); a person chooses which ones join `puzzles/source.json`.
+
+**The daily puzzle** is off until a start date is set: `"daily": { "from": "YYYY-MM-DD" }` in `puzzles/source.json`. Day 1 is that date, and everyone gets the same puzzle on the same day. To preview it in one browser before then, open the page with `?dev=daily`; `?dev=off` ends the preview.
 
 ## Running it locally
 
