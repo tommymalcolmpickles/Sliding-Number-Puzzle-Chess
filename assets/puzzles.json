@@ -93,40 +93,40 @@
       "reply": "@e7c7"
      },
      "c5d5": {
-      "reply": "@a7c7"
+      "reply": "@c1c7"
      },
      "c5e5": {
-      "reply": "@a7c7"
+      "reply": "@e7c7"
      },
      "c5f5": {
-      "reply": "@a7c7"
+      "reply": "@e7c7"
      },
      "c5g5": {
-      "reply": "@a7c7"
+      "reply": "@e7c7"
      },
      "c5h5": {
-      "reply": "@a7c7"
+      "reply": "@e7c7"
      },
      "c5b5": {
-      "reply": "@a7c7"
+      "reply": "@e7c7"
      },
      "c5a5": {
       "reply": "@a7c7"
      },
      "@c5c7": {
-      "reply": "@a5c5"
+      "reply": "a8b8"
      },
      "@c3c7": {
-      "reply": "@a3c3"
+      "reply": "a8b8"
      },
      "@c1c7": {
-      "reply": "@a1c1"
+      "reply": "a8b8"
      },
      "@e7c7": {
-      "reply": "@e1e7"
+      "reply": "a8a7"
      },
      "@g7c7": {
-      "reply": "@g1g7"
+      "reply": "a8a7"
      }
     }
    }
@@ -158,28 +158,28 @@
       "reply": "@a5g5"
      },
      "e6e4": {
-      "reply": "@a5g5"
+      "reply": "@g7g5"
      },
      "e6e3": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6e2": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6e1": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6e7": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6e8": {
-      "reply": "@g7g5"
+      "reply": "h8g7"
      },
      "e6f6": {
       "reply": "h8g8"
      },
      "e6d6": {
-      "reply": "@e5g5"
+      "reply": "@g1g5"
      },
      "e6c6": {
       "reply": "@a5g5"
@@ -194,31 +194,31 @@
       "reply": "@g1g5"
      },
      "e6g4": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6h3": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6d5": {
       "reply": "@a5g5"
      },
      "e6c4": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6b3": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6a2": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6f7": {
-      "reply": "@a5g5"
+      "reply": "@g1g5"
      },
      "e6g8": {
       "reply": "h8g8"
      },
      "e6d7": {
-      "reply": "@a5g5"
+      "reply": "@g7g5"
      },
      "e6c8": {
       "reply": "@g7g5"
@@ -274,70 +274,70 @@
     },
     "wrong": {
      "b6c7": {
-      "reply": "@a3a1"
+      "reply": "a8a7"
      },
      "b6a6": {
-      "reply": "@a3a1"
+      "reply": "a8b8"
      },
      "b6a5": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "b6b5": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "b6c5": {
-      "reply": "@a3a1"
+      "reply": "a8a7"
      },
      "c6c5": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "c6c4": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "c6c3": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "c6c2": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "c6c1": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "c6c7": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "c6c8": {
       "wins": 3
      },
      "c6d6": {
-      "reply": "@a3a1"
+      "reply": "a8b8"
      },
      "c6e6": {
-      "reply": "@a3a1"
+      "reply": "a8b8"
      },
      "c6f6": {
-      "reply": "@a3a1"
+      "reply": "a8b8"
      },
      "c6g6": {
-      "reply": "@a3a1"
+      "reply": "a8b8"
      },
      "c6h6": {
-      "reply": "@a3a1"
+      "reply": "a8b8"
      },
      "@a3a1": {
-      "reply": "@a5a3"
+      "reply": "a8b8"
      },
      "@a5a1": {
       "reply": "a8a7"
      },
      "@c1a1": {
-      "reply": "@c3c1"
+      "reply": "@c5c1"
      },
      "@e1a1": {
-      "reply": "@e3e1"
+      "reply": "a8b8"
      },
      "@g1a1": {
-      "reply": "@g3g1"
+      "reply": "a8b8"
      }
     }
    }
@@ -366,19 +366,19 @@
     },
     "wrong": {
      "c3c4": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c3c5": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c3c6": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c3c7": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c3c8": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c3d3": {
       "reply": "@a1e1"
@@ -402,16 +402,16 @@
       "wins": 3
      },
      "c2b3": {
-      "reply": "@c1e1"
+      "reply": "a1b1"
      },
      "c2d3": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c2d2": {
       "reply": "@c1e1"
      },
      "c2c1": {
-      "reply": "@c1e1"
+      "reply": "a1a2"
      },
      "c2d1": {
       "reply": "@c1e1"
@@ -420,13 +420,13 @@
       "reply": "@a3e3"
      },
      "@e5e1": {
-      "reply": "@a5e5"
+      "reply": "a1a2"
      },
      "@e7e1": {
-      "reply": "@a7e7"
+      "reply": "a1a2"
      },
      "@g1e1": {
-      "reply": "@g3g1"
+      "reply": "a1a2"
      },
      "@c1e1": {
       "reply": "a1a2"
@@ -457,16 +457,16 @@
     },
     "wrong": {
      "a5a4": {
-      "reply": "@a7c7"
+      "reply": "b6b5"
      },
      "a5a3": {
-      "reply": "@a7c7"
+      "reply": "b6b5"
      },
      "a5a2": {
-      "reply": "@a7c7"
+      "reply": "b6b5"
      },
      "a5a1": {
-      "reply": "@a7c7"
+      "reply": "b6b5"
      },
      "a5a6": {
       "reply": "b6a6"
@@ -484,19 +484,19 @@
       "reply": "b6c5"
      },
      "a5d5": {
-      "reply": "@a7c7"
+      "reply": "b6a6"
      },
      "a5e5": {
-      "reply": "@a7c7"
+      "reply": "b6a6"
      },
      "a5f5": {
-      "reply": "@a7c7"
+      "reply": "b6a6"
      },
      "a5g5": {
-      "reply": "@a7c7"
+      "reply": "b6a6"
      },
      "a5h5": {
-      "reply": "@a7c7"
+      "reply": "b6a6"
      },
      "f2e3": {
       "reply": "b6a5"
@@ -600,7 +600,7 @@
       "reply": "@a3g3"
      },
      "e3e2": {
-      "reply": "@a3g3"
+      "reply": "@g5g3"
      },
      "e3e1": {
       "reply": "@g1g3"
@@ -609,16 +609,16 @@
       "reply": "@a3g3"
      },
      "e3e5": {
-      "reply": "@a3g3"
+      "reply": "@g5g3"
      },
      "e3e6": {
-      "reply": "@a3g3"
+      "reply": "@g5g3"
      },
      "e3e7": {
-      "reply": "@a3g3"
+      "reply": "@g5g3"
      },
      "e3e8": {
-      "reply": "@a3g3"
+      "reply": "@g5g3"
      },
      "e3f3": {
       "reply": "@g5g3"
@@ -636,19 +636,19 @@
       "reply": "@a3g3"
      },
      "@g5g3": {
-      "reply": "@a5g5"
+      "reply": "h1g1"
      },
      "@g7g3": {
-      "reply": "@a7g7"
+      "reply": "h1g1"
      },
      "@e3g3": {
-      "reply": "@a3e3"
+      "reply": "h1h2"
      },
      "@c3g3": {
-      "reply": "@a3c3"
+      "reply": "h1h2"
      },
      "@a3g3": {
-      "reply": "@a1a3"
+      "reply": "h1h2"
      }
     }
    }
@@ -683,7 +683,7 @@
       "reply": "e4f2"
      },
      "f4f1": {
-      "reply": "@a1a5"
+      "reply": "h5g4"
      },
      "f4f5": {
       "reply": "g6f5"
@@ -692,10 +692,10 @@
       "reply": "e4f6"
      },
      "f4f7": {
-      "reply": "@a1a5"
+      "reply": "h5g4"
      },
      "f4f8": {
-      "reply": "@a1a5"
+      "reply": "h5g4"
      },
      "f4g4": {
       "reply": "h5g4"
@@ -704,7 +704,7 @@
       "reply": "h5h4"
      },
      "f4e4": {
-      "reply": "@a1a5"
+      "reply": "h5g5"
      },
      "f4g3": {
       "reply": "e4g3"
@@ -713,13 +713,13 @@
       "reply": "@g5a5"
      },
      "f4e3": {
-      "reply": "@a1a5"
+      "reply": "@g5a5"
      },
      "f4d2": {
       "reply": "e4d2"
      },
      "f4g5": {
-      "reply": "e4g5"
+      "reply": "h5g5"
      },
      "f4h6": {
       "reply": "h5h6"
@@ -731,13 +731,13 @@
       "reply": "e4d6"
      },
      "f4c7": {
-      "reply": "@a1a5"
+      "reply": "@g5a5"
      },
      "f4b8": {
-      "reply": "@a1a5"
+      "reply": "@a7a5"
      },
      "e2g1": {
-      "reply": "@a1a5"
+      "reply": "e4c3"
      },
      "e2g3": {
       "reply": "e4g3"
@@ -746,28 +746,28 @@
       "reply": "e4c3"
      },
      "e2d4": {
-      "reply": "@a1a5"
+      "reply": "e4c3"
      },
      "c1b2": {
       "reply": "@a1a5"
      },
      "c1c2": {
-      "reply": "@a1a5"
+      "reply": "e4c3"
      },
      "c1b1": {
-      "reply": "e4c3"
+      "reply": "@a1a5"
      },
      "c1d1": {
       "reply": "e4c3"
      },
      "@a3a5": {
-      "reply": "@a1a3"
+      "reply": "@e3a3"
      },
      "@a1a5": {
       "reply": "@c1a1"
      },
      "@a7a5": {
-      "reply": "@c7a7"
+      "reply": "e4c3"
      },
      "@c5a5": {
       "reply": "@c1c5"
@@ -806,25 +806,25 @@
        },
        "wrong": {
         "c8c7": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8c6": {
-         "reply": "@a1c1"
+         "reply": "@c5c1"
         },
         "c8c5": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8c4": {
-         "reply": "@a1c1"
+         "reply": "@c3c1"
         },
         "c8c3": {
          "reply": "@c3c1"
         },
         "c8d8": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "c8e8": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8f8": {
          "reply": "g7g6"
@@ -836,55 +836,55 @@
          "reply": "g7g6"
         },
         "c8b8": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8a8": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8d7": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8e6": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8f5": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8h3": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8b7": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "c8a6": {
-         "reply": "@a1c1"
+         "reply": "@g1c1"
         },
         "e7d8": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "e7e8": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "e7d7": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "e7d6": {
-         "reply": "@a1c1"
+         "reply": "@c5c1"
         },
         "e7e6": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1h2": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1h3": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1h4": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1h5": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1h6": {
          "reply": "g7h6"
@@ -893,31 +893,31 @@
          "reply": "g7h7"
         },
         "h1h8": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1g1": {
          "reply": "@g1c1"
         },
         "h1f1": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "h1e1": {
-         "reply": "@a1c1"
+         "reply": "@c7c1"
         },
         "@c3c1": {
-         "reply": "@a3c3"
+         "reply": "@c7c3"
         },
         "@c5c1": {
-         "reply": "@a5c5"
+         "reply": "@c7c5"
         },
         "@c7c1": {
-         "reply": "@a7c7"
+         "reply": "@g7c7"
         },
         "@e1c1": {
-         "reply": "@e3e1"
+         "reply": "@e7e1"
         },
         "@g1c1": {
-         "reply": "@g3g1"
+         "reply": "@g7g1"
         },
         "@a1c1": {
          "reply": "@a3a1"
@@ -928,31 +928,31 @@
     },
     "wrong": {
      "e7e8": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "e7d6": {
-      "reply": "@a7c7"
+      "reply": "@c1c7b"
      },
      "e7e6": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "e7f6": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1h2": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1h3": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1h4": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1h5": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1h6": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1h7": {
       "reply": "g8h7"
@@ -964,22 +964,22 @@
       "reply": "@g7c7"
      },
      "h1f1": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1e1": {
-      "reply": "@a7c7"
+      "reply": "@e7c7"
      },
      "h1d1": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1c1": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1b1": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "h1a1": {
-      "reply": "@a7c7"
+      "reply": "@g7c7"
      },
      "@c5c7q": {
       "wins": 3
@@ -988,10 +988,10 @@
       "reply": "g8g7"
      },
      "@c5c7b": {
-      "reply": "@a5c5"
+      "reply": "g8g7"
      },
      "@c5c7n": {
-      "reply": "@a5c5"
+      "reply": "g8g7"
      },
      "@c3c7q": {
       "wins": 3
@@ -1000,28 +1000,28 @@
       "reply": "g8g7"
      },
      "@c3c7b": {
-      "reply": "@a3c3"
+      "reply": "g8g7"
      },
      "@c3c7n": {
-      "reply": "@a3c3"
+      "reply": "g8g7"
      },
      "@c1c7r": {
       "reply": "g8g7"
      },
      "@c1c7b": {
-      "reply": "@a1c1"
+      "reply": "@g1c1"
      },
      "@c1c7n": {
-      "reply": "@a1c1"
+      "reply": "@g1c1"
      },
      "@e7c7": {
-      "reply": "@e1e7"
+      "reply": "@g7e7"
      },
      "@g7c7": {
       "reply": "@g1g7"
      },
      "@a7c7": {
-      "reply": "@a1a7"
+      "reply": "g8g7"
      }
     }
    }
@@ -1056,7 +1056,7 @@
        },
        "wrong": {
         "e7d8": {
-         "reply": "@a3g3"
+         "reply": "h7b1"
         },
         "e7e8": {
          "reply": "h7g6"
@@ -1065,7 +1065,7 @@
          "reply": "h7f5"
         },
         "e7d6": {
-         "reply": "@a3g3"
+         "reply": "h7b1"
         },
         "e7e6": {
          "reply": "h7f5"
@@ -1080,10 +1080,10 @@
          "reply": "@a3g3"
         },
         "f6f2": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6f1": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6f7": {
          "reply": "g8h8"
@@ -1095,40 +1095,40 @@
          "reply": "h7g6"
         },
         "f6h6": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6e6": {
          "reply": "g8g7"
         },
         "f6d6": {
-         "reply": "@a3g3"
+         "reply": "g8g7"
         },
         "f6c6": {
-         "reply": "@a3g3"
+         "reply": "g8g7"
         },
         "f6b6": {
-         "reply": "@a3g3"
+         "reply": "g8g7"
         },
         "f6a6": {
-         "reply": "@a3g3"
+         "reply": "g8g7"
         },
         "f6g5": {
          "reply": "@g5g3"
         },
         "f6e5": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6d4": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6c3": {
          "reply": "@a3g3"
         },
         "f6b2": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6a1": {
-         "reply": "@a3g3"
+         "reply": "@g7g3"
         },
         "f6g7": {
          "reply": "g8g7"
@@ -1137,19 +1137,19 @@
          "reply": "g8h8"
         },
         "@g1g3": {
-         "reply": "@a1g1"
+         "reply": "h7b1"
         },
         "@g5g3": {
-         "reply": "@a5g5"
+         "reply": "@e5g5"
         },
         "@e3g3": {
-         "reply": "@a3e3"
+         "reply": "@e5e3"
         },
         "@c3g3": {
-         "reply": "@a3c3"
+         "reply": "h7e4"
         },
         "@a3g3": {
-         "reply": "@a1a3"
+         "reply": "h7b1"
         }
        }
       }
@@ -1172,16 +1172,16 @@
       "reply": "h7f5"
      },
      "f5f4": {
-      "reply": "@a3g3"
+      "reply": "@e3g3"
      },
      "f5f3": {
       "reply": "@a3g3"
      },
      "f5f2": {
-      "reply": "@a3g3"
+      "reply": "@g7g3"
      },
      "f5f1": {
-      "reply": "@a3g3"
+      "reply": "@g7g3"
      },
      "f5f7": {
       "reply": "@g7g3"
@@ -1193,22 +1193,22 @@
       "reply": "@g5g3"
      },
      "f5h5": {
-      "reply": "@a3g3"
+      "reply": "@g7g3"
      },
      "f5e5": {
       "reply": "g7g6"
      },
      "f5d5": {
-      "reply": "@a3g3"
+      "reply": "g7g6"
      },
      "f5c5": {
-      "reply": "@a3g3"
+      "reply": "g7g6"
      },
      "f5b5": {
-      "reply": "@a3g3"
+      "reply": "g7g6"
      },
      "f5a5": {
-      "reply": "@a3g3"
+      "reply": "g7g6"
      },
      "f5e4": {
       "reply": "h7e4"
@@ -1229,13 +1229,13 @@
       "reply": "g7h7"
      },
      "f5e6": {
-      "reply": "@a3g3"
+      "reply": "@g7g3"
      },
      "f5d7": {
-      "reply": "@a3g3"
+      "reply": "@g7g3"
      },
      "f5c8": {
-      "reply": "@a3g3"
+      "reply": "@g7g3"
      },
      "@g1g3": {
       "reply": "h7f5"
@@ -1287,19 +1287,19 @@
        },
        "wrong": {
         "e6e5": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "e6e4": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "e6e3": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "e6e2": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "e6e1": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "e6e7": {
          "reply": "d8e7"
@@ -1311,16 +1311,16 @@
          "reply": "@c7a7"
         },
         "e6g6": {
-         "reply": "@a1a7"
-        },
-        "e6h6": {
-         "reply": "@a1a7"
-        },
-        "e6d6": {
          "reply": "@c7a7"
         },
+        "e6h6": {
+         "reply": "@c7a7"
+        },
+        "e6d6": {
+         "reply": "d8e8"
+        },
         "e6c6": {
-         "reply": "@a1a7"
+         "reply": "@e7a7"
         },
         "e6b6": {
          "reply": "d8d7"
@@ -1332,7 +1332,7 @@
          "reply": "@c7a7"
         },
         "e6c4": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "e6b3": {
          "reply": "@a1a7"
@@ -1341,7 +1341,7 @@
          "reply": "@a1a7"
         },
         "e6f7": {
-         "reply": "@a1a7"
+         "reply": "@e7a7"
         },
         "e6g8": {
          "reply": "@c7a7"
@@ -1353,19 +1353,19 @@
          "reply": "d8e7"
         },
         "c5c4": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "c5c3": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "c5c2": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "c5c1": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "c5c6": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "c5c7": {
          "reply": "d8c7"
@@ -1374,7 +1374,7 @@
          "reply": "@c7a7"
         },
         "c5e5": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "c5b5": {
          "reply": "@a1a7"
@@ -1383,28 +1383,28 @@
          "reply": "@a1a7"
         },
         "f5f6": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "f5g6": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "f5e5": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "f5g5": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "f5e4": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "f5f4": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "f5g4": {
-         "reply": "@a1a7"
+         "reply": "@c7a7"
         },
         "@a5a7": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "@a3a7": {
          "reply": "@a1a3"
@@ -1416,10 +1416,10 @@
          "reply": "@c1c7"
         },
         "@e7a7": {
-         "reply": "@g7e7"
+         "reply": "b8a7"
         },
         "@g7a7": {
-         "reply": "@g1g7"
+         "reply": "b8a7"
         }
        }
       }
@@ -1430,31 +1430,31 @@
       "reply": "@a7e7"
      },
      "e6e4": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "e6e3": {
-      "reply": "@a7e7"
+      "reply": "@e5e7"
      },
      "e6e2": {
-      "reply": "@a7e7"
+      "reply": "@e3e7"
      },
      "e6e1": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "e6f6": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "e6g6": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "e6h6": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "e6d6": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "e6c6": {
-      "reply": "b7a7"
+      "reply": "b7b8"
      },
      "e6b6": {
       "reply": "b7b6"
@@ -1463,16 +1463,16 @@
       "reply": "b7a6"
      },
      "e6d5": {
-      "reply": "b7a6"
+      "reply": "b7b6"
      },
      "e6c4": {
-      "reply": "@a7e7"
+      "reply": "@e3e7"
      },
      "e6b3": {
       "reply": "@a7e7"
      },
      "e6a2": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "e6d7": {
       "reply": "@c7e7"
@@ -1481,19 +1481,19 @@
       "reply": "@c7e7"
      },
      "c5c4": {
-      "reply": "@c7e7"
+      "reply": "@e3e7"
      },
      "c5c3": {
-      "reply": "@c7e7"
+      "reply": "@e3e7"
      },
      "c5c2": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "c5c1": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "c5c6": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "c5c7": {
       "reply": "b7c7"
@@ -1502,49 +1502,49 @@
       "reply": "@c7e7"
      },
      "c5d5": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "c5e5": {
-      "reply": "@c7e7"
-     },
-     "c5b5": {
       "reply": "b7a7"
      },
+     "c5b5": {
+      "reply": "b7c7"
+     },
      "c5a5": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5f6": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5g6": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5e5": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5g5": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5e4": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5f4": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "f5g4": {
-      "reply": "@c7e7"
+      "reply": "@e1e7"
      },
      "@e5e7": {
       "reply": "@c5e5"
      },
      "@e3e7": {
-      "reply": "@a3e3"
+      "reply": "b7a6"
      },
      "@e1e7": {
-      "reply": "@a1e1"
+      "reply": "b7a6"
      },
      "@g7e7": {
-      "reply": "@g1g7"
+      "reply": "b7a7"
      },
      "@c7e7": {
       "wins": 3
@@ -1590,7 +1590,7 @@
          "reply": "@a3g3"
         },
         "d3c3": {
-         "reply": "@a3g3"
+         "reply": "@e3g3"
         },
         "d3e3": {
          "reply": "@a3g3"
@@ -1605,7 +1605,7 @@
          "reply": "e1f1"
         },
         "f3f4": {
-         "reply": "@g1g3"
+         "reply": "d6d7"
         },
         "f3f5": {
          "reply": "@a3g3"
@@ -1620,7 +1620,7 @@
          "reply": "@a3g3"
         },
         "f3e3": {
-         "reply": "e1d1"
+         "reply": "e1f1"
         },
         "f3g2": {
          "reply": "@a3g3"
@@ -1638,7 +1638,7 @@
          "reply": "@a3g3"
         },
         "f3c6": {
-         "reply": "@a3g3"
+         "reply": "@c3g3"
         },
         "f3b7": {
          "reply": "@a3g3"
@@ -1650,16 +1650,16 @@
          "reply": "@a5g5"
         },
         "@g7g3": {
-         "reply": "@a7g7"
+         "reply": "d6d7"
         },
         "@e3g3": {
          "reply": "@a3e3"
         },
         "@c3g3": {
-         "reply": "@a3c3"
+         "reply": "e1d1"
         },
         "@a3g3": {
-         "reply": "@a1a3"
+         "reply": "e1d1"
         }
        }
       }
@@ -1667,22 +1667,22 @@
     },
     "wrong": {
      "d3c4": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "d3d4": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "d3e4": {
-      "reply": "@a1c1"
+      "reply": "@g1c1"
      },
      "d3c3": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "d3e3": {
-      "reply": "@a1c1"
+      "reply": "g1h2"
      },
      "d3e2": {
-      "reply": "@a1c1"
+      "reply": "@g1c1"
      },
      "f3f2": {
       "reply": "g1f2"
@@ -1691,28 +1691,28 @@
       "reply": "g1f1"
      },
      "f3f4": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3f5": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3f6": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3f7": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3f8": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3g3": {
       "reply": "g1f1"
      },
      "f3h3": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3e3": {
-      "reply": "@e1c1"
+      "reply": "g1g2"
      },
      "f3g2": {
       "reply": "g1g2"
@@ -1721,43 +1721,43 @@
       "reply": "g1h1"
      },
      "f3e2": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3g4": {
       "reply": "g1f1"
      },
      "f3h5": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3e4": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3d5": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3c6": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3b7": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "f3a8": {
-      "reply": "@a1c1"
+      "reply": "@c3c1"
      },
      "@c3c1": {
-      "reply": "@a3c3"
+      "reply": "@e3c3"
      },
      "@c5c1": {
-      "reply": "@a5c5"
+      "reply": "g1h2"
      },
      "@c7c1": {
-      "reply": "@a7c7"
+      "reply": "g1h2"
      },
      "@e1c1": {
-      "reply": "d6d7"
+      "reply": "g1h2"
      },
      "@a1c1": {
-      "reply": "@a3a1"
+      "reply": "g1h2"
      }
     }
    }
@@ -1813,34 +1813,34 @@
          "reply": "h6g5"
         },
         "h2g2": {
-         "reply": "@a3g3"
+         "reply": "@g1g3"
         },
         "h2f2": {
-         "reply": "@a3g3"
+         "reply": "@g1g3"
         },
         "h2e2": {
-         "reply": "@a3g3"
+         "reply": "@g1g3"
         },
         "h2d2": {
-         "reply": "@e3g3"
+         "reply": "@g5g3"
         },
         "h2c2": {
-         "reply": "@a3g3"
+         "reply": "@g5g3"
         },
         "h2b2": {
-         "reply": "@a3g3"
+         "reply": "@g1g3"
         },
         "h2a2": {
-         "reply": "@a3g3"
+         "reply": "@g1g3"
         },
         "h2g1": {
-         "reply": "@a3g3"
+         "reply": "@g1g3"
         },
         "h1g2": {
          "reply": "h6g5"
         },
         "h1g1": {
-         "reply": "h6g5"
+         "reply": "h6g7"
         },
         "@g1g3": {
          "reply": "h6g7"
@@ -1887,7 +1887,7 @@
       "reply": "h5g6"
      },
      "h2c2": {
-      "reply": "@a3g3"
+      "reply": "@g5g3"
      },
      "h2b2": {
       "reply": "h5g6"
@@ -1954,7 +1954,7 @@
        },
        "wrong": {
         "g8g7": {
-         "reply": "@a7e7"
+         "reply": "@g7e7"
         },
         "g8g6": {
          "reply": "@a7e7"
@@ -1975,22 +1975,22 @@
          "reply": "@a7e7"
         },
         "g8h8": {
-         "reply": "@c7e7"
+         "reply": "a7a5"
         },
         "c6d7": {
          "reply": "@c7e7"
         },
         "c6d6": {
-         "reply": "@c7e7"
+         "reply": "b8a8"
         },
         "c6b5": {
          "reply": "a7a6"
         },
         "c6c5": {
-         "reply": "@c7e7"
+         "reply": "b8a8"
         },
         "c6d5": {
-         "reply": "@c7e7"
+         "reply": "b8a8"
         },
         "@c7e7": {
          "reply": "a7a5"
@@ -2004,13 +2004,13 @@
     },
     "wrong": {
      "c6d7": {
-      "reply": "@a5e5"
+      "reply": "@g5e5"
      },
      "c6d6": {
       "reply": "@a5e5"
      },
      "c6b5": {
-      "reply": "a7a6"
+      "reply": "@a5e5"
      },
      "c6c5": {
       "reply": "@a5e5"
@@ -2040,22 +2040,22 @@
       "reply": "@a5e5"
      },
      "@e3e5": {
-      "reply": "@c3e3"
+      "reply": "a7a5"
      },
      "@e1e5": {
-      "reply": "@c1e1"
+      "reply": "a7a5"
      },
      "@e7e5": {
       "reply": "@a7e7"
      },
      "@g5e5": {
-      "reply": "@g7g5"
+      "reply": "a7a5"
      },
      "@c5e5": {
-      "reply": "@a5c5"
+      "reply": "b8a8"
      },
      "@a5e5": {
-      "reply": "@a1a5"
+      "reply": "@a7a5"
      }
     }
    }
@@ -2094,7 +2094,7 @@
          "reply": "@c7e7"
         },
         "d8c8": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "d8b8": {
          "reply": "a7b8"
@@ -2115,13 +2115,13 @@
          "reply": "@a7e7"
         },
         "d5d3": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "d5d2": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "d5d1": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "d5d6": {
          "reply": "@c7e7"
@@ -2142,7 +2142,7 @@
          "reply": "@a7e7"
         },
         "d5c5": {
-         "reply": "a7a6"
+         "reply": "a7b7"
         },
         "d5b5": {
          "reply": "@a7e7"
@@ -2172,7 +2172,7 @@
          "reply": "@a7e7"
         },
         "d5e6": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "d5c6": {
          "reply": "@c7e7"
@@ -2181,37 +2181,37 @@
          "reply": "a7b7"
         },
         "h3g4": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "h3h4": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "h3g3": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "h3g2": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "h3h2": {
-         "reply": "@a7e7"
+         "reply": "@c7e7"
         },
         "@e5e7": {
-         "reply": "@a5e5"
+         "reply": "@c5e5"
         },
         "@e3e7": {
-         "reply": "@a3e3"
+         "reply": "@g3e3"
         },
         "@e1e7": {
-         "reply": "@a1e1"
+         "reply": "a7a6"
         },
         "@g7e7": {
          "reply": "@g1g7"
         },
         "@c7e7": {
-         "reply": "@a7c7"
+         "reply": "a7a6"
         },
         "@a7e7": {
-         "reply": "@a1a7"
+         "reply": "c7b6"
         }
        }
       }
@@ -2243,31 +2243,31 @@
       "reply": "@a7e7"
      },
      "d5e5": {
-      "reply": "@a7e7"
+      "reply": "b8a7"
      },
      "d5f5": {
       "reply": "@a7e7"
      },
      "d5g5": {
-      "reply": "@c7e7"
+      "reply": "b8a7"
      },
      "d5h5": {
       "reply": "@a7e7"
      },
      "d5c5": {
-      "reply": "@a7e7"
+      "reply": "b8a8"
      },
      "d5b5": {
       "reply": "@a7e7"
      },
      "d5a5": {
-      "reply": "@c7e7"
+      "reply": "b8b7"
      },
      "d5e4": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "d5f3": {
-      "reply": "@a7e7"
+      "reply": "@e1e7"
      },
      "d5g2": {
       "reply": "@a7e7"
@@ -2276,7 +2276,7 @@
       "reply": "@a7e7"
      },
      "d5c4": {
-      "reply": "@a7e7"
+      "reply": "b8a7"
      },
      "d5b3": {
       "reply": "@a7e7"
@@ -2285,10 +2285,10 @@
       "reply": "@a7e7"
      },
      "d5e6": {
-      "reply": "@a7e7"
+      "reply": "b8a7"
      },
      "d5c6": {
-      "reply": "@a7e7"
+      "reply": "b8a7"
      },
      "d5b7": {
       "reply": "b8b7"
@@ -2315,19 +2315,19 @@
       "reply": "@a5e5"
      },
      "@e3e7": {
-      "reply": "@a3e3"
+      "reply": "@g3e3"
      },
      "@e1e7": {
-      "reply": "@a1e1"
+      "reply": "@c1e1"
      },
      "@g7e7": {
-      "reply": "@g1g7"
+      "reply": "b8a7"
      },
      "@c7e7": {
       "reply": "@a7c7"
      },
      "@a7e7": {
-      "reply": "@a1a7"
+      "reply": "d8d7"
      }
     }
    }
@@ -2362,7 +2362,7 @@
        },
        "wrong": {
         "c8c7": {
-         "reply": "a5a4"
+         "reply": "a5b4"
         },
         "c8c6": {
          "reply": "@c7a7"
@@ -2434,19 +2434,19 @@
          "reply": "a5a4"
         },
         "h3g4": {
-         "reply": "a5a4"
+         "reply": "a5b4"
         },
         "h3h4": {
-         "reply": "a5a4"
+         "reply": "a5b4"
         },
         "h3g3": {
-         "reply": "a5a4"
+         "reply": "a5b4"
         },
         "h3g2": {
-         "reply": "a5a4"
+         "reply": "a5b4"
         },
         "h3h2": {
-         "reply": "a5a4"
+         "reply": "a5b4"
         },
         "@a3a7": {
          "reply": "a7a6"
@@ -2484,7 +2484,7 @@
       "reply": "@c7e7"
      },
      "d8b8": {
-      "reply": "@c7e7"
+      "reply": "a5a4"
      },
      "b7b6": {
       "reply": "a5b6"
@@ -2535,16 +2535,16 @@
       "reply": "@a5e5"
      },
      "@e3e7": {
-      "reply": "@a3e3"
+      "reply": "a5a4"
      },
      "@e1e7": {
-      "reply": "@a1e1"
+      "reply": "a5a6"
      },
      "@g7e7": {
-      "reply": "@g5g7"
+      "reply": "a5a4"
      },
      "@c7e7": {
-      "reply": "@c5c7"
+      "reply": "a5a4"
      },
      "@a7e7": {
       "reply": "a5a4"
@@ -2582,19 +2582,19 @@
          "reply": "h8g8"
         },
         "f7f5": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7f4": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7f3": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7f2": {
-         "reply": "@a3a1"
+         "reply": "@e1a1"
         },
         "f7f1": {
-         "reply": "@a3a1"
+         "reply": "@e1a1"
         },
         "f7f8": {
          "reply": "h8h7"
@@ -2606,31 +2606,31 @@
          "reply": "h8h7"
         },
         "f7e7": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7d7": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7c7": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7b7": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "f7a7": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "f7g6": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7e6": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7d5": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7c4": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "f7b3": {
          "reply": "@a3a1"
@@ -2642,13 +2642,13 @@
          "reply": "h8g7"
         },
         "e5e6": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h5g6": {
          "reply": "@g1a1"
         },
         "h5h6": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h5g5": {
          "reply": "@g1a1"
@@ -2657,10 +2657,10 @@
          "reply": "@g1a1"
         },
         "h5h4": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h2h1": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h2h3": {
          "reply": "@a3a1"
@@ -2669,37 +2669,37 @@
          "reply": "@a3a1"
         },
         "h2g2": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h2f2": {
-         "reply": "@a3a1"
+         "reply": "@e1a1"
         },
         "h2e2": {
-         "reply": "@a3a1"
+         "reply": "@e1a1"
         },
         "h2d2": {
-         "reply": "@a3a1"
+         "reply": "@c1a1"
         },
         "h2c2": {
-         "reply": "@a3a1"
+         "reply": "@c1a1"
         },
         "@a3a1": {
          "reply": "@a5a3"
         },
         "@a5a1": {
-         "reply": "@a7a5"
+         "reply": "@e5a5"
         },
         "@a7a1": {
-         "reply": "@c7a7"
+         "reply": "@g7a7"
         },
         "@c1a1": {
-         "reply": "@c3c1"
+         "reply": "@g1c1"
         },
         "@e1a1": {
-         "reply": "@e3e1"
+         "reply": "@e5e1"
         },
         "@g1a1": {
-         "reply": "@g3g1"
+         "reply": "@g7g1"
         }
        }
       }
@@ -2707,52 +2707,52 @@
     },
     "wrong": {
      "e5e6": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "h5g5": {
-      "reply": "@g1a1"
+      "reply": "h7g8"
      },
      "h5g4": {
-      "reply": "@g1a1"
+      "reply": "h7g8"
      },
      "h5h4": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "h5h3": {
       "wins": 3
      },
      "f4f3": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4f2": {
-      "reply": "@a3a1"
+      "reply": "@e1a1"
      },
      "f4f1": {
-      "reply": "@a3a1"
+      "reply": "@e1a1"
      },
      "f4f5": {
       "reply": "h7g7"
      },
      "f4f6": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4f8": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4g4": {
-      "reply": "@a5a1"
+      "reply": "@g1a1"
      },
      "f4h4": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4e4": {
       "reply": "h7g7"
      },
      "f4d4": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4c4": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4b4": {
       "reply": "@a3a1"
@@ -2761,64 +2761,64 @@
       "reply": "@a3a1"
      },
      "f4g3": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4e3": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4d2": {
-      "reply": "@a3a1"
+      "reply": "@c1a1"
      },
      "f4c1": {
-      "reply": "@a3a1"
+      "reply": "@c1a1"
      },
      "f4g5": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "f4h6": {
       "wins": 3
      },
      "h2h1": {
-      "reply": "@a3a1"
+      "reply": "@g1a1"
      },
      "h2h3": {
-      "reply": "@a3a1"
+      "reply": "h7g7"
      },
      "h2h4": {
-      "reply": "@a3a1"
+      "reply": "h7g7"
      },
      "h2g2": {
-      "reply": "@a5a1"
+      "reply": "@g1a1"
      },
      "h2f2": {
-      "reply": "@a3a1"
+      "reply": "@e1a1"
      },
      "h2e2": {
-      "reply": "@a3a1"
+      "reply": "@e1a1"
      },
      "h2d2": {
-      "reply": "@a3a1"
+      "reply": "@c1a1"
      },
      "h2c2": {
-      "reply": "@a3a1"
+      "reply": "@c1a1"
      },
      "@a3a1": {
-      "reply": "@a5a3"
+      "reply": "@e3a3"
      },
      "@a5a1": {
-      "reply": "@a7a5"
+      "reply": "@e5a5"
      },
      "@a7a1": {
-      "reply": "@c7a7"
+      "reply": "h7g7"
      },
      "@c1a1": {
-      "reply": "@c3c1"
+      "reply": "@g1c1"
      },
      "@e1a1": {
       "reply": "@e3e1"
      },
      "@g1a1": {
-      "reply": "@g3g1"
+      "reply": "@g7g1"
      }
     }
    }
@@ -2860,16 +2860,16 @@
          "reply": "@a7e7"
         },
         "d8d7": {
-         "reply": "@a7e7"
+         "reply": "h8g7"
         },
         "e6e5": {
          "reply": "@a7e7"
         },
         "e6e4": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "e6e3": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "e6e2": {
          "reply": "@a7e7"
@@ -2878,37 +2878,37 @@
          "reply": "@a7e7"
         },
         "e6f6": {
-         "reply": "@a7e7"
+         "reply": "h8g7"
         },
         "e6g6": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "e6h6": {
          "reply": "h8g7"
         },
         "e6d6": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "e6c6": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "e6b6": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "e6a6": {
-         "reply": "@a7e7"
+         "reply": "@e1e7"
         },
         "f5f4": {
-         "reply": "@a7e7"
+         "reply": "h8g7"
         },
         "f5f3": {
-         "reply": "@a7e7"
+         "reply": "h8g7"
         },
         "f5f2": {
-         "reply": "@a7e7"
+         "reply": "h8g7"
         },
         "f5f1": {
-         "reply": "@a7e7"
+         "reply": "h8g7"
         },
         "f5f6": {
          "reply": "@a7e7"
@@ -2917,7 +2917,7 @@
          "reply": "@a7e7"
         },
         "f5h5": {
-         "reply": "@g7e7"
+         "reply": "h8g7"
         },
         "f5e5": {
          "reply": "@a7e7"
@@ -2935,10 +2935,10 @@
          "reply": "@a7e7"
         },
         "@c7e7": {
-         "reply": "@a7c7"
+         "reply": "h8h7"
         },
         "@a7e7": {
-         "reply": "@a1a7"
+         "reply": "h8h7"
         }
        }
       }
@@ -2949,37 +2949,37 @@
       "reply": "@e7e5"
      },
      "c8c6": {
-      "reply": "@a5e5"
+      "reply": "@e7e5"
      },
      "c8c5": {
-      "reply": "@a5e5"
+      "reply": "@e7e5"
      },
      "c8c4": {
-      "reply": "@a5e5"
+      "reply": "@e7e5"
      },
      "c8c3": {
-      "reply": "@a5e5"
+      "reply": "@e7e5"
      },
      "c8c2": {
-      "reply": "@a5e5"
+      "reply": "@e7e5"
      },
      "c8c1": {
-      "reply": "@a5e5"
+      "reply": "@e7e5"
      },
      "c8d8": {
-      "reply": "@c5e5"
+      "reply": "h3h2"
      },
      "c8e8": {
-      "reply": "@e1e5"
+      "reply": "@e7e5"
      },
      "c8b8": {
-      "reply": "@a5e5"
+      "reply": "h3h2"
      },
      "c8a8": {
-      "reply": "@a5e5"
+      "reply": "h3h2"
      },
      "f8e8": {
-      "reply": "@c5e5"
+      "reply": "h8g8"
      },
      "f8e7": {
       "reply": "@e7e5"
@@ -2991,22 +2991,22 @@
       "reply": "h8h7"
      },
      "f7e7": {
-      "reply": "@e1e5"
+      "reply": "h3h2"
      },
      "f7d7": {
-      "reply": "@e1e5"
+      "reply": "h3h2"
      },
      "f7c7": {
-      "reply": "@e1e5"
+      "reply": "h3h2"
      },
      "f7b7": {
-      "reply": "@e1e5"
+      "reply": "h3h2"
      },
      "f7a7": {
-      "reply": "@e1e5"
+      "reply": "h3h2"
      },
      "@e3e5": {
-      "reply": "@e1e3"
+      "reply": "@g3e3"
      },
      "@e1e5": {
       "reply": "@g1e1"
@@ -3022,6 +3022,740 @@
      },
      "@a5e5": {
       "wins": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "their-pawn-your-mate",
+   "collection": "rule-tricks",
+   "title": "Their pawn, your mate",
+   "fen": "8/8/8/6K1/8/6kp/4R1**/3R2** w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "The slide carries Black's king from g3 down to g1, and Black's pawn from h3 to h1, where it promotes. It's Black's pawn, so Black chooses the new piece, but whatever they choose, it's mate: your rook on d1 checks along the first rank, and the other rook covers the second.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "mate-by-slide",
+    "slide",
+    "their-pawn"
+   ],
+   "line": [
+    "@g3g1q"
+   ],
+   "tree": {
+    "ok": {
+     "@g3g1q": {
+      "mate": true,
+      "pick": true
+     },
+     "@g3g1r": {
+      "mate": true
+     },
+     "@g3g1b": {
+      "mate": true
+     },
+     "@g3g1n": {
+      "mate": true
+     }
+    },
+    "wrong": {
+     "g5f6": {
+      "reply": "g3f3"
+     },
+     "g5g6": {
+      "reply": "g3f3"
+     },
+     "g5h6": {
+      "reply": "g3f3"
+     },
+     "g5f5": {
+      "reply": "g3f3"
+     },
+     "g5h5": {
+      "reply": "g3f3"
+     },
+     "e2e1": {
+      "reply": "g3f2"
+     },
+     "e2e3": {
+      "reply": "g3f2"
+     },
+     "e2e4": {
+      "reply": "@a1g1"
+     },
+     "e2e5": {
+      "reply": "@a1g1"
+     },
+     "e2e6": {
+      "reply": "@a1g1"
+     },
+     "e2e7": {
+      "reply": "@a1g1"
+     },
+     "e2e8": {
+      "reply": "@a1g1"
+     },
+     "e2f2": {
+      "reply": "g3f2"
+     },
+     "e2d2": {
+      "reply": "@a1g1"
+     },
+     "e2c2": {
+      "reply": "@a1g1"
+     },
+     "e2b2": {
+      "reply": "@a1g1"
+     },
+     "e2a2": {
+      "reply": "@a1g1"
+     },
+     "d1d2": {
+      "reply": "@g5g1n"
+     },
+     "d1d3": {
+      "reply": "@g5g1n"
+     },
+     "d1d4": {
+      "reply": "@g5g1n"
+     },
+     "d1d5": {
+      "reply": "@g5g1n"
+     },
+     "d1d6": {
+      "reply": "@g5g1n"
+     },
+     "d1d7": {
+      "reply": "@g5g1n"
+     },
+     "d1d8": {
+      "reply": "@g5g1n"
+     },
+     "d1e1": {
+      "reply": "g3f3"
+     },
+     "d1f1": {
+      "stalemate": true
+     },
+     "d1c1": {
+      "reply": "g3f3"
+     },
+     "d1b1": {
+      "reply": "g3f3"
+     },
+     "d1a1": {
+      "reply": "g3f3"
+     },
+     "@e1g1": {
+      "reply": "g3g2"
+     },
+     "@c1g1": {
+      "reply": "g3g2"
+     },
+     "@a1g1": {
+      "reply": "g3g2"
+     }
+    }
+   }
+  },
+  {
+   "id": "a-gift-on-a1",
+   "collection": "rule-tricks",
+   "title": "A gift on a1",
+   "fen": "8/8/8/8/1k1B4/p2K4/**6/**1Q4 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "The slide drags Black's king from b4 to b2, and Black's pawn from a3 to a1, where it promotes into the piece Black chooses. Black's king has one move, Ka2, and then your queen takes the new piece on a1: mate, with the bishop guarding the queen.",
+   "tags": [
+    "kidnap",
+    "ko-lock",
+    "slide",
+    "their-pawn"
+   ],
+   "line": [
+    "@a3a1q",
+    "b2a2",
+    "d1a1"
+   ],
+   "tree": {
+    "ok": {
+     "@a3a1q": {
+      "reply": "b2a2",
+      "next": {
+       "ok": {
+        "d1a1": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d4e3": {
+         "reply": "a1d1"
+        },
+        "d4f2": {
+         "reply": "a1d1"
+        },
+        "d4g1": {
+         "reply": "a1d1"
+        },
+        "d4c3": {
+         "reply": "a1d1"
+        },
+        "d4b2": {
+         "reply": "a1d1"
+        },
+        "d4a1": {
+         "reply": "@a5a3"
+        },
+        "d4e5": {
+         "reply": "a1d1"
+        },
+        "d4f6": {
+         "reply": "a1d1"
+        },
+        "d4g7": {
+         "reply": "a1d1"
+        },
+        "d4h8": {
+         "reply": "a1d1"
+        },
+        "d4c5": {
+         "reply": "a1d1"
+        },
+        "d4b6": {
+         "reply": "a1d1"
+        },
+        "d4a7": {
+         "reply": "a1d1"
+        },
+        "d3c4": {
+         "reply": "a1d1"
+        },
+        "d3e4": {
+         "reply": "a1d1"
+        },
+        "d3e3": {
+         "reply": "a1d1"
+        },
+        "d3c2": {
+         "reply": "a1d1"
+        },
+        "d3d2": {
+         "reply": "a1d1"
+        },
+        "d3e2": {
+         "reply": "a1d1"
+        },
+        "d1d2": {
+         "reply": "@a1a3"
+        },
+        "d1e1": {
+         "reply": "a1e1"
+        },
+        "d1f1": {
+         "reply": "a1f1"
+        },
+        "d1g1": {
+         "reply": "a1g1"
+        },
+        "d1h1": {
+         "reply": "a1h1"
+        },
+        "d1c1": {
+         "reply": "a1c1"
+        },
+        "d1b1": {
+         "reply": "a1b1"
+        },
+        "d1e2": {
+         "reply": "@a1a3"
+        },
+        "d1f3": {
+         "reply": "a1d4"
+        },
+        "d1g4": {
+         "reply": "a1d4"
+        },
+        "d1h5": {
+         "reply": "a1d4"
+        },
+        "d1c2": {
+         "reply": "a1b2"
+        },
+        "@a5a3": {
+         "reply": "a1d1"
+        },
+        "@a7a3": {
+         "reply": "a1d1"
+        }
+       }
+      },
+      "pick": true
+     },
+     "@a3a1r": {
+      "reply": "b2a2",
+      "next": {
+       "ok": {
+        "d1a1": {
+         "mate": true
+        },
+        "d1c2": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d4e3": {
+         "reply": "a1d1"
+        },
+        "d4f2": {
+         "reply": "a1d1"
+        },
+        "d4g1": {
+         "reply": "a1d1"
+        },
+        "d4c3": {
+         "reply": "a1d1"
+        },
+        "d4b2": {
+         "reply": "a1d1"
+        },
+        "d4a1": {
+         "reply": "@a5a3"
+        },
+        "d4e5": {
+         "reply": "a1d1"
+        },
+        "d4f6": {
+         "reply": "a1d1"
+        },
+        "d4g7": {
+         "reply": "a1d1"
+        },
+        "d4h8": {
+         "reply": "a1d1"
+        },
+        "d4c5": {
+         "reply": "a1d1"
+        },
+        "d4b6": {
+         "reply": "a1d1"
+        },
+        "d4a7": {
+         "reply": "a1d1"
+        },
+        "d3c4": {
+         "reply": "a1d1"
+        },
+        "d3e4": {
+         "reply": "a1d1"
+        },
+        "d3c3": {
+         "reply": "a1d1"
+        },
+        "d3e3": {
+         "reply": "a1d1"
+        },
+        "d3c2": {
+         "reply": "a1d1"
+        },
+        "d3d2": {
+         "reply": "a1d1"
+        },
+        "d3e2": {
+         "reply": "a1d1"
+        },
+        "d1d2": {
+         "reply": "@a1a3"
+        },
+        "d1e1": {
+         "reply": "a1e1"
+        },
+        "d1f1": {
+         "reply": "a1f1"
+        },
+        "d1g1": {
+         "reply": "a1g1"
+        },
+        "d1h1": {
+         "reply": "a1h1"
+        },
+        "d1c1": {
+         "reply": "a1c1"
+        },
+        "d1b1": {
+         "reply": "a2b1"
+        },
+        "d1e2": {
+         "reply": "@a1a3"
+        },
+        "d1f3": {
+         "reply": "@a1a3"
+        },
+        "d1g4": {
+         "reply": "@a1a3"
+        },
+        "d1h5": {
+         "reply": "@a1a3"
+        },
+        "@a5a3": {
+         "reply": "a1d1"
+        },
+        "@a7a3": {
+         "reply": "a1d1"
+        }
+       }
+      }
+     },
+     "@a3a1b": {
+      "reply": "b2a2",
+      "next": {
+       "ok": {
+        "d1a1": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d4e3": {
+         "reply": "a2b2"
+        },
+        "d4f2": {
+         "reply": "a2b2"
+        },
+        "d4g1": {
+         "reply": "a2b2"
+        },
+        "d4c3": {
+         "reply": "a1c3"
+        },
+        "d4b2": {
+         "reply": "a2b2"
+        },
+        "d4a1": {
+         "reply": "@a5a3"
+        },
+        "d4e5": {
+         "reply": "a1e5"
+        },
+        "d4f6": {
+         "reply": "a1f6"
+        },
+        "d4g7": {
+         "reply": "a1g7"
+        },
+        "d4h8": {
+         "reply": "a1h8"
+        },
+        "d4c5": {
+         "reply": "a1b2"
+        },
+        "d4b6": {
+         "reply": "@a5a3"
+        },
+        "d4a7": {
+         "reply": "@a7a3"
+        },
+        "d3c4": {
+         "reply": "a1d4"
+        },
+        "d3e4": {
+         "reply": "a1d4"
+        },
+        "d3e3": {
+         "reply": "a1d4"
+        },
+        "d3c2": {
+         "reply": "a1d4"
+        },
+        "d3d2": {
+         "reply": "a1d4"
+        },
+        "d3e2": {
+         "reply": "a1d4"
+        },
+        "d1d2": {
+         "reply": "@a1a3"
+        },
+        "d1e1": {
+         "reply": "a1d4"
+        },
+        "d1f1": {
+         "reply": "a1d4"
+        },
+        "d1g1": {
+         "reply": "a1d4"
+        },
+        "d1h1": {
+         "reply": "a1d4"
+        },
+        "d1c1": {
+         "reply": "a1d4"
+        },
+        "d1b1": {
+         "reply": "a2b1"
+        },
+        "d1e2": {
+         "reply": "@a1a3"
+        },
+        "d1f3": {
+         "reply": "a1d4"
+        },
+        "d1g4": {
+         "reply": "a1d4"
+        },
+        "d1h5": {
+         "reply": "a1d4"
+        },
+        "d1c2": {
+         "reply": "a1b2"
+        },
+        "@a1a3": {
+         "reply": "@c1a1"
+        },
+        "@a5a3": {
+         "reply": "a1d4"
+        },
+        "@a7a3": {
+         "reply": "a1d4"
+        }
+       }
+      }
+     },
+     "@a3a1n": {
+      "reply": "b2a2",
+      "next": {
+       "ok": {
+        "d1a1": {
+         "mate": true
+        }
+       },
+       "wrong": {
+        "d4e3": {
+         "reply": "a2b2"
+        },
+        "d4f2": {
+         "reply": "a2b2"
+        },
+        "d4g1": {
+         "reply": "a2b2"
+        },
+        "d4c3": {
+         "reply": "@a5a3"
+        },
+        "d4b2": {
+         "reply": "a2b2"
+        },
+        "d4a1": {
+         "reply": "@a5a3"
+        },
+        "d4e5": {
+         "reply": "@a5a3"
+        },
+        "d4f6": {
+         "reply": "@a5a3"
+        },
+        "d4g7": {
+         "reply": "@a5a3"
+        },
+        "d4h8": {
+         "reply": "@a5a3"
+        },
+        "d4c5": {
+         "reply": "a2b2"
+        },
+        "d4b6": {
+         "reply": "@a5a3"
+        },
+        "d4a7": {
+         "reply": "@a7a3"
+        },
+        "d3c4": {
+         "reply": "@c3a3"
+        },
+        "d3e4": {
+         "reply": "@c3a3"
+        },
+        "d3c3": {
+         "reply": "a1c2"
+        },
+        "d3e3": {
+         "reply": "@c3a3"
+        },
+        "d3d2": {
+         "reply": "@c3a3"
+        },
+        "d3e2": {
+         "reply": "@c3a3"
+        },
+        "d1d2": {
+         "reply": "@a1a3"
+        },
+        "d1e1": {
+         "reply": "@a1a3"
+        },
+        "d1f1": {
+         "reply": "@a1a3"
+        },
+        "d1g1": {
+         "reply": "@a1a3"
+        },
+        "d1h1": {
+         "reply": "@a1a3"
+        },
+        "d1c1": {
+         "reply": "@a1a3"
+        },
+        "d1b1": {
+         "reply": "a2b1"
+        },
+        "d1e2": {
+         "reply": "@a1a3"
+        },
+        "d1f3": {
+         "reply": "@a1a3"
+        },
+        "d1g4": {
+         "reply": "@a1a3"
+        },
+        "d1h5": {
+         "reply": "@a1a3"
+        },
+        "d1c2": {
+         "reply": "a1c2"
+        },
+        "@a1a3": {
+         "reply": "@c1a1"
+        },
+        "@a5a3": {
+         "reply": "a2a3"
+        },
+        "@a7a3": {
+         "reply": "a2a3"
+        }
+       }
+      }
+     }
+    },
+    "wrong": {
+     "d4e3": {
+      "reply": "@a3a1n"
+     },
+     "d4f2": {
+      "reply": "@a3a1n"
+     },
+     "d4g1": {
+      "reply": "@a3a1n"
+     },
+     "d4c3": {
+      "reply": "b4b5"
+     },
+     "d4e5": {
+      "reply": "b4a5"
+     },
+     "d4f6": {
+      "reply": "b4a5"
+     },
+     "d4g7": {
+      "reply": "b4a5"
+     },
+     "d4h8": {
+      "reply": "b4a5"
+     },
+     "d4c5": {
+      "reply": "b4c5"
+     },
+     "d4b6": {
+      "reply": "@a5a1b"
+     },
+     "d4a7": {
+      "reply": "@a7a1b"
+     },
+     "d3e4": {
+      "reply": "b4a5"
+     },
+     "d3e3": {
+      "reply": "b4a5"
+     },
+     "d3c2": {
+      "reply": "b4a4"
+     },
+     "d3d2": {
+      "reply": "@c1a1"
+     },
+     "d3e2": {
+      "reply": "b4a5"
+     },
+     "d1d2": {
+      "reply": "b4b5"
+     },
+     "d1e1": {
+      "reply": "@e1a1"
+     },
+     "d1f1": {
+      "reply": "@e1a1"
+     },
+     "d1g1": {
+      "reply": "b4a4"
+     },
+     "d1h1": {
+      "reply": "@g1a1"
+     },
+     "d1c1": {
+      "reply": "@c1a1"
+     },
+     "d1e2": {
+      "reply": "@e1a1"
+     },
+     "d1f3": {
+      "reply": "b4a4"
+     },
+     "d1g4": {
+      "reply": "b4a4"
+     },
+     "d1h5": {
+      "reply": "b4a4"
+     },
+     "d1c2": {
+      "reply": "@c1a1"
+     },
+     "d1b3": {
+      "reply": "b4b3"
+     },
+     "d1a4": {
+      "reply": "b4a4"
+     },
+     "@a5a1q": {
+      "reply": "b2a2",
+      "pick": true
+     },
+     "@a5a1r": {
+      "reply": "b2a2"
+     },
+     "@a5a1b": {
+      "reply": "b2a2"
+     },
+     "@a5a1n": {
+      "reply": "b2a3"
+     },
+     "@a7a1q": {
+      "reply": "b2a2",
+      "pick": true
+     },
+     "@a7a1r": {
+      "reply": "b2a2"
+     },
+     "@a7a1b": {
+      "reply": "b2a2"
+     },
+     "@a7a1n": {
+      "reply": "b2a3"
+     },
+     "@c1a1": {
+      "reply": "b4a5"
+     },
+     "@e1a1": {
+      "reply": "b4a5"
+     },
+     "@g1a1": {
+      "reply": "b4a5"
      }
     }
    }
@@ -3298,10 +4032,10 @@
       "reply": "a5b5"
      },
      "b7b4": {
-      "reply": "a4b4"
+      "reply": "a5b4"
      },
      "b7b8": {
-      "reply": "@c7g7"
+      "reply": "@g5g7"
      },
      "b7c7": {
       "reply": "@a7g7"
@@ -3319,7 +4053,7 @@
       "wins": 3
      },
      "b7c6": {
-      "reply": "@a7g7"
+      "reply": "@g5g7"
      },
      "b7a6": {
       "reply": "a5a6"
@@ -3385,7 +4119,7 @@
       "reply": "@a3g3"
      },
      "@g1g7": {
-      "reply": "@a1g1"
+      "reply": "a4a1"
      },
      "@e7g7": {
       "wins": 3
@@ -3394,7 +4128,7 @@
       "wins": 3
      },
      "@a7g7": {
-      "reply": "a4a1"
+      "reply": "a5a6"
      }
     }
    }
@@ -3420,52 +4154,52 @@
     },
     "wrong": {
      "b6b7": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "b6b8r": {
       "reply": "@a7a1"
      },
      "b6b8b": {
-      "reply": "@a3a1"
+      "reply": "d8c8"
      },
      "b6b8n": {
-      "reply": "@a3a1"
+      "reply": "@a7a1"
      },
      "e6f7": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "e6d6": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "e6f6": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "e6d5": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "e6e5": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "e6f5": {
-      "reply": "@a3a1"
+      "reply": "@a5a1"
      },
      "@a3a1": {
       "reply": "@a5a3"
      },
      "@a5a1": {
-      "reply": "@a7a5"
+      "reply": "@e5a5"
      },
      "@a7a1": {
       "reply": "@c7a7"
      },
      "@c1a1": {
-      "reply": "@c3c1"
+      "reply": "d8c8"
      },
      "@e1a1": {
-      "reply": "@e3e1"
+      "reply": "@e5e1"
      },
      "@g1a1": {
-      "reply": "@g3g1"
+      "reply": "d8c8"
      }
     }
    }
@@ -3497,25 +4231,25 @@
        },
        "wrong": {
         "g8f8": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "g8h8": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "g8f7": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "g8g7": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "g8h7": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "c6c7": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4b3": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4b5": {
          "reply": "a6b5"
@@ -3527,61 +4261,61 @@
          "reply": "a7b8"
         },
         "b4c4": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4d4": {
-         "reply": "@a5a1"
+         "reply": "@a7a1"
         },
         "b4e4": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4f4": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4g4": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4h4": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4a4": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4c3": {
-         "reply": "@a3a1"
+         "reply": "a7a8"
         },
         "b4d2": {
-         "reply": "@a3a1"
+         "reply": "@c1a1"
         },
         "b4e1": {
-         "reply": "@a3a1"
+         "reply": "@e1a1"
         },
         "b4a3": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4c5": {
-         "reply": "@a5a1"
+         "reply": "a7a8"
         },
         "b4d6": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4e7": {
          "reply": "@a7a1"
         },
         "b4f8": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "b4a5": {
-         "reply": "@a3a1"
+         "reply": "@a7a1"
         },
         "@a3a1": {
-         "reply": "@a5a3"
+         "reply": "@a7a3"
         },
         "@a5a1": {
-         "reply": "@a7a5"
+         "reply": "@c5a5"
         },
         "@a7a1": {
-         "reply": "@c7a7"
+         "reply": "@g7a7"
         }
        }
       }
@@ -3607,7 +4341,7 @@
       "reply": "c5b4"
      },
      "b4b3": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4b2": {
       "reply": "@a1g1"
@@ -3628,28 +4362,28 @@
       "reply": "a7b8"
      },
      "b4c4": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4d4": {
       "reply": "c5d4"
      },
      "b4e4": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4f4": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4g4": {
-      "reply": "@a1g1"
+      "reply": "@g3g1"
      },
      "b4h4": {
-      "reply": "@a1g1"
+      "reply": "@g3g1"
      },
      "b4a4": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4c3": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4d2": {
       "reply": "@a1g1"
@@ -3658,13 +4392,13 @@
       "reply": "@a1g1"
      },
      "b4a3": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "b4c5": {
       "reply": "a7a8"
      },
      "b4a5": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "@g3g1": {
       "reply": "c5b4"
@@ -3714,28 +4448,28 @@
        },
        "wrong": {
         "b4a5": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "b4b5": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "b4c5": {
-         "reply": "@a3a1"
+         "reply": "@c1a1"
         },
         "b4a4": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "b4c4": {
-         "reply": "@a3a1"
+         "reply": "@c1a1"
         },
         "b4a3": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "b4b3": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "b4c3": {
-         "reply": "@a3a1"
+         "reply": "@c1a1"
         },
         "h3h2": {
          "reply": "g1f1"
@@ -3747,37 +4481,37 @@
          "reply": "@a3a1"
         },
         "h3h5": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3h6": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3h7": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3h8": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3g3": {
          "reply": "g1f1"
         },
         "h3f3": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3e3": {
-         "reply": "@e1a1"
+         "reply": "g1h1"
         },
         "h3d3": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3c3": {
          "reply": "@a3a1"
         },
         "h3b3": {
-         "reply": "@c1a1"
+         "reply": "@g1a1"
         },
         "h3a3": {
-         "reply": "@c1a1"
+         "reply": "@g1a1"
         },
         "h3f1": {
          "reply": "g1f1"
@@ -3786,16 +4520,16 @@
          "reply": "@g1a1"
         },
         "h3f5": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3e6": {
          "reply": "@a3a1"
         },
         "h3d7": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "h3c8": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "c2c1": {
          "reply": "@c1a1"
@@ -3819,10 +4553,10 @@
          "reply": "@a3a1"
         },
         "c2d2": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "c2e2": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "c2f2": {
          "reply": "g1f2"
@@ -3831,13 +4565,13 @@
          "reply": "g1f1"
         },
         "c2h2": {
-         "reply": "@a3a1"
+         "reply": "@g1a1"
         },
         "@c1a1": {
-         "reply": "@c3c1"
+         "reply": "g1f2"
         },
         "@e1a1": {
-         "reply": "@e3e1"
+         "reply": "@g1e1"
         },
         "@g1a1": {
          "reply": "e1d1"
@@ -3854,7 +4588,7 @@
       "reply": "g1h1"
      },
      "h3h4": {
-      "reply": "@a1a3"
+      "reply": "@g3a3"
      },
      "h3h5": {
       "reply": "@a1a3"
@@ -3869,7 +4603,7 @@
       "reply": "@a1a3"
      },
      "h3g3": {
-      "reply": "g1f1"
+      "reply": "g1h1"
      },
      "h3f3": {
       "reply": "@a1a3"
@@ -3911,7 +4645,7 @@
       "reply": "@a1a3"
      },
      "a2c2": {
-      "reply": "@a1a3"
+      "reply": "@g3a3"
      },
      "d2c3": {
       "reply": "@a1a3"
@@ -3938,22 +4672,22 @@
       "wins": 3
      },
      "@a1a3": {
-      "reply": "@c1a1"
+      "reply": "@g1a1"
      },
      "@a5a3": {
-      "reply": "@a7a5"
+      "reply": "@c5a5"
      },
      "@a7a3": {
       "reply": "@c7a7"
      },
      "@c3a3": {
-      "reply": "@c1c3"
+      "reply": "g1f2"
      },
      "@e3a3": {
-      "reply": "@e1e3"
+      "reply": "g1f2"
      },
      "@g3a3": {
-      "reply": "@g5g3"
+      "reply": "g1h2"
      }
     }
    }
@@ -3985,28 +4719,28 @@
        },
        "wrong": {
         "c8c7": {
-         "reply": "f7e8"
+         "reply": "f7g6"
         },
         "c8c6": {
-         "reply": "@a1a5"
+         "reply": "@c5a5"
         },
         "c8c5": {
-         "reply": "@a1a5"
+         "reply": "@c5a5"
         },
         "c8c4": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8c3": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8c2": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8c1": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8d8": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8e8": {
          "reply": "f7e8"
@@ -4015,25 +4749,25 @@
          "reply": "f7f8"
         },
         "c8g8": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8h8": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "c8b8": {
-         "reply": "@a1a5"
+         "reply": "@a7a5"
         },
         "c8a8": {
-         "reply": "@a1a5"
+         "reply": "@a7a5"
         },
         "h7h8q": {
-         "reply": "@a1a5"
+         "reply": "@g5a5"
         },
         "h7h8r": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "h7h8b": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "e5d6": {
          "reply": "f7f6"
@@ -4042,7 +4776,7 @@
          "reply": "f7f6"
         },
         "e5f5": {
-         "reply": "@a1a5"
+         "reply": "@e5a5"
         },
         "e5d4": {
          "reply": "f7f6"
@@ -4054,22 +4788,22 @@
          "reply": "f7f6"
         },
         "@a3a5": {
-         "reply": "@a1a3"
+         "reply": "f7g6"
         },
         "@a1a5": {
-         "reply": "@c1a1"
+         "reply": "f7g6"
         },
         "@a7a5": {
-         "reply": "@c7a7"
+         "reply": "@e7a7"
         },
         "@c5a5": {
-         "reply": "@c1c5"
+         "reply": "@c7c5"
         },
         "@e5a5": {
-         "reply": "@e1e5"
+         "reply": "@e7e5"
         },
         "@g5a5": {
-         "reply": "@g1g5"
+         "reply": "@g7g5"
         }
        }
       }
@@ -4083,73 +4817,73 @@
       "reply": "f8f7"
      },
      "h7h8b": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "h7h8n": {
-      "reply": "@a7a5"
+      "reply": "@e5a5"
      },
      "f6f7": {
       "reply": "f8f7"
      },
      "c5c4": {
-      "reply": "@a1a5"
+      "reply": "@e5a5"
      },
      "c5c3": {
-      "reply": "@a1a5"
+      "reply": "@e5a5"
      },
      "c5c2": {
-      "reply": "@a1a5"
+      "reply": "@e5a5"
      },
      "c5c1": {
-      "reply": "@a1a5"
+      "reply": "@e5a5"
      },
      "c5c6": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "c5c7": {
-      "reply": "@a7a5"
+      "reply": "@g5a5"
      },
      "c5d5": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "e5d6": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "e5e6": {
-      "reply": "@a7a5"
+      "reply": "@e5a5"
      },
      "e5d5": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "e5f5": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "e5d4": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "e5e4": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "e5f4": {
-      "reply": "@a1a5"
+      "reply": "@c5a5"
      },
      "@a3a5": {
-      "reply": "@a1a3"
+      "reply": "f8e8"
      },
      "@a1a5": {
-      "reply": "@c1a1"
+      "reply": "f8e8"
      },
      "@a7a5": {
-      "reply": "@c7a7"
+      "reply": "@g7a7"
      },
      "@c5a5": {
-      "reply": "@c1c5"
+      "reply": "@e5c5"
      },
      "@e5a5": {
-      "reply": "@e1e5"
+      "reply": "@e7e5"
      },
      "@g5a5": {
-      "reply": "@g1g5"
+      "reply": "@g7g5"
      }
     }
    }
@@ -4178,70 +4912,70 @@
     },
     "wrong": {
      "f7e8": {
-      "reply": "@a1a7"
+      "reply": "@e7a7"
      },
      "f7f8": {
-      "reply": "@a1a7"
+      "reply": "h8h7"
      },
      "f7e7": {
-      "reply": "@a1a7"
+      "reply": "@e7a7"
      },
      "f7e6": {
-      "reply": "@a1a7"
+      "reply": "h8g7"
      },
      "f7f6": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "f7g6": {
-      "reply": "@a1a7"
+      "reply": "h8g8"
      },
      "f3f2": {
-      "reply": "@a1a7"
+      "reply": "h8h7"
      },
      "f3f1": {
-      "reply": "@a1a7"
+      "reply": "h8h7"
      },
      "f3f4": {
-      "reply": "@a1a7"
+      "reply": "h8h7"
      },
      "f3f5": {
-      "reply": "@a1a7"
+      "reply": "h8h7"
      },
      "f3f6": {
-      "reply": "@a1a7"
+      "reply": "h8h7"
      },
      "f3g3": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "f3h3": {
       "reply": "@g7a7"
      },
      "f3e3": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "f3d3": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "f3c3": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "f3b3": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "f3a3": {
-      "reply": "@a1a7"
+      "reply": "@g7a7"
      },
      "@a5a7": {
-      "reply": "@a1a5"
+      "reply": "h8h7"
      },
      "@a3a7": {
-      "reply": "@a1a3"
+      "reply": "@e3a3"
      },
      "@a1a7": {
       "wins": 3
      },
      "@c7a7": {
-      "reply": "@c1c7"
+      "reply": "h8h7"
      },
      "@e7a7": {
       "reply": "@e1e7"
@@ -4290,37 +5024,37 @@
          "reply": "h6h5"
         },
         "f5e5": {
-         "reply": "@a7g7"
+         "reply": "h6g6"
         },
         "f5d5": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5c5": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5b5": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5a5": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5g4": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5h3": {
          "reply": "@g5g7"
         },
         "f5e4": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5d3": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5c2": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5b1": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f5g6": {
          "reply": "h6g6"
@@ -4335,40 +5069,40 @@
          "reply": "@a7g7"
         },
         "f4e5": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f4e4": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f4g4": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f4e3": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f4f3": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "f4g3": {
-         "reply": "@a7g7"
+         "reply": "@g1g7"
         },
         "@g5g7": {
-         "reply": "@g1g5"
+         "reply": "h8g7"
         },
         "@g3g7": {
          "reply": "@a3g3"
         },
         "@g1g7": {
-         "reply": "@a1g1"
+         "reply": "h8g7"
         },
         "@e7g7": {
-         "reply": "@a7e7"
+         "reply": "@e5e7"
         },
         "@c7g7": {
-         "reply": "@a7c7"
+         "reply": "h6g7"
         },
         "@a7g7": {
-         "reply": "@a1a7"
+         "reply": "h6g7"
         }
        }
       }
@@ -4388,34 +5122,34 @@
       "reply": "@g5g1"
      },
      "f5h5": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5e5": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5d5": {
       "reply": "@g7g1"
      },
      "f5c5": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5b5": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5a5": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5g4": {
       "reply": "@g3g1"
      },
      "f5h3": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5e4": {
-      "reply": "@a1g1"
+      "reply": "g8f7"
      },
      "f5d3": {
-      "reply": "@a1g1"
+      "reply": "g8f7"
      },
      "f5c2": {
       "reply": "@a1g1"
@@ -4433,31 +5167,31 @@
       "reply": "g8f8"
      },
      "f5d7": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "f5c8": {
       "reply": "@g7g1"
      },
      "f4e5": {
-      "reply": "@a1g1"
+      "reply": "g8g7"
      },
      "f4g5": {
-      "reply": "@a1g1"
+      "reply": "@g5g1"
      },
      "f4e4": {
-      "reply": "@a1g1"
+      "reply": "g8g7"
      },
      "f4g4": {
-      "reply": "@a1g1"
+      "reply": "@g3g1"
      },
      "f4e3": {
-      "reply": "@a1g1"
+      "reply": "g8g7"
      },
      "f4f3": {
-      "reply": "@a1g1"
+      "reply": "g8g7"
      },
      "f4g3": {
-      "reply": "@a1g1"
+      "reply": "@g3g1"
      },
      "@g3g1": {
       "reply": "@a3g3"
@@ -4466,13 +5200,13 @@
       "reply": "@a5g5"
      },
      "@e1g1": {
-      "reply": "@a1e1"
+      "reply": "@e3e1"
      },
      "@c1g1": {
-      "reply": "@a1c1"
+      "reply": "g8g7"
      },
      "@a1g1": {
-      "reply": "@a3a1"
+      "reply": "g8g7"
      }
     }
    }
@@ -4515,16 +5249,16 @@
          "reply": "@a1a3"
         },
         "c3c5": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3c6": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3c7": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3c8": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3d3": {
          "reply": "d1c1"
@@ -4539,37 +5273,37 @@
          "reply": "@a1a3"
         },
         "c3d4": {
-         "reply": "@c3a3"
+         "reply": "@e3a3"
         },
         "c3e5": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3f6": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3g7": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "c3h8": {
-         "reply": "@a1a3"
+         "reply": "@e3a3"
         },
         "e3d4": {
-         "reply": "@a1a3"
+         "reply": "@c3a3"
         },
         "e3e4": {
-         "reply": "@a1a3"
+         "reply": "@c3a3"
         },
         "e3f4": {
-         "reply": "@a1a3"
+         "reply": "@c3a3"
         },
         "e3d3": {
-         "reply": "@a1a3"
+         "reply": "@c3a3"
         },
         "e3f3": {
-         "reply": "@a1a3"
+         "reply": "@c3a3"
         },
         "e3f2": {
-         "reply": "@a1a3"
+         "reply": "@c3a3"
         },
         "@a5a3": {
          "reply": "@a7a5"
@@ -4578,13 +5312,13 @@
          "reply": "@c7a7"
         },
         "@c3a3": {
-         "reply": "@c5c3"
+         "reply": "@e3c3"
         },
         "@e3a3": {
-         "reply": "@e1e3"
+         "reply": "d1e1"
         },
         "@g3a3": {
-         "reply": "@g1g3"
+         "reply": "d1e1"
         }
        }
       }
@@ -4613,7 +5347,7 @@
       "reply": "@a1g1"
      },
      "c3d3": {
-      "reply": "@c1g1"
+      "reply": "b1a1"
      },
      "c3b3": {
       "reply": "b1a1"
@@ -4622,7 +5356,7 @@
       "reply": "@a1g1"
      },
      "c3d2": {
-      "reply": "@c1g1"
+      "reply": "b1a1"
      },
      "c3e1": {
       "reply": "@c1g1"
@@ -4634,7 +5368,7 @@
       "reply": "b1a1"
      },
      "c3d4": {
-      "reply": "@c1g1"
+      "reply": "b1a2"
      },
      "c3e5": {
       "reply": "@a1g1"
@@ -4643,16 +5377,16 @@
       "reply": "@a1g1"
      },
      "c3g7": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "c3h8": {
-      "reply": "@a1g1"
+      "reply": "@g7g1"
      },
      "c3b4": {
       "reply": "b1a1"
      },
      "c3a5": {
-      "reply": "@c1g1"
+      "reply": "b1b2"
      },
      "e3d4": {
       "reply": "@a1g1"
@@ -4664,7 +5398,7 @@
       "reply": "@a1g1"
      },
      "e3d3": {
-      "reply": "@c1g1"
+      "reply": "b1a2"
      },
      "e3f3": {
       "reply": "@a1g1"
@@ -4682,13 +5416,13 @@
       "reply": "@a3g3"
      },
      "@g5g1": {
-      "reply": "@a5g5"
+      "reply": "b1a2"
      },
      "@g7g1": {
-      "reply": "@a7g7"
+      "reply": "b1a2"
      },
      "@e1g1": {
-      "reply": "@c1e1"
+      "reply": "@e3e1"
      },
      "@c1g1": {
       "reply": "b1a2"

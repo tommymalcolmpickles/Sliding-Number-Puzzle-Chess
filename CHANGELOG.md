@@ -2,6 +2,11 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.7.1 (2026-12-02)
+
+- **Two new puzzles in Rule tricks, where your slide promotes your opponent's pawn.** They choose the new piece, and you win anyway: 'Their pawn, your mate' and 'A gift on a1'.
+- **Better answers to wrong tries.** When several replies would escape, the game now plays the one that shows the most: a capture, a slide that carries off your attacking piece or their king, or the gap moved into your line. Before, it could pick a slide that changed nothing you could see.
+
 ## 1.7.0 (2026-12-02)
 
 - **Ko now covers promoting slides too.** A slide that carries a pawn to its last rank can no longer be pushed straight back on the next turn, so a promoting slide that gives check is as strong as any other. One rule, no exception. Games saved or shared under the old rules still replay as they were played.

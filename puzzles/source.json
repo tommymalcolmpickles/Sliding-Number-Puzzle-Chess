@@ -176,6 +176,24 @@
    "note": "Castling along the back rank puts your rook on e8 with check. Black's only defence is to slide your rooks down out of the way. Then slide Black's corner block left: the king lands on f8, in your other rook's file, and your king and rook cover the rest."
   },
   {
+   "id": "their-pawn-your-mate",
+   "collection": "rule-tricks",
+   "title": "Their pawn, your mate",
+   "position": "bP*h3 bK*g3 wK*g5 wR*e2 wR*d1",
+   "gap": "g1",
+   "goal": "mate 1",
+   "note": "The slide carries Black's king from g3 down to g1, and Black's pawn from h3 to h1, where it promotes. It's Black's pawn, so Black chooses the new piece, but whatever they choose, it's mate: your rook on d1 checks along the first rank, and the other rook covers the second."
+  },
+  {
+   "id": "a-gift-on-a1",
+   "collection": "rule-tricks",
+   "title": "A gift on a1",
+   "position": "bP*a3 bK*b4 wK*d3 wQ*d1 wB*d4",
+   "gap": "a1",
+   "goal": "mate 2",
+   "note": "The slide drags Black's king from b4 to b2, and Black's pawn from a3 to a1, where it promotes into the piece Black chooses. Black's king has one move, Ka2, and then your queen takes the new piece on a1: mate, with the bishop guarding the queen."
+  },
+  {
    "id": "send-the-queen-away",
    "collection": "defence",
    "title": "Send the queen away",

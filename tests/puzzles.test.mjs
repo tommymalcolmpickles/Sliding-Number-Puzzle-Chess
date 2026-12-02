@@ -21,7 +21,12 @@ test('assets/puzzles.json is the one the tool builds from puzzles/source.json (r
 test('every puzzle has exactly one first answer, and every accepted line ends as promised', () => {
   for (const p of built.puzzles) {
     const pos = fromFEN(p.fen);
-    assert.equal(Object.keys(p.tree.ok).length, 1, `${p.id}: one first answer`);
+    // One first answer; a slide that promotes the opponent's pawn is listed once per piece
+    // they might choose (one decision), with their choice marked
+    const answers = Object.keys(p.tree.ok);
+    const decision = new Set(answers.map(c => c.replace(/[qrbn]+$/, '')));
+    assert.equal(decision.size, 1, `${p.id}: one first answer`);
+    if (answers.length > 1) assert.equal(answers.filter(c => p.tree.ok[c].pick).length, 1, `${p.id}: the opponent's choice is marked`);
     // Walk every accepted line to its end
     const walk = (pos, node) => {
       for (const [code, next] of Object.entries(node.ok)) {
@@ -169,6 +174,21 @@ test('an escape by slide is explained by what it did: king carried off, attacker
   assert.equal(game.puzzles.explain(after('kidnapped', 'f3e3'), '@e1c1', 'answers'), 'White slid the e1 block left (@e1-c1), moving the gap between your queen and its king: nothing attacks through the gap');
   // A move is simply named
   assert.equal(game.puzzles.explain(after('push-mate', 'f4f5'), 'g6f5', 'answers'), 'Black answers gxf5');
+});
+
+test('when the player\'s slide promotes the opponent\'s pawn, the game chooses the piece for them', () => {
+  const game = puzzlePage();
+  game.puzzles.start(byId('a-gift-on-a1'));
+  let asked = false;
+  game.promotionManager.ask = () => { asked = true; };
+  game.setMode('slide');
+  clickBlock(game, { sr: 2, sc: 0 }); // the a3 block, pushed down into the gap at a1
+  if (!game.match.actions.length) clickBlock(game, { sr: 2, sc: 0 }); // a touch screen confirms
+  assert.equal(asked, false, 'the player is not asked to choose for Black');
+  assert.equal(actionCode(game.match.actions[0]), '@a3a1q', 'Black\'s choice, from the answer tree');
+  assert.equal(actionCode(game.match.actions[1]), 'b2a2', 'and Black\'s only move');
+  game.playTyped('Qxa1');
+  assert.equal(game.puzzles.current.solved, true);
 });
 
 test('Restart puts the puzzle back at its first position, at any time, even once solved', () => {

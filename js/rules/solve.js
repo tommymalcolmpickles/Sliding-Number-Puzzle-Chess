@@ -7,7 +7,7 @@
 //
 // Puzzles start from a fresh position, so the draw rules that need a game's history
 // (repetition) don't apply; a puzzle line is far too short for the 50-move rule.
-import { generate, apply, inCheck, actionCode, previewBeforePromotion, pawnsToPromote, CANON } from './core.js';
+import { generate, apply, inCheck, actionCode, previewBeforePromotion, pawnsToPromote, slideChain, blockOf, CANON } from './core.js';
 
 /**
  * The choices the side to move really makes. A slide that carries an OPPONENT's pawn to its
@@ -118,14 +118,49 @@ export function longestDefence(after, n, rules = CANON, memo = new Map()) {
  * which the attacker can no longer force mate within n, preferring a reply that mates the
  * attacker, then the most telling. null if the try is in fact stalemate (no reply).
  */
-export function refutation(after, n, rules = CANON, memo = new Map()) {
+export function refutation(after, n, rules = CANON, memo = new Map(), { deep = 0 } = {}) {
   const replies = generate(after, rules).sort(byTelling(after, rules));
   const mateBack = replies.find(r => isMate(apply(after, r, rules), rules));
   if (mateBack) return mateBack;
   // An escape that holds whatever the attacker would choose for a pawn it promotes
   // (decisions() lists fresh action objects, so they are matched by their code)
   const escapes = new Set(decisions(after, rules).filter(d => d.every(r => !forcesMate(apply(after, r, rules), n, rules, memo))).flat().map(actionCode));
-  return replies.find(r => escapes.has(actionCode(r))) || null;
+  const candidates = replies.filter(r => escapes.has(actionCode(r)));
+  // The escape that shows the most; with deep, an escape that still holds with `deep` more
+  // moves counts for more (a real refutation, not just a delay)
+  const order = (x, y) => y[0] - x[0] || (actionCode(x[1]) < actionCode(y[1]) ? -1 : 1);
+  const scored = candidates.map(r => [instructive(after, r, rules), r]).sort(order);
+  // The deeper check is costly, so only the few most telling escapes get it
+  if (deep) {
+    const top = scored.slice(0, 3).map(([v, r]) => [v + (forcesMate(apply(after, r, rules), n + deep, rules, memo) ? 0 : 8), r]).sort(order);
+    return top.length ? top[0][1] : null;
+  }
+  return scored.length ? scored[0][1] : null;
+}
+
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+// How much a defending reply shows a player about why their try failed: a capture (more for
+// a bigger piece), a slide that carries off an attacking piece or the king itself, a slide
+// that puts the gap in the line of a check, a check back. A slide that only moves empty
+// blocks, with no check to block, shows nothing and comes last.
+function instructive(pos, r, rules) {
+  const me = pos.toMove;
+  let s = 0;
+  if (r.type === 'move') {
+    const victim = pos.squares[r.to] || (r.ep ? pos.squares[r.to + (me === 'w' ? 8 : -8)] : null);
+    if (victim) s += 10 + VALUE[victim.t] * 2;
+    if (pos.squares[r.from].t === 'k') s += 2;
+  } else {
+    const moved = new Set(slideChain(r.origin, r.gap).map(([from]) => from));
+    const carried = pos.squares.filter((p, sq) => p && moved.has(blockOf(sq)));
+    if (carried.some(p => p.c !== me)) s += 7;
+    if (carried.some(p => p.c === me && p.t === 'k')) s += 6;
+    if (!carried.length) s += inCheck(pos, me) ? 5 : -4; // in check, an empty block moved the gap into the line
+  }
+  const after = apply(pos, r, rules);
+  if (inCheck(after, after.toMove)) s += 3;
+  return s;
 }
 
 /** Does this one action force mate within n (the defender to reply)? */

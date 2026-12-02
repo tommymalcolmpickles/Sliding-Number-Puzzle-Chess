@@ -117,7 +117,7 @@ function mateNode(pos, n, prefer, memo, first = true) {
       if (wins) entry = { wins };
       else if (isStalemate(after, rules)) entry = { stalemate: true };
       else {
-        const r = refutation(after, n - 1, rules, memo);
+        const r = refutation(after, n - 1, rules, memo, { deep: 1 });
         entry = r ? { reply: code(r), ...(isMate(apply(after, r, rules), rules) ? { mate: true } : {}) } : {};
       }
       if (a === pick) entry.pick = true;
