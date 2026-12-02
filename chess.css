@@ -5,9 +5,9 @@
    The move list is folded away until Moves is pressed.
    - Most screens: one column. When the move list is open it sits beside the board if
      the screen is wide enough, otherwise under the toolbar.
-   - Short landscape screens (a phone turned sideways): the board takes the full height,
-     and the labels, status line and toolbar run down a column beside it. The title bar
-     is hidden; How to Play stays in the Menu.
+   - Short landscape screens (a phone turned sideways, a laptop): the board takes the full
+     height, and the labels, status line, toolbar and open move list run down a column
+     beside it. On a phone the title bar is hidden; How to Play stays in the Menu.
    --board is the board's side; every layout sets it from the width and the height.
    --chrome is the height of everything stacked with the board in one column. */
 
@@ -340,21 +340,14 @@ body { min-height: 100vh; }
 .rules-content li strong { color: var(--uiText); }
 .rules-content a { color: var(--accent); }
 .rules-content code { font-family: ui-monospace, monospace; background: var(--moves-bg); padding: 0 4px; border-radius: 4px; color: var(--uiText); }
-.quick-steps { list-style: none; counter-reset: step; padding-left: 0; margin: 0 0 8px; }
-.quick-steps li { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; }
-.quick-steps li::before { counter-increment: step; content: counter(step) "."; flex: none; width: 1.3em; font-weight: 700; color: var(--uiText); }
-.quick-steps li span { flex: 1; }
-.qs-diagram { flex: none; width: 92px; height: 92px; }
-.qs-light { fill: var(--light); }
-.qs-dark { fill: var(--dark); }
-.qs-gap { fill: var(--gap); stroke: var(--accent); stroke-width: 1; }
-.qs-mark { fill: none; stroke: var(--accent); stroke-width: 2; }
-.qs-arrow { stroke: #1e4f7a; stroke-width: 3; stroke-linecap: round; }
-.qs-head { fill: #1e4f7a; }
-.qs-bar { fill: #555b66; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
-.lineage { font-style: italic; margin: 6px 0 12px; }
+.rules-content p { margin: 8px 0; }
+.rules-content p strong { color: var(--uiText); }
+.guide-intro { margin-top: 0; }
+/* The guide's pictures: side by side when there's room, one under the other when not */
+.guide-pics { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.guide-pics img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
 .rules-part { border-top: 1px solid var(--uiBorder); padding: 8px 0; }
-.rules-part summary { cursor: pointer; font-weight: 700; font-size: 16px; color: var(--uiText); padding: 6px 0; min-height: 32px; }
+.rules-part summary { cursor: pointer; font-weight: 700; font-size: 17px; color: var(--uiText); padding: 6px 0; min-height: 32px; }
 .rules-part table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
 .rules-part th, .rules-part td { border: 1px solid var(--uiBorder); padding: 4px 6px; text-align: left; vertical-align: top; }
 .rules-part pre { background: var(--moves-bg); border: 1px solid var(--uiBorder); border-radius: 8px; padding: 8px; overflow-x: auto; }
@@ -393,17 +386,20 @@ body { min-height: 100vh; }
   .app.moves-open #movesContainer { flex: 1 1 auto; max-height: none; }
 }
 
-/* ===== A short landscape screen (a phone turned sideways) =====
-   The board takes the full height; the labels, status line and toolbar run down a column
-   beside it, Black's label at the top and White's at the bottom. */
-@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+/* ===== Short landscape screens: a phone turned sideways, and laptops =====
+   Under the board, the status line and toolbar would cost the board a quarter of its
+   size, so here the board takes the full height and the labels, status line and toolbar
+   run down a column beside it, Black's label at the top and White's at the bottom.
+   --top is the height above the board: the title bar on a laptop, nothing on a phone. */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px),
+       (min-aspect-ratio: 5/4) and (min-width: 1000px) and (max-height: 940px) {
   :root {
     --side: clamp(200px, 34vw, 360px);
-    --board: min(calc(var(--vh) - 16px), calc(100vw - var(--side) - 48px));
+    --top: 72px;
+    --board: min(calc(var(--vh) - var(--top)), calc(100vw - var(--side) - 48px));
   }
-  .top-bar { display: none; }
   .app, .app.moves-open {
-    --board: min(calc(var(--vh) - 16px), calc(100vw - var(--side) - 48px));
+    --board: min(calc(var(--vh) - var(--top)), calc(100vw - var(--side) - 48px));
     grid-template-columns: var(--board) minmax(var(--side), 400px);
     grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
     grid-template-areas:
@@ -413,10 +409,10 @@ body { min-height: 100vh; }
       "board toolbar"
       "board moves"
       "board white";
-    column-gap: 14px;
+    column-gap: 16px;
     row-gap: 6px;
     align-items: start;
-    padding: 8px 14px 0;
+    padding: 0 16px;
     /* Exactly as tall as the board: the move list scrolls rather than push White's label off */
     box-sizing: content-box;
     height: var(--board);
@@ -427,11 +423,19 @@ body { min-height: 100vh; }
   .mode-switch { flex: 1 1 100%; }
   /* Here the toolbar wraps (Move | Slide on a row of its own), so its buttons stay wide */
   .toolbar { container-type: normal; }
-  .tool { min-height: 42px; flex-direction: row; gap: 4px; font-size: 13px; }
+  .tool { flex-direction: row; gap: 6px; }
   .badge { position: static; }
   .moves { margin-top: 0; height: 100%; padding: 6px; }
   #movesContainer { flex: 1 1 auto; max-height: none; }
   .moves-table td { padding: 8px; }
+}
+
+/* A phone turned sideways: no title bar (How to Play stays in the Menu) and smaller buttons */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  :root { --top: 16px; }
+  .top-bar { display: none; }
+  .app, .app.moves-open { column-gap: 14px; padding: 8px 14px 0; }
+  .tool { min-height: 42px; gap: 4px; font-size: 13px; }
   /* The message appears over the side column, clear of the board */
   .toast { top: 8px; left: auto; right: 14px; max-width: min(400px, 44vw); transform: translateY(-20px); }
   .toast.show { transform: translateY(0); }

@@ -1,5 +1,5 @@
 // Takes screenshots of the game's screens in headless Chrome, for checking layout by eye:
-// the New game card, the board in play, a selected piece, slide mode, a slide preview, the
+// the New game card, the board in play, the move list opened, a selected piece, slide mode, a slide preview, the
 // slide trace, settings, How to Play, the end card and the replay view, at every screen
 // shape the layout handles: phones and tablets either way up, laptops, desktops and
 // ultrawide monitors. For each it reports whether the board and the controls fit on the
@@ -66,7 +66,8 @@ const sizes = [
   ['phone-landscape', 844, 390, true], ['small-landscape', 568, 320, true],   // phones turned sideways
   ['tablet', 820, 1180, true], ['tablet-landscape', 1180, 820, true],
   ['window', 1000, 900, false],                                               // a near-square desktop window
-  ['laptop', 1366, 768, false], ['desktop', 1920, 1080, false], ['ultrawide', 2560, 1080, false],
+  ['laptop-small', 1280, 720, false], ['laptop', 1366, 768, false], ['laptop-tall', 1440, 900, false],
+  ['desktop', 1920, 1080, false], ['ultrawide', 2560, 1080, false],
 ].filter(([label]) => !only.length || only.includes(label));
 const fit = {};
 for (const [label, width, height, mobile] of sizes) {
@@ -81,6 +82,9 @@ for (const [label, width, height, mobile] of sizes) {
   await evaluate(`['d4', 'd5', 'Nc3', 'Nc6', 'Qd3', 'Qd6', 'Nxd5', 'Qxd5', 'Qb5'].forEach(t => game.playTyped(t)); true`);
   await sleep(500);
   await shot(`${label}-play`);
+  await evaluate(`game.toggleMoves(true); true`); await sleep(200); // the move list, opened
+  await shot(`${label}-moves`);
+  await evaluate(`game.toggleMoves(false); true`);
   await tap('d5'); await sleep(200);                              // a selected piece: dots and rings
   await shot(`${label}-select`);
   await tap('d5'); await evaluate(`document.getElementById('modeSlide').click(); true`); await sleep(200);
