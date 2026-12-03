@@ -269,6 +269,7 @@ Every finished game is kept in **Past games** (in the Menu), in this browser onl
 If you know chess endgames, some of what you know is wrong here, because a lone king can escape by sliding. These facts come from a computer check of every possible position:
 - **King and queen against king** always wins, but it can take up to **18 moves** (10 in normal chess).
 - **King and rook against king** is usually a draw. Only about 1% of positions are wins.
+- **King and pawn against king** wins about 4 positions in 5 when it's the pawn's side to move, but the longest win takes **72 moves**.
 - **King and bishop, or king and knight, against king** can never checkmate, as in normal chess.
 - **Checkmate by slide** happens: sometimes a slide is the only winning move.
 

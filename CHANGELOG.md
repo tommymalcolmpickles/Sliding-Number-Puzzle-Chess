@@ -2,6 +2,11 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.9.1 (2026-12-03)
+
+- **Strong knows king and pawn against king:** solved exactly under this game's rules, slides, double steps and promoting slides included. It queens and mates by the shortest way, and knows when the pawn can't be stopped (or can't win).
+- **Tidier replay buttons on a narrow phone:** the step buttons keep one row, and Play from here and New game share the next.
+
 ## 1.9.0 (2026-12-03)
 
 - **A faster computer.** It now thinks on a board of its own built for speed, about eight times faster, so Strong sees further in the same time. A test checks it against the game's rules, action for action. The other levels play much as before.

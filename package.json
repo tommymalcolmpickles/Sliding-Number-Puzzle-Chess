@@ -10,7 +10,7 @@
     "pieces": "node tools/build-pieces.mjs",
     "guide": "node tools/build-guide.mjs",
     "puzzles": "node tools/puzzles.mjs",
-    "endgames": "node tools/build-endgames.mjs",
+    "endgames": "node tools/build-endgames.mjs && node tools/build-kpk.mjs",
     "book": "node tools/build-book.mjs"
   }
 }

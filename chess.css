@@ -227,6 +227,8 @@ body { min-height: 100vh; }
 .puzzle-row-detail { font-weight: 500; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .puzzle-row.done .puzzle-row-detail { color: #8fd18f; }
 .replay-status { flex: 1; min-width: 140px; text-align: center; font-size: 14px; color: var(--ui-secondary); }
+/* On a narrow screen the stepping controls keep one row; Play from here and New game share the next */
+@media (max-width: 599px) { .replay-status { min-width: 100px; flex-basis: 0; font-size: 13px; } #replayPlay, #replayExit { flex: 1 1 calc(50% - 3px); white-space: nowrap; } }
 
 /* ===== The move list (folded away until Moves is pressed) ===== */
 .moves { display: flex; flex-direction: column; min-width: 0; min-height: 0; margin-top: 6px; background: var(--ui); border: 1px solid var(--uiBorder); border-radius: 12px; padding: 8px; }
