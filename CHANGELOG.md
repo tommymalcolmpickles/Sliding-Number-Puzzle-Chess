@@ -2,6 +2,11 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.9.2 (2026-12-03)
+
+- **Less to download:** the computer fetches its king-and-pawn ending table (4.3 MB) only when a pawn ending is near, not as soon as the board thins out.
+- **Daily puzzles, ready for launch:** 30 new puzzles of their own, kept apart from the collections, played one a day in a fixed order. Nine come from the computer's own games. The daily puzzle stays off until its start date is set.
+
 ## 1.9.1 (2026-12-03)
 
 - **Strong knows king and pawn against king:** solved exactly under this game's rules, slides, double steps and promoting slides included. It queens and mates by the shortest way, and knows when the pawn can't be stopped (or can't win).

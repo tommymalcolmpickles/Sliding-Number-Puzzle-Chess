@@ -17,6 +17,7 @@ import { storage } from './Storage.js';
 
 const PAGE_URL = 'https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/';
 const DAY = 24 * 60 * 60 * 1000;
+const DAILY = 'daily'; // the collection of the daily puzzles, which isn't listed
 const name = c => (c === 'w' ? 'White' : 'Black');
 
 export default class Puzzles {
@@ -61,14 +62,18 @@ export default class Puzzles {
   }
 
   // Day 1 is the day the daily puzzle began; every player gets the same puzzle on the same
-  // (local) day. The pool is walked in a fixed shuffled order, so a day's puzzle isn't
-  // simply the next one in a collection.
+  // (local) day. The daily puzzles have a list of their own (collection "daily", not shown
+  // among the collections), played in order: new ones are added at the end, so no past day's
+  // puzzle ever changes. Without any, the collections' puzzles are walked in a fixed
+  // shuffled order.
   dailyNumber(date = new Date()) {
     const [y, m, d] = this.dailyFrom.split('-').map(Number);
     const start = Date.UTC(y, m - 1, d), today = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     return Math.max(1, Math.floor((today - start) / DAY) + 1);
   }
   dailyPuzzle(date = new Date()) {
+    const own = this.data.puzzles.filter(p => p.collection === DAILY);
+    if (own.length) { const number = this.dailyNumber(date); return { number, puzzle: own[(number - 1) % own.length] }; }
     const list = this.data.puzzles, n = list.length;
     const order = list.map((_, i) => i);
     let seed = 3139; // a fixed shuffle (xkcd 3139)
@@ -423,7 +428,8 @@ export default class Puzzles {
     const c = this.current, list = this.data ? this.data.puzzles : [];
     const same = list.filter(p => p.collection === c.puzzle.collection);
     const after = same.slice(same.indexOf(c.puzzle) + 1);
-    return after.find(p => !this.isSolved(p.id)) || after[0] || list.find(p => !this.isSolved(p.id) && p !== c.puzzle) || null;
+    const listed = list.filter(p => this.data.collections.some(x => x.id === p.collection));
+    return after.find(p => !this.isSolved(p.id)) || after[0] || listed.find(p => !this.isSolved(p.id) && p !== c.puzzle) || null;
   }
 
   // A spoiler-free line to share: the puzzle, misses as red squares, the solve as green

@@ -233,7 +233,8 @@ export function buildPuzzles(source) {
   const puzzles = source.puzzles.map(p => {
     if (seen.has(p.id)) throw new Error(`two puzzles are called ${p.id}`);
     seen.add(p.id);
-    if (!source.collections.some(c => c.id === p.collection)) throw new Error(`${p.id}: no collection "${p.collection}"`);
+    // "daily": the daily puzzles' own list, not shown among the collections
+    if (p.collection !== 'daily' && !source.collections.some(c => c.id === p.collection)) throw new Error(`${p.id}: no collection "${p.collection}"`);
     const r = prove(p);
     if (r.problems.length) throw new Error(`${p.id}: ${r.problems.join('; ')}`);
     return {

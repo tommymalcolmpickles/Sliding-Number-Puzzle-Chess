@@ -82,7 +82,7 @@ export const TABLE_FILES = { q: 'kqk.bin', r: 'krk.bin', p: 'kpk.bin' };
 
 /** Hands a table's bytes (unzipped) to the engine. */
 export function setTable(piece, bytes) { tables[piece] = bytes; }
-export const haveTables = () => !!(tables.q && tables.r && tables.p);
+export const haveTable = piece => !!tables[piece];
 
 /**
  * The exact score of a position with only two kings and a queen, a rook or a pawn, for the side to

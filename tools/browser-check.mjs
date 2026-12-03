@@ -27,18 +27,25 @@ for (let i = 0; i < 50 && !target; i++) {
 if (!target) { console.error('could not reach Chrome'); proc.kill(); process.exit(1); }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener('open', r));
-let id = 0; const pend = new Map(); const errors = [];
+let id = 0; const pend = new Map(); const errors = [], requested = [];
 ws.addEventListener('message', e => {
   const m = JSON.parse(e.data);
   if (pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
   if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
   if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' '));
+  if (m.method === 'Network.requestWillBeSent') requested.push(m.params.request.url);
+  // A Web Worker reports its own requests: listen to each one as it starts
+  if (m.method === 'Target.attachedToTarget') {
+    ws.send(JSON.stringify({ id: ++id, sessionId: m.params.sessionId, method: 'Network.enable', params: {} }));
+    ws.send(JSON.stringify({ id: ++id, sessionId: m.params.sessionId, method: 'Runtime.runIfWaitingForDebugger', params: {} }));
+  }
   if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text + ' ' + (m.params.entry.url || ''));
 });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
 
-await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Network.enable');
+await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
 await send('Page.navigate', { url });
 await sleep(1500);
 
@@ -154,19 +161,25 @@ for (let turn = 0; turn < 4; turn++) {
   }
 }
 report.computer.actions = await evaluate(`game.match.actions.length`);
-// Strong's endgame tables, fetched by the worker: a king and queen position with mate 17
-// moves away, too deep for any search here, so a mate score can only come from the table
-report.endgameTable = await evaluate(`(async () => {
+// Strong's endgame tables, fetched by the worker when they could matter: a king and queen
+// position with mate 17 moves away, then a king and pawn one with mate 33 away, both too
+// deep for any search here, so a mate score can only come from a table
+await evaluate(`(async () => {
   const { fromFEN } = await import('./js/rules/fen.js');
-  const w = new Worker('js/bot/worker.js', { type: 'module' });
-  const answer = new Promise(resolve => { w.onmessage = e => resolve(e.data); });
-  w.postMessage({ id: 1, position: fromFEN('**6/**6/8/4k3/8/8/8/K2Q4 w - - - - 0 1'), level: 'strong', rulesId: 'full-ko', history: [] });
-  const r = await answer;
-  w.terminate();
-  return r.score > 99000 ? 'mate in ' + Math.ceil((100000 - r.score) / 2) + ' moves, from the table' : 'no table (score ' + r.score + ')';
+  window.__worker = new Worker('js/bot/worker.js', { type: 'module' });
+  window.__ask = (id, fen) => new Promise(resolve => {
+    __worker.onmessage = e => { const r = e.data; resolve(r.score > 99000 ? 'mate in ' + Math.ceil((100000 - r.score) / 2) + ' moves, from the table' : 'no table (score ' + r.score + ')'); };
+    __worker.postMessage({ id, position: fromFEN(fen), level: 'strong', rulesId: 'full-ko', history: [] });
+  });
+  return true;
 })()`);
-// The page has no favicon yet (planned), so the browser's automatic request for one fails.
-report.errors = errors.filter(e => !/favicon.ico/.test(e));
+const tablesFetched = () => requested.filter(u => u.endsWith('.bin')).map(u => u.split('/').pop());
+report.endgameTables = { queen: await evaluate(`__ask(1, '**6/**6/8/4k3/8/8/8/K2Q4 w - - - - 0 1')`) };
+report.endgameTables.fetchedForQueen = tablesFetched();
+report.endgameTables.pawn = await evaluate(`__ask(2, '**6/**6/8/4k3/8/8/4P3/4K3 w - - - - 0 1')`);
+report.endgameTables.fetchedAfterPawn = tablesFetched();
+await evaluate(`__worker.terminate(); true`);
+report.errors = errors;
 console.log(JSON.stringify(report, null, 2));
 ws.close(); proc.kill();
 await sleep(500);

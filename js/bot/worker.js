@@ -2,14 +2,16 @@
 // It receives a position and a level, and posts back the action it chose.
 //
 // The Strong level's data is fetched only when it could matter: the opening book (small)
-// at its first move, the endgame tables once few pieces are left. If either can't be
-// fetched, it simply searches.
+// at its first move, the queen and rook tables (0.7 MB) once seven or fewer pieces are left,
+// the pawn table (4.3 MB) only once a pawn ending is close (five or fewer, with a pawn). If
+// any can't be fetched, it simply searches.
 import { chooseAction, LEVELS, setBook, haveBook } from './engine.js';
-import { setTable, haveTables, TABLE_FILES } from './endgames.js';
+import { setTable, haveTable, TABLE_FILES } from './endgames.js';
 import { RULESETS } from '../rules/record.js';
 
-const TABLES_FROM = 7; // pieces on the board, kings included
-let loading = null, bookLoading = null;
+const TABLES_FROM = 7, PAWN_TABLE_FROM = 5; // pieces on the board, kings included
+const loading = {};
+let bookLoading = null;
 
 function loadBook() {
   if (!bookLoading) {
@@ -30,19 +32,28 @@ async function fetchTable(file) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-function loadTables() {
-  if (!loading) {
-    loading = Promise.all(Object.entries(TABLE_FILES).map(async ([piece, file]) => setTable(piece, await fetchTable(file))))
-      .catch(() => { loading = null; }); // try again later
+function loadTable(piece) {
+  if (!loading[piece]) {
+    loading[piece] = fetchTable(TABLE_FILES[piece]).then(bytes => setTable(piece, bytes))
+      .catch(() => { loading[piece] = null; }); // try again later
   }
-  return loading;
+  return loading[piece];
+}
+
+// The tables this position could reach: none with many pieces left
+function tablesFor(position) {
+  const pieces = position.squares.filter(Boolean);
+  if (pieces.length > TABLES_FROM) return [];
+  const wanted = ['q', 'r'];
+  if (pieces.length <= PAWN_TABLE_FROM && pieces.some(p => p.t === 'p')) wanted.push('p');
+  return wanted.filter(piece => !haveTable(piece));
 }
 
 self.onmessage = async (event) => {
   const { id, position, level, rulesId, history } = event.data;
   const L = LEVELS[level];
   if (L && L.book && !haveBook() && position.fullmove <= 8) await loadBook();
-  if (L && L.tables && !haveTables() && position.squares.filter(Boolean).length <= TABLES_FROM) await loadTables();
+  if (L && L.tables) await Promise.all(tablesFor(position).map(loadTable));
   const result = chooseAction(position, { level, rules: RULESETS[rulesId], history, now: () => performance.now() });
   self.postMessage({ id, action: result && result.action, score: result ? result.score : 0, depth: result ? result.depth : 0 });
 };

@@ -311,6 +311,29 @@ test('the daily puzzle is the same for everyone on a day, numbered from the firs
   assert.equal(p.resultText(), `Sliding Number Puzzle Chess · Daily puzzle #3\n${puzzle.title}\n🟥🟥🟩\nhttps://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/#daily`);
 });
 
+test('daily puzzles of their own are played in order, and stay out of the collections', () => {
+  // The shipped daily list starts on day 1 with its first puzzle
+  const shipped = built.puzzles.filter(p => p.collection === 'daily');
+  assert.ok(shipped.length >= 30);
+  assert.equal(puzzlePage({ ...built, daily: { from: '2026-12-01' } }).puzzles.dailyPuzzle(new Date(2026, 11, 1)).puzzle.id, shipped[0].id);
+  // Three collection puzzles as the whole daily list
+  const ids = built.puzzles.filter(p => p.collection !== 'daily').slice(0, 3).map(p => p.id);
+  const data = { ...built, daily: { from: '2026-12-01' }, puzzles: built.puzzles.filter(p => p.collection !== 'daily').map(p => (ids.includes(p.id) ? { ...p, collection: 'daily' } : p)) };
+  const p = puzzlePage(data).puzzles;
+  assert.deepEqual([1, 2, 3, 4].map(d => p.dailyPuzzle(new Date(2026, 11, d)).puzzle.id), [...ids, ids[0]], 'in order, then round again');
+  // Adding another at the end changes no past day
+  const more = { ...data, puzzles: [...data.puzzles, { ...built.puzzles[5], id: 'extra', collection: 'daily' }] };
+  assert.deepEqual([1, 2, 3, 4].map(d => puzzlePage(more).puzzles.dailyPuzzle(new Date(2026, 11, d)).puzzle.id), [...ids, 'extra']);
+  // Not listed among the collections, nor offered as the next puzzle
+  p.showHome();
+  assert.ok(!cardButtons(p.game).some(l => /daily/i.test(l) && !/Daily puzzle/.test(l)));
+  p.start(data.puzzles.find(x => x.collection !== 'daily'));
+  const listed = new Set(data.collections.map(c => c.id));
+  for (let i = 0; i < 40; i++) { const next = p.nextPuzzle(); if (!next) break; assert.ok(listed.has(next.collection)); p.current.puzzle = next; }
+  // The builder accepts the daily list
+  assert.equal(buildPuzzles({ collections: source.collections, daily: source.daily, puzzles: [{ ...source.puzzles[0], collection: 'daily' }] }).puzzles[0].collection, 'daily');
+});
+
 test('Puzzles is offered on the New game card and in the menu', () => {
   const game = startPage({ gap: 'e3' });
   game.showMenu();

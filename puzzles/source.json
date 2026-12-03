@@ -299,6 +299,246 @@
    "mirror": true,
    "goal": "mate 2",
    "note": "Pushing the bottom row carries White's king from b1 to d1, right in front of yours. Whatever White does, Qd2 is mate, with your king guarding the queen."
+  },
+  {
+   "id": "lowered-in",
+   "collection": "daily",
+   "title": "Lowered in",
+   "fen": "7k/8/4R1**/6**/6K1/8/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the g7 block down lowers Black's king from h8 to h6, onto your rook's rank. Your king guards g5 and h5, and g7 and h7 are now the gap."
+  },
+  {
+   "id": "five-moves-in",
+   "collection": "daily",
+   "title": "Five moves in",
+   "fen": "rn1qkb1r/pppbpppp/3p3n/3P4/4**2/2N1**1N/PPP1PPPP/R1BQKB1R w KQkq - - - 3 5",
+   "goal": "mate 1",
+   "note": "From a real game, five moves in. Pushing the e-file blocks up carries Black's king from e8 to e6, right beside your d5 pawn, which checks it. Its own bishop and pawns, carried along, box it in."
+  },
+  {
+   "id": "corner-lift",
+   "collection": "daily",
+   "title": "Corner lift",
+   "fen": "k7/3Q4/8/2K5/8/8/**6/**6 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Sliding the corner block down two places carries Black's king from a8 to a6. After Ka5, your queen mates on b5."
+  },
+  {
+   "id": "pulled-in",
+   "collection": "daily",
+   "title": "Pulled in",
+   "fen": "5R2/6p1/4**2/2K1**k1/8/4R3/8/8 w - - - - 0 1",
+   "goal": "mate 1",
+   "note": "Sliding the g5 block left pulls Black's king from g5 to e5, onto your e3 rook's file. Your other rook and your king cover the rest."
+  },
+  {
+   "id": "out-of-reach",
+   "collection": "daily",
+   "title": "Out of reach",
+   "fen": "8/7k/8/8/**6/**3n2/5q1P/7K w - - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black threatens mate in one. Pushing the row of blocks left carries Black's knight from f3 to d3, away from the mate it was helping."
+  },
+  {
+   "id": "double-step-queen",
+   "collection": "daily",
+   "title": "Two steps, one queen",
+   "fen": "8/8/7P/3P3k/**4p1/**2KQ2/8/8 w - - h6 - 0 1",
+   "goal": "mate 2",
+   "note": "Your h-pawn has never moved, so it may still step two squares, even from h6: it lands on h8 as a queen, with check. After Kg5, the other queen mates on f6."
+  },
+  {
+   "id": "the-whole-file",
+   "collection": "daily",
+   "title": "The whole file",
+   "fen": "5Q2/4R3/1p2**r1/2p1**2/5k1P/2P5/P4P2/3q1K2 w - - - - 9 50",
+   "goal": "mate 1",
+   "note": "From a real game. Pushing the e-file blocks up two places carries Black's king from f4 to f6, and your own king and pawn up with it. Black's king lands in your queen and rook's net."
+  },
+  {
+   "id": "round-the-corner",
+   "collection": "daily",
+   "title": "Round the corner",
+   "fen": "8/8/4K3/8/2Q5/N7/1p4**/k5** w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "The push carries Black's king from a1 to c1 with check, and its pawn from b2 to d2. After Kd1, your queen mates on f1."
+  },
+  {
+   "id": "passing-mate",
+   "collection": "daily",
+   "title": "Mate in passing",
+   "fen": "2Q5/k2N4/8/1pP2K2/8/5p2/4**2/4**2 w - b6 - - 0 1",
+   "goal": "mate 1",
+   "note": "Black's pawn has just stepped two squares to b5. Take it en passant: cxb6 opens the line and checks, and there is nowhere left to go."
+  },
+  {
+   "id": "pushed-sideways",
+   "collection": "daily",
+   "title": "Pushed sideways",
+   "fen": "1r**1kn1/pp**p3/4Prp1/P1NQ3p/8/8/P5PP/R3B1KR w - - - - 0 31",
+   "goal": "mate 2",
+   "note": "From a real game. Sliding the e7 block left carries Black's king from f8 to d8 with check, and its e7 pawn to c7. After Kc8, your queen mates on d7."
+  },
+  {
+   "id": "shepherd",
+   "collection": "daily",
+   "title": "Shepherd",
+   "fen": "1k**4/2**3K/2BQ4/8/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Sliding the a7 block right carries Black's king from b8 to d8, onto your queen's file. It steps back to c8, and Qd7 is mate."
+  },
+  {
+   "id": "going-up",
+   "collection": "daily",
+   "title": "Going up",
+   "fen": "5k**/6**/5P1P/1K2R3/8/4p3/3p4/8 w E5 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Sliding the g5 block up lifts your h-pawn from h6 to h8, where it becomes a queen with check. After Kf7, the rook mates on e7."
+  },
+  {
+   "id": "last-word",
+   "collection": "daily",
+   "title": "Last word",
+   "fen": "6p1/8/8/8/8/Pk6/4**2/1K2**1q b - - - @e3e1 1 63",
+   "goal": "mate 1",
+   "note": "From a real game, as Black. Sliding the g1 block left carries your queen from h1 to f1, onto White's king's rank."
+  },
+  {
+   "id": "wait-for-it",
+   "collection": "daily",
+   "title": "Wait for it",
+   "fen": "1k6/1P2N3/1K**4/2**4/8/8/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "No check is needed, only time. Slide an empty block: Black has nothing better than to slide one too, and then the knight mates from c6."
+  },
+  {
+   "id": "take-it-then",
+   "collection": "daily",
+   "title": "Take it, then",
+   "fen": "2**4/Pk**K3/2R4P/8/8/8/8/8 w - - a7 - 0 1",
+   "goal": "mate 2",
+   "note": "Promote on a8 with check. Black must take the new queen, and then sliding the a7 block right carries its king from a8 to c8, in front of your rook."
+  },
+  {
+   "id": "into-the-open",
+   "collection": "daily",
+   "title": "Into the open",
+   "fen": "Q1**3k/2**2r1/3p2B1/4n3/4P3/7P/4P1K1/8 w - - - - 0 55",
+   "goal": "mate 2",
+   "note": "From a real game. Pushing the g7 block left two places carries Black's king from h8 to f8 and its rook from g7 to e7, with check from your queen. The rook blocks on e8, and the queen takes it: mate."
+  },
+  {
+   "id": "check-then-carry",
+   "collection": "daily",
+   "title": "Check, then carry",
+   "fen": "k5**/1p4**/NK2R3/1Pp5/8/8/8/8 w E6 c6 - - 0 1",
+   "goal": "mate 2",
+   "note": "Re8+ first. Black's best defence slides your rook away to g8; then sliding the a7 block right carries its king from a8 to c8, where your pieces wait."
+  },
+  {
+   "id": "lift-off",
+   "collection": "daily",
+   "title": "Lift off",
+   "fen": "8/8/6**/6**/8/6k1/3q4/6K1 w - - - - 0 1",
+   "goal": "survive 1",
+   "note": "Black threatens mate. Sliding the g3 block up carries Black's own king from g3 to g5, far from yours, and the threat is gone."
+  },
+  {
+   "id": "sent-back-down",
+   "collection": "daily",
+   "title": "Sent back down",
+   "fen": "3k4/1Q6/5P2/8/5K2/8/4**2/4**2 w - - f6 - 0 1",
+   "goal": "mate 2",
+   "note": "The f-pawn has never moved, so f8=Q comes with check. Black's best is to slide your new queen back down to f6 (with your king); it still mates from d6."
+  },
+  {
+   "id": "the-board-discovers",
+   "collection": "daily",
+   "title": "The board discovers",
+   "fen": "3k1b1r/4p1pp/3p1n2/3P4/p1P1**qP/Q3**2/3PK2P/2R1B2R b - - h4 @g3e3 3 26",
+   "goal": "mate 2",
+   "note": "From a real game, as Black. Pushing the e-file blocks down carries your knight from f6 to f4, with check, and your bishop and pawn along. After Ke3, the queen mates on e2."
+  },
+  {
+   "id": "queen-and-drop",
+   "collection": "daily",
+   "title": "Queen and drop",
+   "fen": "8/1K5P/7k/6pP/8/3p4/1p4**/6** w - g6 - - 0 1",
+   "goal": "mate 2",
+   "note": "h8=Q comes with check. Black slides the g5 column down, carrying its king to h4; sliding the g7 block down carries your new queen to h6, and that is mate."
+  },
+  {
+   "id": "early-exit",
+   "collection": "daily",
+   "title": "Early exit",
+   "fen": "r1bqkbnr/ppp1p2p/2np**2/4**2/4PpB1/P1NP4/1PP2PPP/R2QK1NR w KQkq - - - 0 10",
+   "goal": "mate 1",
+   "note": "From a real game, ten moves in. Sliding the e7 block down carries Black's king from e8 to e6, with its bishop and pawn, into your bishop's line."
+  },
+  {
+   "id": "corner-carry",
+   "collection": "daily",
+   "title": "Corner carry",
+   "fen": "8/1K3R2/4P3/8/8/1Q6/**3B2/**k5 w F7 - - - 0 1",
+   "goal": "mate 2",
+   "note": "Pushing the bottom row left carries Black's king from c1 to a1 (and your bishop from f2 to d2). Black's best is a slide on the g-file, and the rook mates on f1."
+  },
+  {
+   "id": "from-the-sixth",
+   "collection": "daily",
+   "title": "From the sixth",
+   "fen": "k7/8/2PN**2/4**2/8/1p6/1p6/4K3 w - - c6 - 0 1",
+   "goal": "mate 2",
+   "note": "The c-pawn has never moved, so it can step two squares, from c6 straight to c8: a queen, with check. After Ka7, Qb7 is mate."
+  },
+  {
+   "id": "lift-and-rook",
+   "collection": "daily",
+   "title": "Lift and rook",
+   "fen": "2**4/2**4/3P4/8/4k1K1/2R1p3/8/8 w - - d6 - 0 1",
+   "goal": "mate 2",
+   "note": "Sliding the c3 block up two places lifts your d-pawn to d8 as a queen, and carries your rook to c5. After Black's reply, Qd5 is mate."
+  },
+  {
+   "id": "the-long-push",
+   "collection": "daily",
+   "title": "The long push",
+   "fen": "r3kb1r/ppp2p1p/6p1/4n1P1/PP3q2/1N3P2/R3**QP/3K**1R b kq - a4b4 - 1 25",
+   "goal": "mate 2",
+   "note": "From a real game, as Black. The push carries six pieces at once: your knight lands on e3 and your queen on f2 with check. After Kc1, Qe1 is mate."
+  },
+  {
+   "id": "the-rook-waits",
+   "collection": "daily",
+   "title": "The rook waits",
+   "fen": "8/kp2K3/**1Q4/**6/4R3/8/8/8 w E4 - - - 0 1",
+   "goal": "mate 2",
+   "note": "A quiet move: Ra4. After Ka8, sliding the a7 block down carries Black's king from a8 to a6, onto the rook's file."
+  },
+  {
+   "id": "empty-move",
+   "collection": "daily",
+   "title": "Empty move",
+   "fen": "8/6pk/8/K7/**qp2p1/**4P1/5P2/1r6 b - - f2 @a5a3 3 67",
+   "goal": "mate 2",
+   "note": "From a real game, as Black. Pushing the a-file block carries your rook from b1 to b3. White's best is to slide an empty block, and Qb5 is mate."
+  },
+  {
+   "id": "out-of-the-corner",
+   "collection": "daily",
+   "title": "Out of the corner",
+   "fen": "4b3/7k/5K2/1P6/5Q**/6**/8/8 w - - - - 0 1",
+   "goal": "mate 2",
+   "note": "Pushing the g-file blocks down two places carries Black's king from h7 to h5. The bishop takes on b5, but Qg5 is mate."
+  },
+  {
+   "id": "back-rank-slide",
+   "collection": "daily",
+   "title": "Back-rank slide",
+   "fen": "k7/1p6/2N5/P7/4**2/4**2/8/3K3R w K - - - 0 1",
+   "goal": "mate 2",
+   "note": "Rh8+ first. Black's best is to slide an empty block, and then sliding the g7 block left carries your rook from h8 to f8: mate."
   }
  ]
 }
