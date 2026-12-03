@@ -2,6 +2,13 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.8.1 (2026-12-02)
+
+- **Fixed: the computer stopped answering after its first move** ("… is thinking" for ever).
+- **The computer takes its time like a person:** each reply comes 1 to 4 seconds after its turn starts, at every level.
+- **It stops thinking once its choice is settled,** so it doesn't spend your device's power on a decided move. Strong now thinks for at most 4 seconds instead of 5, and plays better in that time: a search cut short by the clock now counts, instead of being thrown away.
+- **A quieter status line:** plain text with no box, so the board has more room.
+
 ## 1.8.0 (2026-12-02)
 
 - **Play vs computer.** Four levels: Novice forgets that you can slide, Casual misses your long pushes, Club sees everything and answers quickly, and Strong thinks for up to 5 seconds. Choose White, Black or random; playing Black turns the board round.

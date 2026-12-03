@@ -11,6 +11,9 @@ import { storage } from './Storage.js';
 
 const RESIGN_BELOW = -1500; // centipawns, three of its turns running
 const ACCEPT_DRAW_BELOW = -200;
+// Human pacing: each reply waits a random 1 to 4 seconds from the start of its turn; a search
+// that takes longer is played as soon as it is done (no level searches longer than 4 s)
+const PACE = [1000, 4000];
 
 export default class Bot {
   constructor(game) {
@@ -22,7 +25,9 @@ export default class Bot {
     this.job = 0;          // so a reply to an old question is ignored
     this.worker = null;
     this.ms = null;        // a time limit for tests; null: the level's own
-    this.sync = false;     // think in the page, at once (tests)
+    this.sync = false;     // think in the page, at once, with no pacing (tests)
+    this.timer = null;     // the pacing wait before a reply
+    this.pace = PACE;      // [shortest, longest] pause before a reply, in ms
   }
 
   get active() { return !!this.opponent; }
@@ -42,8 +47,7 @@ export default class Bot {
   /** Back to two players on one device. */
   stop() {
     this.opponent = null;
-    this.thinking = false;
-    this.job++;
+    this.cancel();
     storage.remove('bot');
   }
 
@@ -54,6 +58,14 @@ export default class Bot {
   }
 
   // ---------- Thinking ----------
+
+  /** Forgets the turn being thought about (a new game, a replay, leaving). */
+  cancel() {
+    this.job++;
+    this.thinking = false;
+    clearTimeout(this.timer);
+    this.timer = null;
+  }
 
   /** Called whenever the position may have changed: if it's the computer's turn, it thinks. */
   wake() {
@@ -68,19 +80,38 @@ export default class Bot {
     history.push(hash(pos));
     for (const a of match.actions) { pos = apply(pos, a, match.rules); history.push(hash(pos)); }
     const ask = { id, position: match.position, level: this.opponent.level, rulesId: match.rules.id, history };
-    const answer = r => { if (id === this.job) this.play(r); };
-    if (!this.sync && typeof Worker === 'function') {
+    const begun = Date.now(), pace = this.pace[0] + Math.random() * (this.pace[1] - this.pace[0]);
+    this.asked = ask;
+    this.answer = r => {
+      if (r.id !== this.job) return; // an answer to a turn since taken back or left
+      if (this.sync) { this.play(r); return; }
+      this.timer = setTimeout(() => { this.timer = null; if (r.id === this.job) this.play(r); }, Math.max(0, begun + pace - Date.now()));
+    };
+    if (!this.sync && typeof Worker === 'function' && this.worker !== false) {
       try {
         if (!this.worker) {
           this.worker = new Worker(new URL('./bot/worker.js', import.meta.url), { type: 'module' });
-          this.worker.onmessage = e => answer(e.data);
+          // Every answer goes to the current turn's handler (a worker lives for many turns)
+          this.worker.onmessage = e => this.answer(e.data);
+          // A worker that fails: think in the page from now on
+          this.worker.onerror = () => { this.worker = false; if (this.thinking) this.thinkHere(this.asked); };
         }
         this.worker.postMessage(ask);
         return;
-      } catch { this.worker = null; }
+      } catch { this.worker = false; }
     }
+    this.thinkHere(ask);
+  }
+
+  // The same engine in the page (the tests, or where workers fail)
+  thinkHere(ask) {
+    const match = this.game.match;
     const level = this.ms ? { ...LEVELS[ask.level], ms: this.ms } : ask.level;
-    const think = () => { const r = chooseAction(ask.position, { level, rules: match.rules, history }); answer({ action: r && r.action, score: r ? r.score : 0 }); };
+    const think = () => {
+      if (ask.id !== this.job) return;
+      const r = chooseAction(ask.position, { level, rules: match.rules, history: ask.history });
+      this.answer({ id: ask.id, action: r && r.action, score: r ? r.score : 0 });
+    };
     if (this.sync) think(); else setTimeout(think, 30);
   }
 

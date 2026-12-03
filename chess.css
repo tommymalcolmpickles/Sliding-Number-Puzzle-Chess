@@ -29,7 +29,7 @@
   --moves-width: 300px;
   /* The screen's height, without the browser's own bars where it can tell */
   --vh: 100vh;
-  --chrome: 244px;
+  --chrome: 222px;
   --board: min(calc(100vw - 12px), calc(var(--vh) - var(--chrome)), 1100px);
 }
 @supports (height: 1svh) {
@@ -142,24 +142,20 @@ body { min-height: 100vh; }
 .captured .piece-icon.new-kind { margin-left: 8px; }
 .captured .piece-icon:first-child { margin-left: 0; }
 
-/* ===== The status line ===== */
+/* ===== The status line: a quiet line of text, no box, so the board keeps the room ===== */
 .status-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  margin-top: 4px;
-  padding: 5px 6px 5px 12px;
-  background: var(--status-bg);
-  border: 1px solid var(--uiBorder);
-  border-radius: 10px;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 2px;
 }
 /* A disc in the colour of the player to move (or of the winner) */
-.status-chip { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid transparent; }
+.status-chip { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid transparent; }
 .status-chip.chip-w { background: #f4f4f1; border-color: #f4f4f1; }
 .status-chip.chip-b { background: #000; border-color: #8a93a3; }
 .status-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.status { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.status { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ui-secondary); }
 .status.in-check { color: #ff8a80; }
 .status.in-check::before {
   content: "";
@@ -174,9 +170,9 @@ body { min-height: 100vh; }
 }
 .status.nudge { display: inline-block; animation: nudge .5s ease 2; }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-.progress-line { font-size: 13px; color: var(--ui-secondary); }
+.progress-line { font-size: 12.5px; color: var(--muted); }
 .progress-line:empty { display: none; }
-.status-bar .btn { flex: none; min-height: 34px; padding: 4px 10px; font-size: 14px; }
+.status-bar .btn { flex: none; min-height: 28px; padding: 2px 10px; font-size: 13px; }
 
 /* ===== The toolbar: Move | Slide, Undo, New, Moves, Menu ===== */
 .toolbar { display: flex; align-items: stretch; gap: 6px; margin-top: 2px; container: toolbar / inline-size; }
@@ -370,7 +366,7 @@ body { min-height: 100vh; }
 
 /* ===== Wider screens: a larger title bar and toolbar ===== */
 @media (min-width: 600px) {
-  :root { --chrome: 262px; }
+  :root { --chrome: 240px; }
   .top-bar { padding: 10px 16px; }
   .top-bar h1 { font-size: 20px; }
   .top-btn { display: inline-flex; margin-left: auto; }

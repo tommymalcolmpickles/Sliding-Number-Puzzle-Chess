@@ -19,9 +19,20 @@ import { generate, apply, inCheck, kingSquare, slideOptions, blockOf, opponent, 
 export const LEVELS = {
   novice: { name: 'Novice', depth: 2, ms: 400, theirSlides: 'none', noise: 90 },
   casual: { name: 'Casual', depth: 3, ms: 700, theirSlides: 'single', noise: 40 },
-  club: { name: 'Club', depth: 64, ms: 1000, theirSlides: 'all', noise: 0 },
-  strong: { name: 'Strong', depth: 64, ms: 4500, theirSlides: 'all', noise: 0 },
+  club: { name: 'Club', depth: 64, ms: 1000, settle: 5, theirSlides: 'all', noise: 0 },
+  // Every level stops as soon as its choice is settled (see "Time"), but not before `settle`
+  // depths (a choice can look settled before a mate three moves deep comes into view);
+  // `ms` is its limit
+  strong: { name: 'Strong', depth: 64, ms: 4000, settle: 5, theirSlides: 'all', noise: 0 },
 };
+
+// How far ahead of every other action the best must be to count as obvious (centipawns)
+const CLEAR = 150;
+// A change of mind that gains less than this hardly matters: it still counts as settled
+const CLOSE = 15;
+// The scores swing a little between odd and even depths; a fall bigger than this (against the
+// depth two before) means trouble, and keeps it thinking
+const FALL = 50;
 
 // ---------- Evaluation ----------
 
@@ -98,12 +109,14 @@ const code = a => (a.type === 'move' ? `${a.from}-${a.to}${a.promo || ''}` : `@$
  *   level      a key of LEVELS, or a level object
  *   history    position hashes already played in the game (for repetition), optional
  *   now        a clock in ms (performance.now in the page, Date.now elsewhere)
+ *   ms         a time limit overriding the level's
  *   random     a source of randomness in [0, 1), for the weaker levels' variety
  * Returns { action, score, depth, nodes }, score in centipawns for the side to move.
  */
 export function chooseAction(pos, { level = 'club', rules = CANON, history = [], now = () => Date.now(), random = Math.random, ms } = {}) {
   const L = typeof level === 'string' ? LEVELS[level] : level;
   const me = pos.toMove;
+  // Time: never past the deadline, and no longer than it takes for the choice to settle
   const deadline = now() + (ms ?? L.ms);
   const table = new Map();
   const killers = [];
@@ -134,7 +147,7 @@ export function chooseAction(pos, { level = 'club', rules = CANON, history = [],
   // Captures only, until the position is quiet (all evasions when in check)
   const quiesce = (p, alpha, beta, ply) => {
     nodes++;
-    if ((nodes & 2047) === 0 && now() > deadline) stopped = true;
+    if ((nodes & 255) === 0 && now() > deadline) stopped = true;
     if (stopped) return 0;
     const check = inCheck(p, p.toMove);
     const all = actionsFor(p);
@@ -157,7 +170,7 @@ export function chooseAction(pos, { level = 'club', rules = CANON, history = [],
   const search = (p, depth, alpha, beta, ply) => {
     if (depth <= 0) return quiesce(p, alpha, beta, ply);
     nodes++;
-    if ((nodes & 2047) === 0 && now() > deadline) stopped = true;
+    if ((nodes & 255) === 0 && now() > deadline) stopped = true;
     if (stopped) return 0;
     const h = hash(p);
     if (ply > 0 && seen.has(h)) return p.toMove === me ? -DRAW_CONTEMPT : DRAW_CONTEMPT; // a repetition
@@ -193,20 +206,30 @@ export function chooseAction(pos, { level = 'club', rules = CANON, history = [],
   if (!root.length) return null;
   let result = { action: root[0], score: 0, depth: 0, nodes: 0 };
   let scores = new Map(root.map(a => [code(a), 0]));
+  let stable = 0, lastBest = null;
+  const past = []; // the best score at each finished depth
   for (let depth = 1; depth <= L.depth; depth++) {
     const ordered = root.slice().sort((x, y) => scores.get(code(y)) - scores.get(code(x)));
     const found = new Map();
-    let alpha = -Infinity;
+    let alpha = -Infinity, second = -Infinity, bestA = null;
     seen.add(hash(pos));
-    for (const a of ordered) {
-      // With noise, every action is searched in full so the weaker levels can choose among them
-      const lo = L.noise ? -Infinity : alpha;
+    for (const [i, a] of ordered.entries()) {
+      // With noise, every action is searched in full so the weaker levels can choose among
+      // them. The others are searched just wide enough to learn whether any comes within
+      // CLEAR of the best (is the best obvious?)
+      const lo = L.noise ? -Infinity : i ? alpha - CLEAR : alpha;
       const v = -search(apply(pos, a, rules), depth - 1, -Infinity, -lo, 1);
       if (stopped) break;
       found.set(code(a), v);
-      if (v > alpha) alpha = v;
+      if (v > alpha) { second = alpha; alpha = v; bestA = a; } else if (v > second) second = v;
     }
-    if (stopped) break;
+    if (stopped) {
+      // Cut off partway: the actions searched so far were searched in full, best first, so
+      // the best of them is a better guess than the last full depth's (the weaker levels,
+      // which choose among all, keep the last full depth)
+      if (!L.noise && bestA) result = { action: bestA, score: alpha, depth, nodes };
+      break;
+    }
     scores = found;
     // The weaker levels pick among the near-best with some randomness: a human's variety
     // (Not once it sees a forced mate: then it plays it, as a person would)
@@ -216,7 +239,16 @@ export function chooseAction(pos, { level = 'club', rules = CANON, history = [],
       return v > b.v ? { a, v } : b;
     }, { a: null, v: -Infinity }).a : ordered.reduce((b, a) => (found.get(code(a)) > found.get(code(b)) ? a : b));
     result = { action: pick, score: found.get(code(pick)), depth, nodes };
-    if (Math.abs(alpha) > MATE - 1000) break; // a forced mate either way: no need to look further
+    // Settled, so stop: a forced mate either way; only one legal action; the best is obvious
+    // (CLEAR ahead of everything else); or it has held for three depths without its score
+    // falling
+    if (Math.abs(alpha) > MATE - 1000 || root.length === 1) break;
+    // The last depth's best is searched first, in full, so its score here is exact
+    stable = lastBest && found.get(lastBest) >= alpha - CLOSE ? stable + 1 : 0;
+    past[depth - 1] = alpha;
+    const falling = depth > 2 && alpha < past[depth - 3] - FALL;
+    lastBest = code(pick);
+    if (depth >= (L.settle || 0) && !falling && (alpha - second >= CLEAR || stable >= 2)) break;
   }
   result.nodes = nodes;
   return result;

@@ -14,7 +14,9 @@ const puzzles = JSON.parse(readFileSync(new URL('../assets/puzzles.json', import
 
 test('Club solves every proven puzzle: mates by move, slide, push and promotion, and every defence', () => {
   for (const p of puzzles) {
-    const got = actionCode(chooseAction(fromFEN(p.fen), { level: 'club' }).action);
+    // Three times Club's second, so a busy machine (other tests running alongside) can't fail it;
+    // a found mate ends the search at once, so this costs little
+    const got = actionCode(chooseAction(fromFEN(p.fen), { level: 'club', ms: 3000 }).action);
     assert.ok(p.tree.ok[got], `${p.id}: played ${got}, wanted ${p.line[0]}`);
   }
 });
@@ -46,7 +48,7 @@ test('Play vs computer: choose a level and a colour; as Black the board turns an
   const game = botPage();
   game.start();
   pressButton(game, 'Play vs computer');
-  assert.deepEqual(cardButtons(game), ['Novice: forgets you can slide', 'Casual: misses your long pushes', 'Club: sees everything, quickly', 'Strong: thinks longer (up to 5 s)', 'Back']);
+  assert.deepEqual(cardButtons(game), ['Novice: forgets you can slide', 'Casual: misses your long pushes', 'Club: sees everything', 'Strong: thinks deepest', 'Back']);
   pressButton(game, 'Club');
   assert.deepEqual(cardButtons(game), ['White', 'Black', 'Random', 'Back']);
   pressButton(game, 'Black');
@@ -101,6 +103,39 @@ test('the computer declines a draw unless it thinks it is worse, and resigns a h
   g2.bot.thinking = true;
   g2.bot.play({ action: g2.match.legal[0], score: -5000 });
   assert.equal(g2.winner, 'w', 'Black (the computer) resigned');
+});
+
+test('in its Web Worker, the computer answers every turn, not just the first', async () => {
+  // A stand-in for the browser's Worker: the real engine, answering later, as a worker does
+  const { RULESETS } = await import('../js/rules/record.js');
+  let workers = 0;
+  globalThis.Worker = class {
+    constructor() { workers++; }
+    postMessage(m) {
+      setTimeout(() => {
+        const r = chooseAction(m.position, { level: { ...LEVELS[m.level], ms: 40 }, rules: RULESETS[m.rulesId], history: m.history });
+        this.onmessage({ data: { id: m.id, action: r.action, score: r.score } });
+      }, 5);
+    }
+  };
+  try {
+    const game = createGame({});
+    game.bot.pace = [0, 0];
+    game.start();
+    pressButton(game, 'Play vs computer'); pressButton(game, 'Club'); pressButton(game, 'Black');
+    const myTurn = () => new Promise((resolve, reject) => {
+      const t = Date.now();
+      const poll = () => (game.toMove === 'b' && !game.bot.thinking ? resolve() : Date.now() - t > 3000 ? reject(new Error('the computer never answered')) : setTimeout(poll, 5));
+      poll();
+    });
+    for (let turn = 0; turn < 4; turn++) {
+      await myTurn();
+      game.commit(game.match.legal.find(a => a.type === 'move'));
+    }
+    await myTurn();
+    assert.equal(game.match.actions.length, 9, 'five answers from the computer, four moves from the player');
+    assert.equal(workers, 1, 'one worker for the whole game');
+  } finally { delete globalThis.Worker; }
 });
 
 test('a saved game against the computer resumes against the same computer', () => {

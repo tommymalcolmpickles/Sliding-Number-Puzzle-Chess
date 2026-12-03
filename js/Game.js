@@ -22,8 +22,8 @@ import { VERSION } from './Constants.js';
 const LEVEL_ABOUT = {
   novice: 'forgets you can slide',
   casual: 'misses your long pushes',
-  club: 'sees everything, quickly',
-  strong: 'thinks longer (up to 5 s)',
+  club: 'sees everything',
+  strong: 'thinks deepest',
 };
 
 // Where bug reports go
@@ -1027,7 +1027,7 @@ export default class Game {
     }
     this.dialogManager.closeCard(); // whatever was open belongs to the game being left
     this.puzzles.leave();
-    if (this.bot.active) { this.bot.opponent = null; this.bot.job++; this.bot.thinking = false; this.setFlipped(false); }
+    if (this.bot.active) { this.bot.opponent = null; this.bot.cancel(); this.setFlipped(false); }
     const positions = [match.start];
     for (const a of match.actions) positions.push(apply(positions[positions.length - 1], a, match.rules));
     this.match = match;

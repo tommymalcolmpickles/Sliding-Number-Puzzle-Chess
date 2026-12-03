@@ -208,9 +208,9 @@ Choose how strong it plays, then your colour (White, Black or random). If you pl
 - **Novice** forgets that you can slide. It's easy to surprise.
 - **Casual** sees your slides, but not your long pushes.
 - **Club** sees everything and answers quickly.
-- **Strong** thinks for up to 5 seconds and plays its best.
+- **Strong** thinks deepest (up to 4 seconds) and plays its best.
 
-While it thinks, the status line says so. With takebacks on in Settings, **Undo** takes back your move and its reply. Offer a draw from the Menu: it accepts only if it thinks it's worse. When it judges its game hopeless, it resigns.
+It takes 1 to 4 seconds over each move, like a person would, and the status line says when it's thinking. With takebacks on in Settings, **Undo** takes back your move and its reply. Offer a draw from the Menu: it accepts only if it thinks it's worse. When it judges its game hopeless, it resigns.
 
 ### The screen
 

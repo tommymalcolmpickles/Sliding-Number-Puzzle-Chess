@@ -131,6 +131,29 @@ report.endCard = await evaluate(`__card()`);
 const link = await evaluate(`game.gameLink()`);
 await send('Page.navigate', { url: link }); await sleep(1500); await evaluate(HELPERS);
 report.replay = await evaluate(`__text('replayStatus')`);
+
+// Against the computer, thinking in its Web Worker: it must answer every turn (not just the
+// first), each after a human pause of 1 to 4 seconds
+await send('Page.navigate', { url }); await sleep(1500); await evaluate(HELPERS);
+await evaluate(`game.showNewGameCard(); __press('Play vs computer'); __press('Club'); __press('Black'); true`);
+const waitForMe = async () => {
+  const t = Date.now();
+  while (Date.now() - t < 9000) {
+    if (await evaluate(`game.toMove === 'b' && !game.bot.thinking && !game.isLocked()`)) return Date.now() - t;
+    await sleep(100);
+  }
+  return null;
+};
+report.computer = { flipped: await evaluate(`game.renderer.flipped`), replies: [] };
+await sleep(1600); // the gap reveal
+for (let turn = 0; turn < 4; turn++) {
+  report.computer.replies.push(await waitForMe());
+  if (turn < 3) {
+    report.computer.thinking = await evaluate(`game.commit(game.match.legal.find(a => a.type === 'move')); __text('status')`);
+    await sleep(50);
+  }
+}
+report.computer.actions = await evaluate(`game.match.actions.length`);
 // The page has no favicon yet (planned), so the browser's automatic request for one fails.
 report.errors = errors.filter(e => !/favicon.ico/.test(e));
 console.log(JSON.stringify(report, null, 2));
