@@ -303,7 +303,16 @@ export class Board {
           allSafe = !this.attacked(this.king[me], me ^ 1);
           this.unmake();
         }
-        if (allSafe) for (let k = 0; k < combos; k++) out.push(pack(origin, gap, SLIDE, k));
+        if (!allSafe) continue;
+        // The slider chooses for its own pawns; for the opponent's, the search takes it that
+        // the opponent chooses a queen (the rules core lists every choice, as if the slider
+        // chose them all, but in the game the owner is asked)
+        const owners = this._promoColours;
+        for (let k = 0; k < combos; k++) {
+          let ok = true;
+          for (let i = 0; i < promoting && ok; i++) if (owners[i] !== me && ((k >> (2 * i)) & 3) !== 0) ok = false;
+          if (ok) out.push(pack(origin, gap, SLIDE, k));
+        }
       }
     }
   }
@@ -455,9 +464,11 @@ export class Board {
       for (let i = 0; i < 4; i++) { dest[t[i]] = S[f[i]]; dest[f[i]] = 0; }
       if (b === origin) break;
     }
-    let n = 0;
-    for (let c = 0; c < 8; c++) { if (dest[c] === P) n++; if (dest[56 + c] === (8 | P)) n++; }
-    return n;
+    // Also noted: each promoted pawn's colour, in the order of promotable()
+    const colours = this._promoColours || (this._promoColours = []);
+    colours.length = 0;
+    for (let c = 0; c < 8; c++) { if (dest[c] === P) colours.push(WHITE); if (dest[56 + c] === (8 | P)) colours.push(BLACK); }
+    return colours.length;
   }
 }
 

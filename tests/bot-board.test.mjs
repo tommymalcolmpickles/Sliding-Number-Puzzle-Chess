@@ -1,10 +1,12 @@
 // The bot's fast board (js/bot/board.js) must agree with the rules core (js/rules/core.js)
 // on every action, in every position: the same legal actions, the same position after each,
-// and make/unmake that leaves no trace.
+// and make/unmake that leaves no trace. One difference by design: when a slide promotes the
+// opponent's pawn, the rules core lists every choice of piece, but the owner chooses, and the
+// fast board lists only the queen (what the owner is taken to choose).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { startPosition, generate, apply, actionCode, perft, CANON, LINE_KO, EXACT_KO, NO_KO } from '../js/rules/core.js';
+import { startPosition, generate as coreGenerate, apply, actionCode, perft, pawnsToPromote, previewBeforePromotion, CANON, LINE_KO, EXACT_KO, NO_KO } from '../js/rules/core.js';
 import { fromFEN } from '../js/rules/fen.js';
 import { Board, keyOf, codeOf } from '../js/bot/board.js';
 
@@ -12,6 +14,15 @@ const puzzles = JSON.parse(readFileSync(new URL('../assets/puzzles.json', import
 
 // A seeded random source, so a failure can be replayed
 function seeded(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+
+// The rules core's legal actions, with the opponent's promoted pawns all queens
+function generate(pos, rules) {
+  return coreGenerate(pos, rules).filter(a => {
+    if (a.type !== 'slide' || !a.promos) return true;
+    const after = previewBeforePromotion(pos, a).squares;
+    return pawnsToPromote(after).every((sq, i) => after[sq].c === pos.toMove || a.promos[i] === 'q');
+  });
+}
 
 function compare(pos, rules, where) {
   const board = new Board(rules).load(pos);

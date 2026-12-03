@@ -5,6 +5,7 @@ What changed in each version of [Sliding Number Puzzle Chess](https://tommymalco
 ## 1.9.1 (2026-12-03)
 
 - **Strong knows king and pawn against king:** solved exactly under this game's rules, slides, double steps and promoting slides included. It queens and mates by the shortest way, and knows when the pawn can't be stopped (or can't win).
+- **Fixed: the computer misjudged sliding your pawn to its last rank.** It thought it chose the new piece for you (so it might hand you a "knight"); you choose, so it now expects a queen.
 - **Tidier replay buttons on a narrow phone:** the step buttons keep one row, and Play from here and New game share the next.
 
 ## 1.9.0 (2026-12-03)
