@@ -7,7 +7,7 @@
 //
 //   node tools/convert-sounds.mjs <path to chrome.exe> [path to the Kenney bundle]
 //
-// The sounds are by Kenney (kenney.nl), licensed CC0. Only these 12 files are shipped.
+// The sounds are by Kenney (kenney.nl), licensed CC0. Only these 13 files are shipped.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [chrome, bundleArg] = process.argv.slice(2);
 if (!chrome) { console.error('usage: node tools/convert-sounds.mjs <chrome path> [Kenney bundle path]'); process.exit(2); }
-const bundle = path.resolve(bundleArg || path.join(here, '..', '..', 'kenny.nl'));
+const bundle = path.resolve(bundleArg || path.join(here, '..', '..', 'kenney.nl'));
 const outDir = path.join(here, '..', 'assets', 'sounds');
 
 // output name, file in the bundle, leading silence to skip (ms, measured in the v1 audit)
@@ -34,6 +34,7 @@ export const SOUNDS = [
   ['prompt', 'Audio/Interface Sounds/Audio/question_002.ogg', 0],
   ['end', 'Audio/Music Jingles/Audio (Pizzicato)/jingles-pizzicato_14.ogg', 3],
   ['click', 'Audio/Interface Sounds/Audio/toggle_002.ogg', 0],
+  ['reveal', 'Audio/Interface Sounds/Audio/maximize_006.ogg', 0],
 ];
 
 function wav(pcm, rate) {

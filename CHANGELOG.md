@@ -2,6 +2,16 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.9.0 (2026-12-03)
+
+- **A faster computer.** It now thinks on a board of its own built for speed, about eight times faster, so Strong sees further in the same time. A test checks it against the game's rules, action for action. The other levels play much as before.
+- **Past games:** every finished game is kept in this browser (nothing is sent anywhere). Replay one from the Menu, or download them all as a text file of game records.
+- **A sound of its own for the starting gap:** a soft "appear" as the drawn block empties (it used to be the slide sound, though nothing slides).
+- **Play from here:** in a past game or a shared game link, step to any point and start a new game from there, two players or against the computer as either side.
+- **Better opening sense:** the computer now values centre pawns and developing its knights and bishops, rather than pushing any pawn.
+- **Strong knows its endings:** king and queen, or king and rook, against a lone king, solved exactly under this game's rules. It mates by the shortest way, and knows when a lone king can slide away from a rook for ever.
+- **Strong knows its openings:** a book of the first turns from both gap starts, each position studied far longer than a game allows. It varies its choice among the best.
+
 ## 1.8.1 (2026-12-02)
 
 - **Fixed: the computer stopped answering after its first move** ("… is thinking" for ever).

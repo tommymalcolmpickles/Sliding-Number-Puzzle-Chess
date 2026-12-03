@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createGame, pressButton, cardButtons, clickSquare, FakeStorage } from './helpers/fake-page.mjs';
 import { fromFEN } from '../js/rules/fen.js';
-import { actionCode, startPosition, generate } from '../js/rules/core.js';
-import { chooseAction, LEVELS } from '../js/bot/engine.js';
+import { actionCode, startPosition, generate, positionKey } from '../js/rules/core.js';
+import { chooseAction, LEVELS, setBook } from '../js/bot/engine.js';
 
 const puzzles = JSON.parse(readFileSync(new URL('../assets/puzzles.json', import.meta.url), 'utf8')).puzzles;
 
@@ -33,6 +33,24 @@ test('the engine always plays a legal action, and keeps to its time', () => {
   const r = chooseAction(pos, { level: { ...LEVELS.club, ms: 200 } });
   assert.ok(Date.now() - t < 1500);
   assert.ok(generate(pos).some(a => actionCode(a) === actionCode(r.action)));
+});
+
+test('Strong plays from its opening book at once, varying among the near-best; the other levels search', () => {
+  const pos = startPosition('e3');
+  setBook({ rules: 'full-ko', positions: { [positionKey(pos)]: [['g1h3', 12], ['b1c3', 5], ['h2h4', -40]] } });
+  try {
+    const seen = new Set();
+    for (const r of [0.1, 0.9]) {
+      const got = chooseAction(pos, { level: 'strong', random: () => r });
+      assert.equal(got.book, true);
+      seen.add(actionCode(got.action));
+    }
+    assert.deepEqual([...seen].sort(), ['b1c3', 'g1h3'], 'both near-best book actions, never the poor one');
+    assert.notEqual(chooseAction(pos, { level: { ...LEVELS.club, ms: 50 } }).book, true);
+    // A book for other rules is ignored
+    setBook({ rules: 'classic', positions: { [positionKey(pos)]: [['h2h4', 0]] } });
+    assert.notEqual(chooseAction(pos, { level: { ...LEVELS.strong, ms: 50 } }).book, true);
+  } finally { setBook(null); }
 });
 
 // ---------- Playing against it ----------

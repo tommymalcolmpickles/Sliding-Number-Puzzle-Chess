@@ -17,6 +17,9 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Match } from '../js/rules/match.js';
 import { chooseAction, LEVELS } from '../js/bot/engine.js';
+import { loadBotData } from './bot-data-node.mjs';
+
+loadBotData(); // Strong's opening book and endgame tables, as in the page
 
 function playGame({ white, black, gap, scale, seed }) {
   let s = seed | 0;

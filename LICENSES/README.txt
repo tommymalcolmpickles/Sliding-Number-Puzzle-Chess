@@ -21,6 +21,7 @@ The twelve files were converted from Kenney's originals by tools/convert-sounds.
   prompt.wav     Interface Sounds: question_002.ogg
   end.wav        Music Jingles (Pizzicato): jingles-pizzicato_14.ogg
   click.wav      Interface Sounds: toggle_002.ogg
+  reveal.wav     Interface Sounds: maximize_006.ogg
 
 CC0 asks for nothing. The credit is a courtesy. Kenney does not endorse this game.
 

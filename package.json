@@ -9,6 +9,8 @@
     "howto": "node tools/build-howto.mjs",
     "pieces": "node tools/build-pieces.mjs",
     "guide": "node tools/build-guide.mjs",
-    "puzzles": "node tools/puzzles.mjs"
+    "puzzles": "node tools/puzzles.mjs",
+    "endgames": "node tools/build-endgames.mjs",
+    "book": "node tools/build-book.mjs"
   }
 }

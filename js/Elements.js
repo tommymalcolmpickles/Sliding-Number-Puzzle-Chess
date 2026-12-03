@@ -8,7 +8,7 @@ export const ELEMENT_IDS = {
   movesContainer: 'movesContainer', movesTable: 'movesTable', movesTableBody: 'movesTableBody', movesText: 'movesText',
   typeForm: 'typeForm', typeInput: 'typeInput', typeMessage: 'typeMessage',
   replayBar: 'replayBar', replayStart: 'replayStart', replayBack: 'replayBack', replayForward: 'replayForward',
-  replayEnd: 'replayEnd', replayExit: 'replayExit', replayStatus: 'replayStatus',
+  replayEnd: 'replayEnd', replayExit: 'replayExit', replayPlay: 'replayPlay', replayStatus: 'replayStatus',
   puzzleBar: 'puzzleBar', puzzleTitle: 'puzzleTitle', puzzleHint: 'puzzleHint', puzzleSolution: 'puzzleSolution', puzzleRetry: 'puzzleRetry', puzzleRestart: 'puzzleRestart', puzzleExit: 'puzzleExit',
   cardDlg: 'cardDlg', cardTitle: 'cardTitle', cardBody: 'cardBody', cardButtons: 'cardButtons', toast: 'toast',
   warnDlg: 'warnDlg', warnMessage: 'warnMessage', warnConfirm: 'warnConfirm', warnCancel: 'warnCancel',

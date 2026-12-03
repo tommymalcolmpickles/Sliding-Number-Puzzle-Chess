@@ -35,6 +35,7 @@ export default class InputHandler {
       if (elements[id]) elements[id].addEventListener('click', () => { if (this.game.replay) this.game.replayGo(step(this.game.replay.index)); });
     }
     if (elements.replayExit) elements.replayExit.addEventListener('click', () => this.game.exitReplay());
+    if (elements.replayPlay) elements.replayPlay.addEventListener('click', () => this.game.playFromHere());
     // The puzzle bar
     const puzzles = this.game.puzzles;
     if (elements.puzzleHint) elements.puzzleHint.addEventListener('click', () => { puzzles.hint(); this.game.redraw(); });

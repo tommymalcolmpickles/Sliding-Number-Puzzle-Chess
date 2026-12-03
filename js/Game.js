@@ -9,9 +9,10 @@ import Bot from './Bot.js';
 import { LEVELS } from './bot/engine.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
-import { inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName, sqName } from './rules/core.js';
+import { status as positionStatus, inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName, sqName } from './rules/core.js';
 import { matchTyped } from './rules/notation.js';
 import { encodeGame, decodeGame } from './rules/record.js';
+import { archive } from './Archive.js';
 import { storage } from './Storage.js';
 import { Settings } from './Settings.js';
 import { pieceIcon } from './Renderer.js';
@@ -493,6 +494,7 @@ export default class Game {
     this.notation.refresh();
     if (this.puzzles.current) return; // a puzzle has its own ending
     this.save();
+    this.keepInHistory();
     this.dialogManager.showResult();
     this.audioManager.playEnd();
   }
@@ -562,6 +564,75 @@ export default class Game {
     });
   }
 
+  // ---------- Past games (kept in this browser only: js/Archive.js) ----------
+
+  keepInHistory() {
+    if (this.replay || !this.gapSelected) return;
+    const bot = this.bot.active ? this.bot.opponent : null;
+    const name = c => (bot ? (c === bot.side ? `${this.bot.name} (computer)` : 'You') : this.colourName(c));
+    archive.add(this.match, { white: name('w'), black: name('b'), mode: bot ? 'vs computer' : 'two players', build: 'v' + VERSION });
+  }
+
+  // One line for a past game: when, against whom, how it ended, how long
+  pastGameLabel(g) {
+    const d = new Date(g.when);
+    const date = isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const vs = g.mode === 'vs computer' ? `vs ${(g.white === 'You' ? g.black : g.white).replace(' (computer)', '')}` : '2 players';
+    const youAre = g.white === 'You' ? 'w' : g.black === 'You' ? 'b' : null;
+    const winner = g.result === '1-0' ? 'w' : g.result === '0-1' ? 'b' : null;
+    const outcome = !winner ? 'Draw' : youAre ? (winner === youAre ? 'You won' : 'You lost') : `${this.colourName(winner)} won`;
+    return `${date} · ${vs} · ${outcome} · ${Math.ceil(g.plies / 2)} moves`;
+  }
+
+  showPastGames() {
+    const games = archive.list();
+    const shown = games.slice(0, 15);
+    this.dialogManager.showCard({
+      kind: 'past-games',
+      title: 'Past games',
+      message: games.length
+        ? `Your last ${games.length === 1 ? 'game' : `${games.length} games`}, kept in this browser only. Tap one to replay it${games.length > shown.length ? ` (the newest ${shown.length} are listed)` : ''}.`
+        : 'Finished games are kept here, in this browser only. None yet.',
+      buttons: [
+        ...shown.map(g => ({ label: this.pastGameLabel(g), onClick: () => this.openReplay(g.game) })),
+        ...(games.length ? [
+          { label: `Download all (${games.length})`, keepOpen: true, onClick: () => this.downloadPastGames() },
+          { label: 'Clear history', onClick: () => this.confirmClearHistory() },
+        ] : []),
+        { label: 'Close' },
+      ],
+      onDismiss: () => {},
+    });
+  }
+
+  // Every kept game as one text file of records, for studying them elsewhere
+  downloadPastGames() {
+    const text = archive.exportText();
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sliding-chess-games-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      this.copyText(text, 'Past games');
+    }
+  }
+
+  confirmClearHistory() {
+    this.dialogManager.showCard({
+      kind: 'confirm-clear',
+      title: 'Clear your past games?',
+      message: "They are kept only in this browser, so they can't be brought back.",
+      buttons: [
+        { label: 'Clear', primary: true, onClick: () => { archive.clear(); this.dialogManager.toast('Past games cleared.'); } },
+        { label: 'Cancel', onClick: () => this.showPastGames() },
+      ],
+      onDismiss: () => {},
+    });
+  }
+
   // ---------- The menu ----------
 
   showMenu() {
@@ -578,6 +649,7 @@ export default class Game {
     } else {
       items.push({ label: 'New game', onClick: () => this.askNewGame() });
       items.push({ label: 'Puzzles', onClick: () => this.puzzles.showHome() });
+      items.push({ label: 'Past games', onClick: () => this.showPastGames() });
       if (this.playing) {
         items.push({ label: 'Resign', onClick: () => this.resign() });
         items.push({ label: 'Offer draw', onClick: () => this.offerDraw() });
@@ -832,9 +904,9 @@ export default class Game {
   // ---------- Starting and restarting ----------
 
   // A fresh game with the gap at block "e3" or "e5". Not playable until the gap is revealed.
-  newMatch(gap) {
+  newMatch(gap, { position = null, rules } = {}) {
     this.puzzles.leave();
-    this.match = new Match({ gap });
+    this.match = position ? new Match({ position, rules }) : new Match({ gap });
     this.startGap = gap;
     this.pending = null;
     this.mode = STRINGS.MODE_MOVE;
@@ -885,28 +957,30 @@ export default class Game {
   }
 
   // Against the computer: first the level, then the colour
-  showBotCard(gap, level = null) {
+  // `from`: { position, rules } to play on from a replayed position instead of a new game
+  showBotCard(gap, level = null, from = null) {
     const dm = this.dialogManager;
     if (!level) {
       const remembered = storage.get('botLevel');
       dm.showCard({
         kind: 'bot-level', title: 'Play vs computer', message: 'How strong?',
         buttons: [
-          ...Object.entries(LEVELS).map(([key, L]) => ({ label: `${L.name}: ${LEVEL_ABOUT[key]}`, primary: key === remembered, onClick: () => this.showBotCard(gap, key) })),
-          { label: 'Back', onClick: () => this.showNewGameCard() },
+          ...Object.entries(LEVELS).map(([key, L]) => ({ label: `${L.name}: ${LEVEL_ABOUT[key]}`, primary: key === remembered, onClick: () => this.showBotCard(gap, key, from) })),
+          { label: 'Back', onClick: () => (from ? this.playFromHere() : this.showNewGameCard()) },
         ],
       });
       return;
     }
     storage.set('botLevel', level);
-    const begin = side => { this.bot.start(level, side); this.beginGame(gap); };
+    const begin = side => { this.bot.start(level, side); if (from) this.startFrom(from.position, from.rules); else this.beginGame(gap); };
+    const toMove = from ? this.colourName(from.position.toMove) : 'White';
     dm.showCard({
-      kind: 'bot-colour', title: `${LEVELS[level].name}: your colour`, message: 'White moves first. If you play Black, the board turns round.',
+      kind: 'bot-colour', title: `${LEVELS[level].name}: your colour`, message: `${toMove} moves first. If you play Black, the board turns round.`,
       buttons: [
         { label: 'White', primary: true, onClick: () => begin('b') },
         { label: 'Black', onClick: () => begin('w') },
         { label: 'Random', onClick: () => begin(Math.random() < 0.5 ? 'w' : 'b') },
-        { label: 'Back', onClick: () => this.showBotCard(gap) },
+        { label: 'Back', onClick: () => this.showBotCard(gap, null, from) },
       ],
     });
   }
@@ -955,7 +1029,7 @@ export default class Game {
     const finish = () => {
       this.revealing = false;
       this.redraw();
-      this.audioManager.playSlide();
+      this.audioManager.playReveal();
       this.dialogManager.toast('The gap starts here. Either player may slide a block into it.', 3500);
       done();
     };
@@ -1092,6 +1166,44 @@ export default class Game {
     const result = r.index === total && r.match.result ? ` · ${this.dialogManager.resultTitle()}` : '';
     this.elements.replayStatus.textContent = `Action ${r.index} of ${total}${result}`;
     if (this.elements.replayExit) this.elements.replayExit.textContent = r.live ? 'Back to game' : 'New game';
+    // A past game or a shared one (not the game in progress, which has Undo)
+    if (this.elements.replayPlay) this.elements.replayPlay.style.display = r.live ? 'none' : '';
+  }
+
+  // ---------- Playing on from a replayed position ----------
+
+  /** From the position the replay shows: a new game, two players or against the computer. */
+  playFromHere() {
+    if (!this.replay || this.replay.live) return;
+    const from = this.replay.positions[this.replay.index];
+    if (positionStatus(from, this.replay.match.rules).over) {
+      this.dialogManager.toast('The game is over at this point. Step back to play on from earlier.', 3500);
+      return;
+    }
+    this.dialogManager.showCard({
+      kind: 'play-from-here',
+      title: 'Play from here',
+      message: `A new game from this position, ${this.colourName(from.toMove)} to move.`,
+      buttons: [
+        { label: 'Two players', primary: true, onClick: () => { this.bot.stop(); this.startFrom(from, this.replay.match.rules); } },
+        { label: 'Play vs computer', onClick: () => this.showBotCard(null, null, { position: from, rules: this.replay.match.rules }) },
+        { label: 'Back' },
+      ],
+    });
+  }
+
+  /** Starts a new game from a position (the computer, if chosen, already set). */
+  startFrom(position, rules) {
+    this.newMatch(null, { position, rules });
+    this.replay = null;
+    if (typeof history !== 'undefined' && typeof location !== 'undefined' && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search); // leave the replay link
+    }
+    this.setFlipped(this.bot.active && this.bot.opponent.side === 'w');
+    this.resumeMatch(this.match);
+    this.save();
+    this.dialogManager.toast(`${this.colourName(position.toMove)} to move.`);
+    this.bot.wake(); // the computer moves first if it is its turn
   }
 
   // ---------- Captured pieces ----------

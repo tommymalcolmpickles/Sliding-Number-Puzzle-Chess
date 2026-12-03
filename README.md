@@ -208,7 +208,7 @@ Choose how strong it plays, then your colour (White, Black or random). If you pl
 - **Novice** forgets that you can slide. It's easy to surprise.
 - **Casual** sees your slides, but not your long pushes.
 - **Club** sees everything and answers quickly.
-- **Strong** thinks deepest (up to 4 seconds) and plays its best.
+- **Strong** thinks deepest (up to 4 seconds), knows its openings, and plays king and queen (or rook) against a lone king perfectly.
 
 It takes 1 to 4 seconds over each move, like a person would, and the status line says when it's thinking. With takebacks on in Settings, **Undo** takes back your move and its reply. Offer a draw from the Menu: it accepts only if it thinks it's worse. When it judges its game hopeless, it resigns.
 
@@ -222,7 +222,7 @@ It takes 1 to 4 seconds over each move, like a person would, and the status line
 
 ### The Menu
 
-New game, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play and Settings.
+New game, Puzzles, Past games, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play and Settings.
 
 ### Settings
 
@@ -250,6 +250,8 @@ Tap **Puzzles** on the New game card or in the Menu. They come in collections th
 ### After the game
 
 The end card says who won and why. **Rematch** starts a new game with a new random gap. **Copy game link** gives you a link that replays the whole game, to keep or to share. **View board** hides the card so you can look at the final position; tap the board to bring the card back.
+
+Every finished game is kept in **Past games** (in the Menu), in this browser only. Tap one to replay it, and step through it with the arrows. **Play from here** starts a new game from the position on the board: two players, or against the computer with you as either side. **Download all** saves your games as one text file of game records, and **Clear history** removes them.
 
 ---
 
@@ -289,7 +291,7 @@ If you know chess endgames, some of what you know is wrong here, because a lone 
 
 ## Privacy
 
-The current version saves your game in progress and your settings in this browser, and sends nothing anywhere. Game links keep the game after the `#` in the address, which browsers never send to the website. **Report a rules bug** opens a new GitHub issue with your game's replay link and record filled in; it's sent only if you submit it there. The host, GitHub Pages, logs IP addresses for security.
+The current version saves your game in progress, your settings and a history of your finished games in this browser, and sends nothing anywhere. Game links keep the game after the `#` in the address, which browsers never send to the website. **Report a rules bug** opens a new GitHub issue with your game's replay link and record filled in; it's sent only if you submit it there. The host, GitHub Pages, logs IP addresses for security.
 
 ## Copyright
 

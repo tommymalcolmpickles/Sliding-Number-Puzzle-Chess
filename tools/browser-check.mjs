@@ -63,7 +63,7 @@ const report = {};
 report.startCard = await evaluate(`__card()`);
 // Every sound file must load and decode in this browser
 report.soundsDecoded = await evaluate(`(async () => {
-  const names = ['move-1','move-2','capture-1','capture-2','capture-3','check','slide','land','refuse','prompt','end','click'];
+  const names = ['move-1','move-2','capture-1','capture-2','capture-3','check','slide','land','refuse','prompt','end','click','reveal'];
   const ctx = new OfflineAudioContext(1, 44100, 44100);
   let ok = 0;
   for (const n of names) {
@@ -154,6 +154,17 @@ for (let turn = 0; turn < 4; turn++) {
   }
 }
 report.computer.actions = await evaluate(`game.match.actions.length`);
+// Strong's endgame tables, fetched by the worker: a king and queen position with mate 17
+// moves away, too deep for any search here, so a mate score can only come from the table
+report.endgameTable = await evaluate(`(async () => {
+  const { fromFEN } = await import('./js/rules/fen.js');
+  const w = new Worker('js/bot/worker.js', { type: 'module' });
+  const answer = new Promise(resolve => { w.onmessage = e => resolve(e.data); });
+  w.postMessage({ id: 1, position: fromFEN('**6/**6/8/4k3/8/8/8/K2Q4 w - - - - 0 1'), level: 'strong', rulesId: 'full-ko', history: [] });
+  const r = await answer;
+  w.terminate();
+  return r.score > 99000 ? 'mate in ' + Math.ceil((100000 - r.score) / 2) + ' moves, from the table' : 'no table (score ' + r.score + ')';
+})()`);
 // The page has no favicon yet (planned), so the browser's automatic request for one fails.
 report.errors = errors.filter(e => !/favicon.ico/.test(e));
 console.log(JSON.stringify(report, null, 2));

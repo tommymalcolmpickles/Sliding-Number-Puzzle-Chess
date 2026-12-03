@@ -14,6 +14,7 @@ const SOUND_FILES = {
   prompt: 0.26,                                             // "your choice, please"
   end: 0.75,                                                // neutral jingle: both players share the device
   click: 0.10,                                              // buttons
+  reveal: 0.30,                                             // soft "appear": the starting gap is drawn
 };
 
 export default class AudioManager {
@@ -108,6 +109,10 @@ export default class AudioManager {
 
   // The blocks have arrived.
   playLanding() { this.play('land'); }
+
+  // A new game: the starting gap has just been drawn and its block empties. Not the slide
+  // sound, since nothing slides.
+  playReveal() { this.play('reveal'); }
 
   // An action was refused (an illegal or ko-forbidden slide).
   playRefusal() { this.play('refuse'); }

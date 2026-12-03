@@ -43,14 +43,14 @@ export function movesText(match) {
  * The whole game as text: a header that says which game, rules, start and build this is,
  * then the moves and the result.
  */
-export function recordText(match, { build = '?', date = new Date(), event = 'Casual game' } = {}) {
+export function recordText(match, { build = '?', date = new Date(), event = 'Casual game', white = '?', black = '?' } = {}) {
   const d = date instanceof Date ? `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}` : String(date);
   const result = resultToken(match);
   const tags = [
     ['Event', event],
     ['Date', d],
-    ['White', '?'],
-    ['Black', '?'],
+    ['White', white],
+    ['Black', black],
     ['Variant', 'Sliding Number Puzzle Chess'],
     ['Rules', match.rules.id],
     match.startGap ? ['GapStart', match.startGap] : ['FEN', toFEN(match.start, match.rules)],
