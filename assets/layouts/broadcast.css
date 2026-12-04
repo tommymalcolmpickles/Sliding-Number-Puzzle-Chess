@@ -760,3 +760,34 @@ html[data-layout="broadcast"] .promo { padding: 0; }
   html[data-layout="broadcast"] .status-bar,
   html[data-layout="broadcast"] .moves { animation: none; }
 }
+
+/* ----- Online: rating, picture and clock (js/ClockView.js): the clock is the scorebug's box ----- */
+html[data-layout="broadcast"] .player-avatar.has-picture {
+  width: var(--plate);
+  height: auto;
+  border-radius: 0;
+  border-left: 5px solid var(--line-2);
+  box-sizing: border-box;
+}
+html[data-layout="broadcast"] .player-row.to-move .player-avatar.has-picture { border-left-color: var(--accent); }
+html[data-layout="broadcast"] .player-rating { order: 1; margin-left: -8px; font-size: 13px; font-weight: 800; font-stretch: var(--cond); letter-spacing: .04em; }
+html[data-layout="broadcast"] .clock {
+  order: 5;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: 0;
+  background: #050607;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  box-shadow: inset 1px 0 0 #2a2f37;
+}
+html[data-layout="broadcast"] .clock.running { background: #fff; color: #0e1013; }
+html[data-layout="broadcast"] .clock.low.running { background: var(--accent); color: #fff; }
+html[data-layout="broadcast"] .clock.corr { font-size: 14px; }
+html[data-layout="broadcast"] .clock.idle { background: transparent; box-shadow: none; color: var(--muted); font-size: 12px; }
+html[data-layout="broadcast"] .material:not(:empty) + .clock { margin-left: 0; }

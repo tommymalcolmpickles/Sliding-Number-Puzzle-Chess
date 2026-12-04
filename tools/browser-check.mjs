@@ -5,6 +5,10 @@
 //   node tools/browser-check.mjs <path to chrome.exe> [screenshot.png]
 //
 // It uses Chrome's remote-debugging protocol directly, so it needs no dependencies.
+//
+// The page is served with a strict Content-Security-Policy, as hosts such as the Reddit app
+// do (no inline scripts or styles), and any violation is an error. SCHEME=dark checks a
+// device that prefers dark (default light): a new player's layout follows it.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,6 +18,8 @@ const [chrome, shot] = process.argv.slice(2);
 if (!chrome) { console.error('usage: node tools/browser-check.mjs <chrome path> [screenshot.png]'); process.exit(2); }
 const url = process.env.GAME_URL || 'http://localhost:8080/';
 const port = Number(process.env.CDP_PORT) || 9338; // CDP_PORT: to run several at once
+const scheme = process.env.SCHEME === 'dark' ? 'dark' : 'light';
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob: data:; worker-src 'self'";
 const profile = mkdtempSync(path.join(tmpdir(), 'snpc-check-'));
 const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--window-size=1280,1000',
   `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
@@ -40,12 +46,35 @@ ws.addEventListener('message', e => {
     ws.send(JSON.stringify({ id: ++id, sessionId: m.params.sessionId, method: 'Runtime.runIfWaitingForDebugger', params: {} }));
   }
   if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errors.push(m.params.entry.text + ' ' + (m.params.entry.url || ''));
+  // The page itself: served with the strict policy
+  if (m.method === 'Fetch.requestPaused') withPolicy(m.params);
 });
+async function withPolicy({ requestId, responseStatusCode = 200, responseHeaders = [] }) {
+  if (responseStatusCode >= 300) { await send('Fetch.continueRequest', { requestId }); return; } // a redirect or "not modified"
+  const r = await send('Fetch.getResponseBody', { requestId });
+  const body = r.result.base64Encoded ? r.result.body : Buffer.from(r.result.body).toString('base64');
+  const headers = [...responseHeaders.filter(h => h.name.toLowerCase() !== 'content-security-policy'), { name: 'Content-Security-Policy', value: CSP }];
+  await send('Fetch.fulfillRequest', { requestId, responseCode: responseStatusCode, responseHeaders: headers, body });
+}
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
 
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Network.enable');
 await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+await send('Fetch.enable', { patterns: [{ resourceType: 'Document', requestStage: 'Response' }] });
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+// Every frame until the page has settled: is a layout showing before its stylesheet has
+// loaded (the Classic look flashing)? And any policy violation, as it happens.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+  window.__frames = []; window.__csp = [];
+  document.addEventListener('securitypolicyviolation', e => __csp.push(e.violatedDirective + ' ' + (e.blockedURI || '') + ' ' + (e.sample || '')));
+  (function watch() {
+    requestAnimationFrame(() => {
+      const root = document.documentElement, link = document.querySelector('link[data-layout-sheet]');
+      __frames.push({ layout: root.getAttribute('data-layout') || 'classic', hidden: root.hasAttribute('data-layout-loading'), sheet: !!(link && link.sheet), body: !!document.body });
+      if (__frames.length < 90) watch();
+    });
+  })();` });
 await send('Page.navigate', { url });
 await sleep(1500);
 
@@ -67,6 +96,19 @@ const HELPERS = `
 await evaluate(HELPERS);
 
 const report = {};
+// A new player: the layout follows the device, from the very first frame drawn
+report.firstVisit = await evaluate(`(() => {
+  const shown = __frames.filter(f => f.body && !f.hidden);
+  return {
+    scheme: '${scheme}',
+    layout: document.documentElement.getAttribute('data-layout'),
+    saved: game.settings.get('layout'),
+    framesHidden: __frames.filter(f => f.hidden).length,
+    firstShown: shown.length ? shown[0].layout + (shown[0].sheet ? ' with its sheet' : ' WITHOUT its sheet') : 'none',
+    flashes: shown.filter(f => f.layout !== 'classic' && !f.sheet).length,
+    stillHidden: document.documentElement.hasAttribute('data-layout-loading'),
+  };
+})()`);
 report.startCard = await evaluate(`__card()`);
 // Every sound file must load and decode in this browser
 report.soundsDecoded = await evaluate(`(async () => {
@@ -207,6 +249,8 @@ report.endgameTables.fetchedForQueen = tablesFetched();
 report.endgameTables.pawn = await evaluate(`__ask(2, '**6/**6/8/4k3/8/8/4P3/4K3 w - - - - 0 1')`);
 report.endgameTables.fetchedAfterPawn = tablesFetched();
 await evaluate(`__worker.terminate(); true`);
+report.policyViolations = await evaluate(`__csp`);
+if (report.policyViolations && report.policyViolations.length) errors.push(...report.policyViolations.map(v => 'CSP: ' + v));
 report.errors = errors;
 console.log(JSON.stringify(report, null, 2));
 ws.close(); proc.kill();

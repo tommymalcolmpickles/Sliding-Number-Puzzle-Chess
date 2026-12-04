@@ -7,15 +7,14 @@
 // So this file never searches: it looks the player's action up in the tree. The rules
 // themselves (js/rules/) still decide what is legal, as in a game.
 //
-// Progress (which puzzles are solved, and the daily results) is kept on this device only.
+// Progress (which puzzles are solved, and the daily results) is kept by the host: on the web,
+// in this browser only.
 import { Match } from './rules/match.js';
 import { fromFEN } from './rules/fen.js';
 import { generate, apply, actionCode, blockName, sqName, inCheck, kingSquare, attackers, isGapSquare, opponent } from './rules/core.js';
 import { refutation } from './rules/solve.js';
 import { displayNotation } from './rules/notation.js';
-import { storage } from './Storage.js';
 
-const PAGE_URL = 'https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/';
 const DAY = 24 * 60 * 60 * 1000;
 const DAILY = 'daily'; // the collection of the daily puzzles, which isn't listed
 const name = c => (c === 'w' ? 'White' : 'Black');
@@ -33,7 +32,7 @@ export default class Puzzles {
 
   async load() {
     if (this.data) return this.data;
-    const response = await fetch('assets/puzzles.json');
+    const response = await fetch(this.game.platform.asset('assets/puzzles.json'));
     if (!response.ok) throw new Error('The puzzles could not be loaded.');
     this.data = await response.json();
     return this.data;
@@ -41,9 +40,9 @@ export default class Puzzles {
 
   /** { solved: { id: { mistakes, hints } }, daily: { number: { mistakes, hints } } } */
   get progress() {
-    try { return { solved: {}, daily: {}, ...JSON.parse(storage.get('puzzles') || '{}') }; } catch { return { solved: {}, daily: {} }; }
+    try { return { solved: {}, daily: {}, ...JSON.parse(this.game.storage.get('puzzles') || '{}') }; } catch { return { solved: {}, daily: {} }; }
   }
-  saveProgress(progress) { storage.set('puzzles', JSON.stringify(progress)); }
+  saveProgress(progress) { this.game.storage.set('puzzles', JSON.stringify(progress)); }
   isSolved(id) { return !!this.progress.solved[id]; }
 
   // ---------- The daily puzzle ----------
@@ -53,7 +52,7 @@ export default class Puzzles {
   // page with ?dev=daily (this browser only; ?dev=off ends it): it then counts from today.
   get dailyOn() {
     if (this.data && this.data.daily && this.data.daily.from) return true;
-    return storage.get('devDaily') === '1';
+    return this.game.storage.get('devDaily') === '1';
   }
   get dailyFrom() {
     if (this.data.daily && this.data.daily.from) return this.data.daily.from;
@@ -415,7 +414,7 @@ export default class Puzzles {
     const title = c.gaveUp ? 'The solution' : c.mistakes ? 'Solved' : 'Solved first try!';
     const buttons = [];
     const next = this.nextPuzzle();
-    if (c.daily && !c.gaveUp) buttons.push({ label: 'Copy result', primary: true, onClick: () => this.copyResult() });
+    if (c.daily && !c.gaveUp) buttons.push({ label: game.platform.share ? 'Share result' : 'Copy result', primary: true, onClick: () => this.copyResult() });
     if (next && !c.daily) buttons.push({ label: 'Next puzzle', primary: true, onClick: () => this.start(next) });
     buttons.push({ label: 'Play it again', onClick: () => this.restart() });
     buttons.push({ label: 'All puzzles', onClick: () => this.showHome() });
@@ -437,9 +436,15 @@ export default class Puzzles {
     const c = this.current;
     const marks = '🟥'.repeat(Math.min(c.mistakes, 8)) + '🟩';
     const hints = c.hints ? ` · ${c.hints} ${c.hints === 1 ? 'hint' : 'hints'}` : '';
-    return `Sliding Number Puzzle Chess · Daily puzzle #${c.daily}\n${c.puzzle.title}\n${marks}${hints}\n${PAGE_URL}#daily`;
+    const page = this.game.platform.links.page; // the game's public page, if the host has one
+    return `Sliding Number Puzzle Chess · Daily puzzle #${c.daily}\n${c.puzzle.title}\n${marks}${hints}` + (page ? `\n${page}#daily` : '');
   }
-  async copyResult() { await this.game.copyText(this.resultText(), 'Result'); }
+  // Shared through the host where it can share (the Reddit app), else copied
+  async copyResult() {
+    const share = this.game.platform.share;
+    if (share && await share({ kind: 'daily-puzzle', text: this.resultText(), daily: this.current.daily })) return;
+    await this.game.copyText(this.resultText(), 'Result');
+  }
 }
 
 /** What a puzzle asks, in a few words: "Mate in 2", "Escape the mate". */

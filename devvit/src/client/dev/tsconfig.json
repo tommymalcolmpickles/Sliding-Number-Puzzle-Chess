@@ -1,0 +1,6 @@
+{
+  // Checks only the hub area's files (the splash, the hub, the API wrapper, the mock, these dev pages)
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noUnusedLocals": true },
+  "include": ["../api.ts", "../splash/**/*.ts", "../hub/**/*.ts", "../mock/**/*.ts", "./*.ts", "../../shared"]
+}

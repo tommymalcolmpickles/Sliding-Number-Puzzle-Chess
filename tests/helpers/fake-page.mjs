@@ -68,6 +68,8 @@ export class FakeStorage {
   getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
   setItem(k, v) { this.m.set(k, String(v)); }
   removeItem(k) { this.m.delete(k); }
+  get length() { return this.m.size; }
+  key(i) { return [...this.m.keys()][i] ?? null; }
 }
 globalThis.window = { addEventListener() {}, removeEventListener() {}, localStorage: new FakeStorage() }; // no AudioContext: sound switches itself off
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
@@ -84,8 +86,10 @@ const sq = n => ({ r: 8 - Number(n[1]), c: FILES.indexOf(n[0]) });
  * A real Game on a fresh fake page, not yet started. The browser storage starts empty
  * except that the first-run coach counts as seen (pass coachSeen: false to see it), or
  * pass a storage to share one between page loads.
+ * scheme: the device's colour preference, 'light' or 'dark' (default: none to be read).
+ * platform: a host's platform (js/platform/) instead of the web's.
  */
-export function createGame({ coachSeen = true, storage = null, touch = false } = {}) {
+export function createGame({ coachSeen = true, storage = null, touch = false, scheme = null, platform = null } = {}) {
   for (const k of Object.keys(byId)) delete byId[k];
   if (storage) window.localStorage = storage;
   else {
@@ -93,10 +97,12 @@ export function createGame({ coachSeen = true, storage = null, touch = false } =
     if (coachSeen) window.localStorage.setItem('snpc.coachSeen', '1');
   }
   // touch: a phone (a coarse pointer); otherwise a mouse
-  window.matchMedia = query => ({ matches: touch && query === '(pointer: coarse)' });
+  window.matchMedia = query => ({
+    matches: (touch && query === '(pointer: coarse)') || (!!scheme && query === `(prefers-color-scheme: ${scheme})`),
+  });
   const elements = {};
   for (const [key, id] of Object.entries(ELEMENT_IDS)) elements[key] = document.getElementById(id);
-  const game = new Game(elements);
+  const game = new Game(elements, platform ? { platform } : undefined);
   game.renderer.animateMultiSlide = (chain, cb) => cb(); // skip the animations only
   game.renderer.animateMove = () => {};
   game.renderer.pulseBlocks = null;

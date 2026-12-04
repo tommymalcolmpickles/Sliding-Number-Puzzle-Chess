@@ -5,3 +5,12 @@ redditthread.json
 # Local tooling
 node_modules/
 shots/
+
+# The Reddit app (devvit/): dependencies, build output, and files made by its build
+devvit/node_modules/
+devvit/dist/
+devvit/src/client/public/
+devvit/src/client/game.html
+devvit/.env
+devvit/dev-dist/
+devvit/shots-hub/

@@ -18,7 +18,9 @@ export class Match {
     // result: null while the game is on, else { winner: 'w' | 'b' | null, reason, bySlide }
     // reasons: 'checkmate', 'stalemate', 'fivefold repetition', '75-move rule',
     //          'insufficient material', 'threefold repetition (claimed)',
-    //          '50-move rule (claimed)', 'agreed draw', 'resignation'
+    //          '50-move rule (claimed)', 'agreed draw', 'resignation',
+    //          and in online play 'timeout', 'timeout vs insufficient material', 'aborted'
+    //          (an aborted game has no winner and no result: "*")
     this.result = null;
     this.counts = new Map(); // how often each position has appeared (the start counts)
     this.repetitions = this.countPosition();
@@ -121,5 +123,25 @@ export class Match {
   resign(color) {
     if (this.result) throw new Error('the game is over');
     this.result = { winner: opponent(color), reason: 'resignation', bySlide: false };
+  }
+
+  // Endings that only a game with clocks or an organiser has (online play). The rules can't
+  // check them: a clock or a referee decides, and the record just says what it decided.
+
+  /**
+   * `color` ran out of time. They lose, unless their opponent could not possibly checkmate
+   * by any series of legal actions (online.js canMate): then it is a draw (`drawn`).
+   */
+  timeout(color, drawn = false) {
+    if (this.result) throw new Error('the game is over');
+    this.result = drawn
+      ? { winner: null, reason: 'timeout vs insufficient material', bySlide: false }
+      : { winner: opponent(color), reason: 'timeout', bySlide: false };
+  }
+
+  /** The game is called off before it really began: no result for anyone ("*"). */
+  abort() {
+    if (this.result) throw new Error('the game is over');
+    this.result = { winner: null, reason: 'aborted', bySlide: false };
   }
 }

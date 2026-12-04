@@ -4,8 +4,13 @@
 // (assets/sounds/<id>/). The game itself is the same in every layout: the same elements,
 // the same rules, every feature. Classic is the original look and needs nothing extra.
 //
-// The chosen layout's stylesheet is linked by a small script in index.html's head before
-// the page first draws, so it never flashes the Classic look; switching later cross-fades.
+// The chosen layout's stylesheet is linked by a small script in the page's head
+// (js/platform/web-head.js) before the page first draws, so it never flashes the Classic
+// look; switching later cross-fades.
+//
+// A new player's layout follows the device (firstLayout below): Studio for a light screen,
+// Midnight glass for a dark one. It is worked out once, at the first visit, and saved; a
+// player who visited before the layouts followed the device keeps Classic until they choose.
 //
 // Each layout is described in js/layouts/<id>.js: its name and one line about it, the browser
 // bar colour, the picker's swatch, the board's colours and its sound set.
@@ -21,10 +26,20 @@ export const LAYOUTS = [classic, studio, wood, midnight, broadcast, focus];
 
 export const layoutById = id => LAYOUTS.find(l => l.id === id) || LAYOUTS[0];
 
-// The stylesheet link for a layout; resolves once it has loaded (fonts follow as needed)
-function loadSheet(layout) {
+/**
+ * The layout a new player starts with, from the device's preference ('light', 'dark', or
+ * null when it can't be read). js/platform/web-head.js makes the same choice before the
+ * page first draws: change both together (a test checks they agree).
+ */
+export function firstLayout(colorScheme) {
+  return colorScheme === 'dark' ? 'midnight' : colorScheme === 'light' ? 'studio' : 'classic';
+}
+
+// The stylesheet link for a layout; resolves once it has loaded (fonts follow as needed).
+// asset: the host's address for a file (js/platform/).
+function loadSheet(layout, asset = path => path) {
   if (typeof document === 'undefined' || !document.head || !layout.id || layout.id === 'classic') return Promise.resolve(null);
-  const href = `assets/layouts/${layout.id}.css`;
+  const href = asset(`assets/layouts/${layout.id}.css`);
   const existing = typeof document.querySelector === 'function' ? document.querySelector(`link[data-layout-sheet="${layout.id}"]`) : null;
   if (existing && existing.sheet !== undefined) return Promise.resolve(existing);
   const link = document.createElement('link');
@@ -56,7 +71,7 @@ export async function applyLayout(game, id, { animate = false } = {}) {
   const layout = layoutById(id);
   setBoardColours(layout.board || {});
   if (game.audioManager && game.audioManager.setSoundSet) game.audioManager.setSoundSet(layout.sounds || '', layout.volume || 1);
-  await loadSheet(layout);
+  await loadSheet(layout, game.platform ? game.platform.asset : undefined);
   const swap = () => {
     const root = typeof document !== 'undefined' ? document.documentElement : null;
     if (root) {

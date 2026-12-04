@@ -180,6 +180,8 @@ function endings(match, seed) {
   const kind = seed % 4;
   if (kind === 1) match.resign(match.toMove);
   else if (kind === 2) match.agreeDraw();
+  // Online play's endings: lost on time, a timeout drawn, an aborted game
+  else if (kind === 3) [() => match.timeout(match.toMove), () => match.timeout(match.toMove, true), () => match.abort()][Math.floor(seed / 4) % 3]();
 }
 
 test('records round-trip: the same actions, the same result, the same record', () => {

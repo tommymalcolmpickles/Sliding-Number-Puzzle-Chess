@@ -19,7 +19,9 @@ const SOUND_FILES = {
 };
 
 export default class AudioManager {
-  constructor() {
+  /** asset: the host's address for a file (js/platform/); by default, beside the page. */
+  constructor({ asset = path => './' + path } = {}) {
+    this.asset = asset;
     this.audioContext = null;
     this.buffers = {};
     this.isInitialized = false;
@@ -49,7 +51,7 @@ export default class AudioManager {
     const loaded = {};
     await Promise.all(Object.keys(SOUND_FILES).map(async (name) => {
       try {
-        loaded[name] = (set && await fetchOne(`./assets/sounds/${set}/${name}.wav`).catch(() => null)) || await fetchOne(`./assets/sounds/${name}.wav`);
+        loaded[name] = (set && await fetchOne(this.asset(`assets/sounds/${set}/${name}.wav`)).catch(() => null)) || await fetchOne(this.asset(`assets/sounds/${name}.wav`));
       } catch (error) {
         // One missing sound must not silence the rest
       }
@@ -141,8 +143,14 @@ export default class AudioManager {
   // A player is asked to choose a promotion piece.
   playPrompt() { this.play('prompt'); }
 
-  // The game is over, by any result. It follows the last action's own sound.
-  playEnd() { this.play('end', { delayMs: 500 }); }
+  // The game is over, by any result. It follows the last action's own sound. outcome: 'win',
+  // 'loss' or 'draw' for the player at this device, or null when both players share it. A
+  // set may one day have an "end-win" and an "end-loss" (none does yet, so none is fetched:
+  // add them to SOUND_FILES with the files); until then every ending has the neutral jingle.
+  playEnd(outcome = null) {
+    const own = outcome && this.buffers[`end-${outcome}`] ? `end-${outcome}` : 'end';
+    this.play(own, { delayMs: 500, volume: SOUND_FILES[own] || SOUND_FILES.end });
+  }
 
   // A button was pressed.
   playClick() { this.play('click'); }

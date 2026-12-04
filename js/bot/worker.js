@@ -12,10 +12,12 @@ import { RULESETS } from '../rules/record.js';
 const TABLES_FROM = 7, PAWN_TABLE_FROM = 5; // pieces on the board, kings included
 const loading = {};
 let bookLoading = null;
+// Where assets/ is: beside index.html, unless the page says otherwise (its host's asset base)
+let assets = new URL('../../', import.meta.url);
 
 function loadBook() {
   if (!bookLoading) {
-    bookLoading = fetch(new URL('../../assets/book.json', import.meta.url))
+    bookLoading = fetch(new URL('assets/book.json', assets))
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then(setBook)
       .catch(() => { bookLoading = null; });
@@ -24,7 +26,7 @@ function loadBook() {
 }
 
 async function fetchTable(file) {
-  const res = await fetch(new URL(`../../assets/endgames/${file}`, import.meta.url));
+  const res = await fetch(new URL(`assets/endgames/${file}`, assets));
   if (!res.ok) throw new Error(`${file}: ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes; // already unpacked on the way
@@ -50,7 +52,8 @@ function tablesFor(position) {
 }
 
 self.onmessage = async (event) => {
-  const { id, position, level, rulesId, history } = event.data;
+  const { id, position, level, rulesId, history, assetBase } = event.data;
+  if (assetBase) assets = new URL(assetBase, self.location.href);
   const L = LEVELS[level];
   if (L && L.book && !haveBook() && position.fullmove <= 8) await loadBook();
   if (L && L.tables) await Promise.all(tablesFor(position).map(loadTable));

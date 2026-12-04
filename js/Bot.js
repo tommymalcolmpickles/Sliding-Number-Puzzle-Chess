@@ -5,9 +5,12 @@
 // workers aren't available (the tests), the same engine runs in the page. The bot plays
 // through the game's own commit(), like a player's tap, so everything that follows an
 // action (sounds, the record, saving, the end of the game) is the same for both sides.
+//
+// The bot is one of the game's three kinds of opponent (js/opponents/README.md): the methods
+// under "As an opponent" are what the game asks of any of them.
 import { chooseAction, hash, LEVELS } from './bot/engine.js';
 import { apply, actionCode, previewBeforePromotion, pawnsToPromote, opponent } from './rules/core.js';
-import { storage } from './Storage.js';
+import { colourName, localTurnText } from './opponents/Local.js';
 
 const RESIGN_BELOW = -1500; // centipawns, three of its turns running
 const ACCEPT_DRAW_BELOW = -200;
@@ -34,13 +37,48 @@ export default class Bot {
   get name() { return this.opponent ? LEVELS[this.opponent.level].name : ''; }
   get human() { return this.opponent ? opponent(this.opponent.side) : null; }
   get botTurn() { const g = this.game; return this.active && g.playing && !g.pending && g.toMove === this.opponent.side; }
+  // Where the bot remembers who it is: the game's host storage (js/platform/)
+  get storage() { return this.game.storage; }
+
+  // ---------- As an opponent (js/opponents/README.md) ----------
+
+  get kind() { return 'bot'; }
+  /** The player here plays the side the computer doesn't. */
+  get localSide() { return this.human; }
+  /** While it thinks, the board waits. */
+  get busy() { return this.thinking; }
+  get canTakeBack() { return true; }
+  get mayResign() { return true; }
+  mayAct(side) { return side === this.human; }
+  sideName(side) { return colourName(side); }
+  /** Its label says which level it is. */
+  label(side) { return side === this.opponent.side ? `${colourName(side)} · ${this.name} (computer)` : `${colourName(side)} · you`; }
+  get modeLabel() { return `vs computer · ${this.name}`; }
+  turnText(side, mode) { return side === this.opponent.side ? `${this.name} is thinking…` : localTurnText(side, mode); }
+  nudgeText() { return `${colourName(this.game.toMove)} to move · you play ${colourName(this.human)}`; }
+  /** After any action: the computer's turn, in a game against it. */
+  afterAction() { this.wake(); }
+  /** The player's slide promotes the computer's pawn: it chooses at once (a queen). */
+  promoteFor({ options, pawns, ownPieces }) { return this.choosePromotion(options, pawns, ownPieces); }
+  /** The player offers a draw: the computer accepts only if it thinks it is worse. */
+  offerDraw() {
+    const g = this.game;
+    if (this.answerDraw()) { g.match.agreeDraw(); g.announceResult(); g.redraw(); }
+    else g.dialogManager.toast(`${this.name} declines the draw.`, 3000);
+  }
+  archiveNames() {
+    const name = c => (c === this.opponent.side ? `${this.name} (computer)` : 'You');
+    return { white: name('w'), black: name('b'), mode: 'vs computer' };
+  }
+  /** 'win', 'loss' or 'draw' for the player, once the game is over (for the end sound). */
+  outcome() { const r = this.game.match.result; return !r ? null : !r.winner ? 'draw' : r.winner === this.human ? 'win' : 'loss'; }
 
   /** Starts playing against the computer: level, and the computer's colour. */
   start(level, side) {
     this.opponent = { level, side };
     this.lowTurns = 0;
     this.lastScore = 0;
-    storage.set('bot', JSON.stringify(this.opponent));
+    this.storage.set('bot', JSON.stringify(this.opponent));
     this.game.setFlipped(side === 'w'); // the player sits at the bottom
   }
 
@@ -48,12 +86,12 @@ export default class Bot {
   stop() {
     this.opponent = null;
     this.cancel();
-    storage.remove('bot');
+    this.storage.remove('bot');
   }
 
   /** A saved game against the computer: restore who the computer was. */
   restore() {
-    try { const o = JSON.parse(storage.get('bot') || 'null'); if (o && LEVELS[o.level]) this.start(o.level, o.side); else this.stop(); }
+    try { const o = JSON.parse(this.storage.get('bot') || 'null'); if (o && LEVELS[o.level]) this.start(o.level, o.side); else this.stop(); }
     catch { this.stop(); }
   }
 
@@ -96,7 +134,8 @@ export default class Bot {
           // A worker that fails: think in the page from now on
           this.worker.onerror = () => { this.worker = false; if (this.thinking) this.thinkHere(this.asked); };
         }
-        this.worker.postMessage(ask);
+        // The worker fetches the opening book and endgame tables from the host's assets
+        this.worker.postMessage({ ...ask, assetBase: g.platform ? g.platform.assetBase : undefined });
         return;
       } catch { this.worker = false; }
     }

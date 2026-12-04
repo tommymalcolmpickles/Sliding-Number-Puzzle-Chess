@@ -11,10 +11,10 @@ export const RULESETS = { [CANON.id]: CANON, [LINE_KO.id]: LINE_KO, [EXACT_KO.id
 
 // ---------- The text record ----------
 
-/** "1-0", "0-1", "1/2-1/2", or "*" while the game is on. */
+/** "1-0", "0-1", "1/2-1/2", or "*" while the game is on (and for an aborted game). */
 export function resultToken(match) {
   const r = match.result;
-  if (!r) return '*';
+  if (!r || r.reason === 'aborted') return '*';
   return r.winner === 'w' ? '1-0' : r.winner === 'b' ? '0-1' : '1/2-1/2';
 }
 
@@ -70,6 +70,8 @@ function applyEnding(match, ending) {
     if (ending.type === 'resign') match.resign(ending.color);
     else if (ending.type === 'agreed') match.agreeDraw();
     else if (ending.type === 'claim') match.claimDraw(ending.kind);
+    else if (ending.type === 'timeout') match.timeout(ending.color, ending.drawn);
+    else if (ending.type === 'abort') match.abort();
     return null;
   } catch (e) {
     return 'The game\'s ending doesn\'t fit its moves.';
@@ -121,6 +123,9 @@ export function parseRecord(text, { defaultGap = null } = {}) {
   if (term === 'resignation' && (token === '1-0' || token === '0-1')) ending = { type: 'resign', color: token === '1-0' ? 'b' : 'w' };
   else if (term === 'agreed draw') ending = { type: 'agreed' };
   else if (term.endsWith('(claimed)')) ending = { type: 'claim', kind: term.replace(' (claimed)', '') };
+  else if (term === 'timeout' && (token === '1-0' || token === '0-1')) ending = { type: 'timeout', color: token === '1-0' ? 'b' : 'w' };
+  else if (term === 'timeout vs insufficient material') ending = { type: 'timeout', color: null, drawn: true };
+  else if (term === 'aborted') ending = { type: 'abort' };
   const error = applyEnding(match, ending);
   return { match, error, failedAt: -1 };
 }
@@ -142,7 +147,13 @@ function moveLabel(match) {
 //                a slide   "~", the pushed block, the gap, then each promotion piece
 //     ending   only for endings the actions don't show:
 //              rw / rb (White / Black resigned), a (agreed draw),
-//              ct / cf (threefold repetition / 50-move rule, claimed)
+//              ct / cf (threefold repetition / 50-move rule, claimed),
+//              and from online play: tw / tb (White / Black lost on time),
+//              td (a clock ran out, drawn: the other side couldn't possibly mate),
+//              x (aborted before each side had moved: no result)
+//              The online endings came later without a new version: every older link
+//              still reads exactly as before, and an older build shows a game with a new
+//              ending as "damaged at its end" after replaying all of its moves.
 //
 // A move takes 2 characters and a slide 3, so an 80-ply game is about 200 characters.
 // The form names squares rather than positions in a list of legal actions, so it doesn't
@@ -165,6 +176,9 @@ export function encodeGame(match) {
   else if (r && r.reason === 'agreed draw') parts.push('a');
   else if (r && r.reason === 'threefold repetition (claimed)') parts.push('ct');
   else if (r && r.reason === '50-move rule (claimed)') parts.push('cf');
+  else if (r && r.reason === 'timeout') parts.push('t' + opponent(r.winner));
+  else if (r && r.reason === 'timeout vs insufficient material') parts.push('td');
+  else if (r && r.reason === 'aborted') parts.push('x');
   return parts.join('.');
 }
 
@@ -220,6 +234,9 @@ export function decodeGame(text) {
   else if (endingCode === 'a') ending = { type: 'agreed' };
   else if (endingCode === 'ct') ending = { type: 'claim', kind: 'threefold repetition' };
   else if (endingCode === 'cf') ending = { type: 'claim', kind: '50-move rule' };
+  else if (endingCode === 'tw' || endingCode === 'tb') ending = { type: 'timeout', color: endingCode[1] };
+  else if (endingCode === 'td') ending = { type: 'timeout', color: null, drawn: true };
+  else if (endingCode === 'x') ending = { type: 'abort' };
   else if (endingCode !== undefined) return { match, error: 'This link is damaged at its end.', failedAt: -1 };
   const error = applyEnding(match, ending);
   return { match, error, failedAt: -1 };

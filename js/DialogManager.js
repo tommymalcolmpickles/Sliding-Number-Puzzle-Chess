@@ -110,13 +110,16 @@ export default class DialogManager {
 
   // ---------- The end card ----------
 
-  /** The end card's heading: the outcome and its cause. */
+  /** The end card's heading: the outcome and its cause. Online, the players are named. */
   resultTitle() {
     const result = this.game.match.result;
     if (!result) return '';
-    const name = c => (c === 'w' ? 'White' : 'Black');
+    const name = c => this.game.sideName(c);
+    const late = this.lateSide();
     if (result.winner) {
-      if (result.reason === 'resignation') return `${name(result.winner === 'w' ? 'b' : 'w')} resigned: ${name(result.winner)} wins`;
+      const loser = result.winner === 'w' ? 'b' : 'w';
+      if (result.reason === 'resignation') return `${name(loser)} resigned: ${name(result.winner)} wins`;
+      if (result.reason === 'timeout') return `${name(loser)} ${late && late.left ? 'left the game' : 'ran out of time'}: ${name(result.winner)} wins`;
       return `${result.bySlide ? 'Checkmate by slide' : 'Checkmate'}: ${name(result.winner)} wins`;
     }
     const titles = {
@@ -127,8 +130,18 @@ export default class DialogManager {
       'threefold repetition (claimed)': 'Draw: threefold repetition claimed',
       '50-move rule (claimed)': 'Draw: 50-move rule claimed',
       'agreed draw': 'Draw: agreed',
+      'timeout vs insufficient material': late && late.side ? `Draw: ${name(late.side)} ${late.left ? 'left the game' : 'ran out of time'}` : 'Draw: time ran out',
+      'aborted': 'Game aborted',
     };
     return titles[result.reason] || 'Draw';
+  }
+
+  // Online, for a game ended on time: whose clock ran out, and whether they had left the
+  // game (the server says so). Null elsewhere.
+  lateSide() {
+    const remote = this.game.remote, snap = remote && remote.snap;
+    if (!snap || snap.status !== 'over') return null;
+    return { side: remote.timedOut, left: snap.termination === 'abandoned' };
   }
 
   /** A sentence explaining the result, for players who don't know the rule. */
@@ -141,23 +154,29 @@ export default class DialogManager {
       'insufficient material': 'Neither side has enough pieces left to give checkmate.',
       'threefold repetition (claimed)': 'The same position had appeared three times.',
       '50-move rule (claimed)': '50 turns each had passed without a capture, a pawn move or a promotion.',
+      'aborted': 'It ended before both players had moved: no result, and no rating change.',
     };
+    if (result && result.reason === 'timeout vs insufficient material') {
+      const late = this.lateSide();
+      return late && late.side
+        ? `${this.game.sideName(late.side === 'w' ? 'b' : 'w')} doesn't have the pieces left to give checkmate, so it's a draw.`
+        : 'The other player doesn\'t have the pieces left to give checkmate, so it\'s a draw.';
+    }
     return (result && explanations[result.reason]) || '';
   }
 
-  // The game has ended: show the end card over the final position.
+  // The game has ended: show the end card over the final position. Its buttons (Rematch,
+  // the game's link or Share, View board) and anything under the text (a rating change
+  // online, the host's extras) come from the game.
   showResult() {
     if (!this.game.match.result) return;
     this.showCard({
       kind: 'end',
       title: this.resultTitle(),
       message: this.resultExplanation(),
+      body: this.game.endCardBody(),
       light: true,
-      buttons: [
-        { label: 'Rematch', primary: true, onClick: () => this.game.rematch() },
-        { label: 'Copy game link', keepOpen: true, onClick: () => this.game.copyGameLink() },
-        { label: 'View board', onClick: () => {} },
-      ],
+      buttons: this.game.endCardButtons(),
       onDismiss: () => {},
     });
   }

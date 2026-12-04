@@ -55,6 +55,10 @@ body { min-height: 100vh; }
 .description p { margin: 0 0 6px; font-size: 15px; color: var(--ui-secondary); line-height: 1.45; }
 .piece-sprite { position: absolute; }
 [hidden] { display: none !important; }
+/* Hidden until the game starts, which hides it with style.display instead (js/Elements.js) */
+[data-start-hidden] { display: none !important; }
+/* The page waits, unseen, for the chosen layout's stylesheet (js/platform/web-head.js) */
+html[data-layout-loading] body { visibility: hidden; }
 
 /* ===== Buttons and icons ===== */
 .btn {
@@ -144,6 +148,34 @@ body { min-height: 100vh; }
 .captured .piece-icon { width: 22px; height: 22px; margin-right: -6px; }
 .captured .piece-icon.new-kind { margin-left: 8px; }
 .captured .piece-icon:first-child { margin-left: 0; }
+/* Online only (hidden elsewhere): each player's rating and picture, and the clock at the
+   right end of the row. js/ClockView.js marks the clock that is running, one that is low,
+   and in correspondence games (corr) the side not to move (idle), which shows the time each
+   move allows. */
+.player-rating { flex: none; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.player-avatar.has-picture { display: block; flex: none; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; }
+.player-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.clock {
+  flex: none;
+  margin-left: auto;
+  min-width: 4.6em;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--button-bg);
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--fade), color var(--fade);
+}
+.clock.running { background: var(--uiText); color: var(--page); }
+.clock.low { color: var(--danger); }
+.clock.low.running { background: var(--danger); color: #fff; }
+.clock.corr { min-width: 0; font-size: 14px; white-space: normal; line-height: 1.2; } /* may wrap between its two parts */
+.clock.idle { background: transparent; font-size: 12.5px; font-weight: 600; }
 
 /* ===== The status line: a quiet line of text, no box, so the board keeps the room ===== */
 .status-bar {
@@ -285,6 +317,9 @@ body { min-height: 100vh; }
 }
 .card h3 { margin: 0 0 10px; font-size: 18px; color: var(--uiText); }
 .card-message { margin: 0 0 12px; font-size: 15px; color: var(--ui-secondary); line-height: 1.45; }
+/* Under the end card's text online: the rating change, and anything the host adds */
+.end-extras { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.rating-change { margin: 0; font-size: 15px; font-weight: 700; color: var(--uiText); font-variant-numeric: tabular-nums; }
 .card-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .promo { z-index: 40; padding: 24px 12px; }
 .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

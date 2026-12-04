@@ -1,0 +1,206 @@
+/* The splash: the post in the feed. One screen, tap only, no scrolling, from 288 to 880 px
+   wide and 320 or 512 px tall. Each layout of the game gives a few colours (js/layouts/*.js,
+   assets/layouts/*.css); with no layout chosen yet it follows the device: Studio when light,
+   Midnight glass when dark. No web fonts: the system's own, so it shows at once. */
+
+:root, html[data-l="studio"] {
+  /* Studio */
+  --page: #f3f4f6; --page2: #f3f4f6; --panel: #ffffff; --text: #111827; --muted: #6b7280;
+  --border: #e5e7eb; --accent: #2f6fed; --primary: #2f6fed; --primary-ink: #fff;
+  --light: #e9edf1; --dark: #94a8bc; --gap: #2a303b; --gap-ink: #8590a2; --hl: rgba(255, 200, 40, .42);
+  --badge: #d9363e; --r: 10px; --title-font: inherit; --shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  --board-shadow: 0 2px 6px rgba(15, 23, 42, .08), 0 10px 24px rgba(15, 23, 42, .1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Midnight glass */
+    --page: #070b1d; --page2: #0b1236; --panel: rgba(255, 255, 255, .07); --text: #f3f6ff; --muted: #a3aed0;
+    --border: rgba(255, 255, 255, .13); --accent: #7dd3fc; --primary: linear-gradient(135deg, #67e8f9 0%, #8b9cfb 55%, #b794f6 100%); --primary-ink: #0a1030;
+    --light: #b9c3da; --dark: #5d6b8e; --gap: #080b1a; --gap-ink: #7683ab; --hl: rgba(120, 225, 255, .4);
+    --badge: #fb7185; --r: 12px; --shadow: inset 0 1px 0 rgba(255, 255, 255, .09);
+    --board-shadow: 0 10px 30px rgba(2, 4, 16, .5);
+    color-scheme: dark;
+  }
+}
+html[data-l="midnight"] {
+  --page: #070b1d; --page2: #0b1236; --panel: rgba(255, 255, 255, .07); --text: #f3f6ff; --muted: #a3aed0;
+  --border: rgba(255, 255, 255, .13); --accent: #7dd3fc; --primary: linear-gradient(135deg, #67e8f9 0%, #8b9cfb 55%, #b794f6 100%); --primary-ink: #0a1030;
+  --light: #b9c3da; --dark: #5d6b8e; --gap: #080b1a; --gap-ink: #7683ab; --hl: rgba(120, 225, 255, .4);
+  --badge: #fb7185; --r: 12px; --shadow: inset 0 1px 0 rgba(255, 255, 255, .09);
+  --board-shadow: 0 10px 30px rgba(2, 4, 16, .5);
+  color-scheme: dark;
+}
+html[data-l="classic"] {
+  --page: #0b0c0f; --page2: #0b0c0f; --panel: #151a2b; --text: #eef2ff; --muted: #93a4bf;
+  --border: #2a2f45; --accent: #63b3ed; --primary: #1e4f7a; --primary-ink: #fff;
+  --light: #f0d9b5; --dark: #b58863; --gap: #20232a; --gap-ink: #5a6172; --hl: rgba(155, 199, 0, .41);
+  --badge: #e53e3e; --r: 10px; --shadow: none; --board-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+html[data-l="wood"] {
+  --page: #163d2b; --page2: #235a41; --panel: rgba(9, 28, 19, .42); --text: #f4ecdb; --muted: #c9d3c6;
+  --border: rgba(227, 201, 143, .34); --accent: #e3c98f; --primary: linear-gradient(180deg, #e2c27f, #c39b52); --primary-ink: #2a1d0e;
+  --light: #ecd5ab; --dark: #a06d45; --gap: #2a1e16; --gap-ink: #a98c69; --hl: rgba(224, 176, 64, .46);
+  --badge: #b8322a; --r: 8px; --title-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .12); --board-shadow: 0 0 0 4px #4a2b18, 0 10px 26px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+html[data-l="broadcast"] {
+  --page: #0e1013; --page2: #1f232a; --panel: #22262d; --text: #f3f4f6; --muted: #8b939f;
+  --border: #2b3038; --accent: #e8392f; --primary: #e8392f; --primary-ink: #fff;
+  --light: #ebe7d9; --dark: #5a876d; --gap: #0e1013; --gap-ink: #5c6470; --hl: rgba(255, 190, 40, .5);
+  --badge: #e8392f; --r: 3px; --shadow: inset 0 0 0 1px rgba(255, 255, 255, .045);
+  --board-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+html[data-l="focus"] {
+  --page: #1c1b19; --page2: #22211e; --panel: #2d2c28; --text: #e9e5dc; --muted: #8f8a80;
+  --border: rgba(255, 255, 255, .075); --accent: #a9bf9f; --primary: #a9bf9f; --primary-ink: #1c1b19;
+  --light: #d8d4c8; --dark: #93a08c; --gap: #2b2a27; --gap-ink: #7a766d; --hl: rgba(226, 198, 118, .42);
+  --badge: #d98b7d; --r: 12px; --shadow: none; --board-shadow: 0 2px 8px rgba(0, 0, 0, .22), 0 18px 40px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+html[data-l="broadcast"] .sp-title { text-transform: uppercase; letter-spacing: .03em; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: radial-gradient(120% 90% at 30% 20%, var(--page2) 0%, var(--page) 70%) var(--page);
+  color: var(--text);
+  font: 15px/1.35 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; }
+
+/* ----- The board ----- */
+.mb { display: block; width: 100%; height: 100%; border-radius: calc(var(--r) * .6); }
+.mb-l { fill: var(--light); }
+.mb-d { fill: var(--dark); }
+.mb-g { fill: var(--gap); }
+.mb-gi { fill: var(--gap-ink); font-family: inherit; }
+.mb-h { fill: var(--hl); }
+
+/* ----- Arrangement -----
+   Narrow and short (most phones in the feed): a small board beside the title, the buttons below.
+   Narrow and tall: the title, a large board, the buttons.
+   Wide: the board on the left at full height, everything else beside it. */
+.sp {
+  --pad: 12px;
+  --board: min(40vw, calc(100vh - 196px), 160px);
+  height: 100vh;
+  padding: var(--pad);
+  display: grid;
+  grid-template-columns: var(--board) minmax(0, 1fr);
+  grid-template-rows: var(--board) 1fr auto;
+  grid-template-areas: "board head" "space space" "actions actions";
+  column-gap: 12px;
+  row-gap: 10px;
+}
+.sp-board { grid-area: board; width: var(--board); height: var(--board); border-radius: calc(var(--r) * .6); box-shadow: var(--board-shadow); }
+.sp-head { grid-area: head; min-width: 0; align-self: center; }
+.sp-actions { grid-area: actions; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+@media (max-width: 559px) and (min-height: 440px) {
+  .sp {
+    --board: min(calc(100vw - 2 * var(--pad)), calc(100vh - 2 * var(--pad) - 264px));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "head" "board" "actions";
+    justify-items: center;
+  }
+  .sp-head { justify-self: stretch; text-align: center; }
+  .sp-board { align-self: center; }
+  .sp-actions { justify-self: stretch; }
+}
+@media (min-width: 560px) {
+  .sp {
+    --pad: 16px;
+    --board: min(calc(100vh - 2 * var(--pad)), calc(100vw - 2 * var(--pad) - 280px - 20px));
+    grid-template-columns: var(--board) minmax(0, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas: "board ." "board side" "board .";
+    column-gap: 20px;
+    row-gap: 0;
+  }
+  .sp-board { grid-row: 1 / 4; align-self: center; }
+  .sp-side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 420px; }
+  .sp-head, .sp-actions { grid-area: auto; }
+}
+/* Without the wide column the head and actions sit straight in the grid */
+@media (max-width: 559px) { .sp-side { display: contents; } }
+
+/* ----- Words ----- */
+.sp-title { margin: 0; font-family: var(--title-font, inherit); font-size: 18px; font-weight: 750; line-height: 1.15; letter-spacing: -.01em; }
+.sp-line { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+@media (min-width: 560px) { .sp-title { font-size: 22px; } .sp-line { font-size: 15px; } }
+@media (min-width: 560px) and (max-height: 400px) { .sp-title { font-size: 20px; } }
+
+/* ----- Buttons ----- */
+.sp-btn {
+  position: relative;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: transform .12s ease, filter .12s ease;
+}
+.sp-btn:active { transform: scale(.97); }
+.sp-btn:hover { filter: brightness(1.06); }
+.sp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-btn svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.sp-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-primary {
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 0;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 17px;
+  font-weight: 750;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+}
+.sp-primary svg { width: 22px; height: 22px; }
+.sp-primary .sp-sub { font-size: 13px; font-weight: 600; opacity: .8; }
+.sp-primary .sp-sub:empty { display: none; }
+.sp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (min-width: 420px) and (max-width: 559px) { .sp-row { grid-template-columns: repeat(4, 1fr); } .sp-row .sp-btn { flex-direction: column; gap: 2px; min-height: 52px; font-size: 12.5px; } }
+.sp-full { color: var(--muted); }
+
+/* A count on a button: absolutely placed, so it never moves anything */
+.sp-badge {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--badge);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 20px;
+  text-align: center;
+  animation: sp-pop .25s ease-out;
+}
+@keyframes sp-pop { from { transform: scale(.4); opacity: 0; } }
+
+html[data-motion="off"] *, html[data-motion="off"] *::before { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .sp-btn, .sp-badge { transition: none; animation: none; } }

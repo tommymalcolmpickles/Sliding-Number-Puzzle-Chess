@@ -81,13 +81,26 @@ A layout is a whole look for the game, chosen from the Menu (and offered once, o
 - a sound set, `assets/sounds/<id>/`, listed in `tools/sound-sets/<id>.json` and made with `node tools/convert-sounds.mjs <path to Chrome> --set <id>`. A sound the set lacks falls back to Classic's. To hear the sets side by side, serve the game and open `/tools/sounds.html`;
 - any fonts, in `assets/fonts/` and credited in `LICENSES/`. A layout's stylesheet loads them, so a player only downloads the chosen layout's fonts.
 
-Classic is the original look and needs no stylesheet. A small script in `index.html`'s head links the chosen layout's stylesheet before the page first draws, so it never flashes Classic. Switching later cross-fades (a view transition, where the browser has them).
+Classic is the original look and needs no stylesheet. A small script in the page's head (`js/platform/web-head.js`, a file so that hosts forbidding inline scripts can run it) links the chosen layout's stylesheet before the page first draws, and keeps the page hidden until it has loaded (at most 1.5 s), so it never flashes Classic. Switching later cross-fades (a view transition, where the browser has them).
+
+A new player's layout follows the device: Studio for a light appearance, Midnight glass for a dark one, Classic if it can't be read. It is decided once, at the first visit (nothing saved yet), and saved; anyone who has played before and never chose keeps Classic. `firstLayout()` in `js/Layouts.js` and the head script make the same choice, and a test checks they agree.
 
 Things appearing and disappearing fade (`--fade` in `chess.css`, using `@starting-style` and `transition-behavior: allow-discrete`). Every duration is scaled by `--motion`, which the Animation setting sets; with Animation off nothing moves.
 
 The guide's pictures (`assets/guide/`) are drawn in Classic's colours in every layout.
 
 To check a layout at every screen size: `LAYOUT=<id> node tools/screenshots.mjs <path to Chrome> shots/<id>`. The browser tools take `CDP_PORT=<n>` to run several at once.
+
+## Hosts and online play
+
+The page can run somewhere other than the open web (the Reddit app, `devvit/`), and against someone on another device. Two seams keep that out of the rest of the code:
+
+- **The platform** (`js/platform/`, described in its README): where data is kept, where the files are, links, sharing, opening pages outside the game, and optional online play. `new Game(elements, { platform })`; the default is the web's, which behaves as the static site always has. Only `js/platform/web.js` and the head script touch `localStorage`; every module reads storage through `game.storage`. `js/boot.js` is the page start-up any host can share.
+- **The opponent** (`js/opponents/`, described in its README): nobody (two players on one device), the computer (`js/Bot.js`) or a remote player (`js/opponents/Remote.js`). Every control asks `game.mayAct(side)` before acting, so on the other player's turn online, or when watching, nothing can be played. A remote game follows the server's snapshots: the newest wins, one action ahead is animated, anything else jumps, and the player's own action shows at once and is taken back if refused.
+
+`js/opponents/FakeSession.js` is a whole online game in memory, refereed with the real rules (`js/rules/online.js`). `tests/remote-play.test.mjs` plays two Games against each other through it (promoting slides, refusals, late and repeated messages, draws, resigning, clocks, timeouts, a spectator); `tests/platform.test.mjs` runs the game on a memory platform and checks it never touches `localStorage`. `ONLINE=1 node tools/screenshots.mjs ...` (or `ONLINE=corr`) adds screenshots of an online game, with names, ratings and clocks, in any layout.
+
+`index.html` has no inline scripts or `style` attributes, so it runs under a strict Content-Security-Policy; `tools/browser-check.mjs` serves it with one and fails on any violation.
 
 ## Running it locally
 

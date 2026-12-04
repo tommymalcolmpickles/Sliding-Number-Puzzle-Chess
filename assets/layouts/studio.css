@@ -450,3 +450,13 @@ html[data-layout="studio"] .promo { padding: 0; }
   html[data-layout="studio"] .toolbar .tool { font-size: 10.5px; }
   html[data-layout="studio"] .player-name { font-size: 13.5px; }
 }
+
+/* ----- Online: rating, picture and clock (js/ClockView.js) ----- */
+html[data-layout="studio"] .player-avatar.has-picture { background: #e5e7eb; }
+html[data-layout="studio"] .player-rating { font-size: 12.5px; font-weight: 560; }
+html[data-layout="studio"] .clock { padding: 3px 10px; border-radius: 8px; background: #eef1f5; color: #4b5563; font-size: 17px; font-weight: 650; box-shadow: inset 0 0 0 1px #e3e7ee; }
+html[data-layout="studio"] .clock.running { background: #111827; color: #fff; box-shadow: none; }
+html[data-layout="studio"] .clock.low.running { background: var(--danger); }
+html[data-layout="studio"] .clock.corr { font-size: 13.5px; }
+html[data-layout="studio"] .clock.idle { background: transparent; box-shadow: none; font-size: 12.5px; color: var(--muted); }
+html[data-layout="studio"] .material:not(:empty) + .clock { margin-left: 8px; }

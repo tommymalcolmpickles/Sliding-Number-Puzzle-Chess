@@ -1,0 +1,12 @@
+{
+  // The server and shared code. src/client has its own tsconfig.json (browser conditions, DOM):
+  // @devvit/web resolves to different files for the client and the server, so one config
+  // cannot check both. `npm run typecheck` runs both.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "customConditions": []
+  },
+  "include": ["src/server", "src/shared"]
+}

@@ -8,6 +8,8 @@
 //   node tools/serve.mjs                       (in another terminal)
 //   node tools/screenshots.mjs <path to chrome.exe> [output folder, default shots] [size names...]
 //   LAYOUT=studio node tools/screenshots.mjs ...   (any layout from js/Layouts.js; default Classic)
+//   ONLINE=1 ...   also an online game (js/opponents/FakeSession.js): names, ratings, clocks
+//   ONLINE=corr ...   the same as a correspondence game (days a move)
 //
 // It uses Chrome's remote-debugging protocol directly, so it needs no dependencies.
 import { spawn } from 'node:child_process';
@@ -121,6 +123,26 @@ for (const [label, width, height, mobile] of sizes) {
   const link = await evaluate(`game.gameLink()`);
   await send('Page.navigate', { url: link }); await sleep(600); await ready(); await sleep(300);
   await shot(`${label}-replay`);
+  if (process.env.ONLINE) {
+    // An online game against a server in the page: White's view, Black's clock running low
+    await send('Page.navigate', { url }); await sleep(600); await ready();
+    await evaluate(`(async () => {
+      const { FakeServer } = await import('./js/opponents/FakeSession.js');
+      const server = new FakeServer({ mode: '${process.env.ONLINE === 'corr' ? 'corr' : 'live'}', white: { name: 'alice_plays', rating: 1432, provisional: false }, black: { name: 'BobTheBuilder', rating: 1388, provisional: true } });
+      game.startOnline(server.session('w'));
+      for (const [side, ply, code] of [['w', 0, 'd2d4'], ['b', 1, 'd7d5'], ['w', 2, 'b1c3']]) server.action(side, ply, code);
+      server.clock.b = server.mode === 'corr' ? 5 * 3600e3 + 12 * 60e3 : 14200;
+      server.changed('sync');
+      window.__server = server;
+      await new Promise(r => setTimeout(r, 300));
+      return true;
+    })()`);
+    await sleep(400);
+    await shot(`${label}-online`);
+    // Black resigns: the end card, with the rating change
+    await evaluate(`__server.resign('b'); true`); await sleep(1200);
+    await shot(`${label}-online-end`);
+  }
 }
 console.log(JSON.stringify({ saved: outDir, fit, errors }, null, 1));
 ws.close(); proc.kill();

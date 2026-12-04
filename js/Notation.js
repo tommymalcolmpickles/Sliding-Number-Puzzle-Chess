@@ -108,17 +108,17 @@ export default class Notation {
 
   reset() { this.refresh(); }
 
-  /** The whole game as text, with the header (rules, starting gap, build, result). */
+  /** The whole game as text, with the header (rules, starting gap, build, result; the players, online). */
   fullRecord() {
-    return recordText(this.game.match, { build: 'v' + VERSION });
+    const tags = typeof this.game.recordTags === 'function' ? this.game.recordTags() : {};
+    return recordText(this.game.match, { build: 'v' + VERSION, ...tags });
   }
 
   // Copies the full record. Resolves to true if the clipboard took it, false if the
   // browser refused (the caller then shows the text for copying by hand).
   async copyLogToClipboard() {
     try {
-      await navigator.clipboard.writeText(this.fullRecord());
-      return true;
+      return await this.game.platform.copy(this.fullRecord());
     } catch (error) {
       return false;
     }

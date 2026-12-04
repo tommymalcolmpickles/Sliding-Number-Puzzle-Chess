@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hub (dev, mock server)</title>
+  <!-- The game's own stylesheet, as the expanded view loads it; dev/hub.ts adds the layout's -->
+  <link rel="stylesheet" href="../../../../chess.css" />
+  <link rel="stylesheet" href="../../../dev-dist/hub.css" />
+</head>
+<body>
+  <!-- Stands in for the game page under the hub -->
+  <div class="dev-game" id="devGame">
+    <p class="dev-game-title">The game page</p>
+    <p id="devGameText">The hub is hidden. A hook ran:</p>
+    <div id="devEndCard"></div>
+    <button type="button" class="btn btn-primary" id="devBack">Back to the hub</button>
+  </div>
+  <div id="hub"></div>
+  <script type="module" src="../../../dev-dist/hub.js"></script>
+</body>
+</html>

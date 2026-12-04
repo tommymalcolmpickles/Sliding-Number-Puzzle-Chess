@@ -1,10 +1,11 @@
-// The player's preferences, saved in this browser. Rules never live here: they change the
-// game and are written into its record, so they belong to the New game card.
-import { storage } from './Storage.js';
+// The player's preferences, saved by the host (in this browser, on the web). Rules never
+// live here: they change the game and are written into its record, so they belong to the
+// New game card.
+import { storage as defaultStorage } from './Storage.js';
 
 // 'auto' means "whatever suits this device": see animation and confirmSlides below.
 const DEFAULTS = {
-  layout: 'classic',        // the look: js/Layouts.js
+  layout: 'classic',        // the look: js/Layouts.js (a new player's follows the device: see Game)
   pieceSet: 'standard',     // 'standard' (Cburnett) | 'bold' (Kenney: solid shapes, for small screens and low vision)
   sound: true,
   animation: 'auto',       // 'normal' | 'fast' | 'off'; auto = off if the device asks for reduced motion, else normal
@@ -21,11 +22,18 @@ function media(query) {
 }
 
 export class Settings {
-  constructor() {
-    this.values = { ...DEFAULTS };
+  /**
+   * storage: where settings are kept (a platform's storage).
+   * layout: the layout for a player who has never chosen one (default Classic).
+   */
+  constructor(storage = defaultStorage, { layout = DEFAULTS.layout } = {}) {
+    this.storage = storage;
+    this.values = { ...DEFAULTS, layout };
+    this.layoutChosen = false; // true once a layout is saved (chosen, or fixed at the first visit)
     try {
       const saved = JSON.parse(storage.get('settings') || '{}');
       for (const key of Object.keys(DEFAULTS)) if (typeof saved[key] === typeof DEFAULTS[key]) this.values[key] = saved[key];
+      this.layoutChosen = typeof saved.layout === 'string';
     } catch (e) { /* damaged settings: use the defaults */ }
   }
 
@@ -41,7 +49,8 @@ export class Settings {
   set(key, value) {
     if (!(key in DEFAULTS)) return;
     this.values[key] = value;
-    storage.set('settings', JSON.stringify(this.values));
+    if (key === 'layout') this.layoutChosen = true;
+    this.storage.set('settings', JSON.stringify(this.values));
   }
 
   /** How long animations run: 1 (normal), 0.5 (fast) or 0 (off). */

@@ -54,7 +54,7 @@ async function freshGame(width, height) {
   await evaluate(`localStorage.clear();
     localStorage.setItem('snpc.coachSeen', '1');
     localStorage.setItem('snpc.slid', '1');
-    localStorage.setItem('snpc.settings', JSON.stringify({ confirmSlides: 'multi', animation: 'normal' }));
+    localStorage.setItem('snpc.settings', JSON.stringify({ layout: 'classic', confirmSlides: 'multi', animation: 'normal' }));
     location.hash = ''; true`);
   await send('Page.reload', {});
   for (let i = 0; i < 40; i++) { await sleep(150); if (await evaluate(`typeof game === 'object' && !!game.match`)) break; }

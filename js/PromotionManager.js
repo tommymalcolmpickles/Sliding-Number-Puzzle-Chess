@@ -21,13 +21,25 @@ export default class PromotionManager {
     this.showPromotion(pawn.color, pawn.r, pawn.c, piece => this.ask(pawns, done, [...chosen, piece]));
   }
 
+  /** Closes the dialog without a choice (online, when the server has moved on without it). */
+  cancel() {
+    if (!this.promoEl) return;
+    if (this.promoEl.style.display === 'flex') this.promoEl.style.display = 'none';
+    if (this.promoChoices.replaceChildren) this.promoChoices.replaceChildren();
+    else this.promoChoices.innerHTML = '';
+  }
+
   showPromotion(color, r, c, cb) {
     if (this.promoChoices.replaceChildren) this.promoChoices.replaceChildren();
     else this.promoChoices.innerHTML = '';
     // Addressed to the pawn's owner, and placed on their side: White's at the bottom of
-    // the screen, Black's at the top (the side of the board each player sits at)
-    this.promoTitle.textContent = `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes.`;
-    this.promoEl.style.alignItems = color === 'w' ? 'flex-end' : 'flex-start';
+    // the screen, Black's at the top (the side of the board each player sits at). Online,
+    // the owner is the player here, who always sits at the bottom.
+    const online = !!this.game.remote;
+    this.promoTitle.textContent = online
+      ? `You choose: your pawn on ${sqName(r, c)} promotes.`
+      : `${color === 'w' ? 'White' : 'Black'} chooses: your pawn on ${sqName(r, c)} promotes.`;
+    this.promoEl.style.alignItems = online || color === 'w' ? 'flex-end' : 'flex-start';
     this.promoEl.setAttribute('aria-label', `${color === 'w' ? 'White' : 'Black'} chooses a piece`);
     this.promoHint.textContent = 'Choose the piece:';
     this.game.audioManager.playPrompt();

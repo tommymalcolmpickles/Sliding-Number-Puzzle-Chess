@@ -1,0 +1,36 @@
+{
+  "name": "sliding-puzzle-chess",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sliding Number Puzzle Chess on Reddit (Devvit Web). The client bundles the browser game from the repo root.",
+  "type": "module",
+  "scripts": {
+    "sync-assets": "node tools/sync-assets.mjs",
+    "game-html": "node tools/build-game-html.mjs",
+    "prepare-client": "npm run sync-assets && npm run game-html",
+    "build": "npm run prepare-client && vite build",
+    "watch": "npm run prepare-client && vite build --watch",
+    "dev": "devvit playtest",
+    "test": "vitest run",
+    "typecheck": "tsc -p . && tsc -p src/client && tsc -p tsconfig.tools.json",
+    "check-config": "node tools/check-config.mjs --built",
+    "check-client": "node tools/check-client.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run check-config"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6",
+    "@hono/node-server": "2.1.6",
+    "hono": "4.13.17"
+  },
+  "devDependencies": {
+    "@devvit/start": "0.15.6",
+    "@types/node": "24.19.2",
+    "devvit": "0.15.6",
+    "typescript": "6.0.3",
+    "vite": "8.3.7",
+    "vitest": "5.1.0"
+  }
+}

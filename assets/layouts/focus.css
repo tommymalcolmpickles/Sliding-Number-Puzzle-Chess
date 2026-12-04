@@ -758,3 +758,12 @@ html[data-layout="focus"] .card-dlg.light { align-items: flex-end; padding-botto
   html[data-layout="focus"] .overlay[style*="none"] .card { transform: none; }
   html[data-layout="focus"] .status.nudge { animation: none; }
 }
+
+/* ----- Online: rating, picture and clock (js/ClockView.js): plain figures, no boxes ----- */
+html[data-layout="focus"] .player-avatar.has-picture { width: 18px; height: 18px; }
+html[data-layout="focus"] .player-rating { font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+html[data-layout="focus"] .clock { min-width: 0; padding: 0 2px; border-radius: 0; background: transparent; color: var(--faint); font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+html[data-layout="focus"] .clock.running { background: transparent; color: var(--uiText); }
+html[data-layout="focus"] .clock.low.running { background: transparent; color: var(--danger); }
+html[data-layout="focus"] .clock.corr { font-size: 12.5px; }
+html[data-layout="focus"] .clock.idle { font-size: 11px; letter-spacing: .06em; }

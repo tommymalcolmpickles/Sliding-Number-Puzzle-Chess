@@ -1,0 +1,6 @@
+{
+  // The build configuration files (vite.config.ts, vitest.config.ts)
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": ["node"] },
+  "include": ["vite.config.ts", "vitest.config.ts"]
+}

@@ -1,0 +1,5 @@
+/* Dev page only: the stand-in for the game page under the hub */
+.dev-game { display: none; max-width: 520px; margin: 40px auto; padding: 16px; color: var(--uiText); }
+.dev-game[data-on] { display: block; }
+.dev-game-title { font-size: 20px; font-weight: 800; }
+#devEndCard .card { margin: 16px 0; }

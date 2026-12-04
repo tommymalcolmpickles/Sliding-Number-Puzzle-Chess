@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "sliding-puzzle-chess",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "splash/index.html",
+        "height": "tall"
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "realtime": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_POST", "SUBMIT_COMMENT"]
+    }
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/install"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Sliding Chess: create the hub post",
+        "description": "Posts the game's hub (play, challenges, leaderboards) in this subreddit",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/create-hub"
+      }
+    ]
+  },
+  "scheduler": {
+    "tasks": {
+      "minute": {
+        "endpoint": "/internal/cron/minute",
+        "cron": "* * * * *"
+      },
+      "daily": {
+        "endpoint": "/internal/cron/daily",
+        "cron": "0 0 * * *"
+      },
+      "purge": {
+        "endpoint": "/internal/cron/purge",
+        "cron": "0 4 * * *"
+      }
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "challengeMessages": {
+        "type": "boolean",
+        "label": "Send challenge messages",
+        "helpText": "When a player challenges someone by name, the app account sends that person one private message with the link. Off: invites go by share link and in-app only.",
+        "defaultValue": true
+      },
+      "challengeMessagesPerDay": {
+        "type": "number",
+        "label": "Challenge messages per player per day",
+        "helpText": "At most this many app-sent challenge messages per challenger per day (0 to 100).",
+        "defaultValue": 5,
+        "validationEndpoint": "/internal/settings/messages-per-day"
+      },
+      "rankedMinAccountAgeDays": {
+        "type": "number",
+        "label": "Minimum account age for ranked games (days)",
+        "helpText": "0 lets every account play ranked games.",
+        "defaultValue": 0,
+        "validationEndpoint": "/internal/settings/account-age"
+      },
+      "offerComputerAfterSeconds": {
+        "type": "number",
+        "label": "Offer the computer after (seconds)",
+        "helpText": "How long a player searching for a live game waits before an unrated game against the computer is offered (5 to 600). The search goes on.",
+        "defaultValue": 20,
+        "validationEndpoint": "/internal/settings/offer-computer"
+      },
+      "dailyStart": {
+        "type": "string",
+        "label": "First day of the daily puzzle",
+        "helpText": "UTC date as yyyy-mm-dd. Daily puzzles and daily challenges are posted from this day on.",
+        "placeholder": "2027-01-01",
+        "defaultValue": "2027-01-01",
+        "validationEndpoint": "/internal/settings/daily-start"
+      }
+    }
+  },
+  "additionalSourceRoots": ["../js"],
+  "scripts": {
+    "dev": "npm run watch",
+    "build": "npm run build"
+  },
+  "dev": {
+    "subreddit": "mydevvitsandbox"
+  }
+}

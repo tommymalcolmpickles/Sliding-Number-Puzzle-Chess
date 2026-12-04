@@ -6,19 +6,25 @@ import Notation from './Notation.js';
 import AudioManager from './AudioManager.js';
 import Puzzles from './Puzzles.js';
 import Bot from './Bot.js';
+import Local, { colourName } from './opponents/Local.js';
+import Remote from './opponents/Remote.js';
 import { LEVELS } from './bot/engine.js';
 import { BoardView, RulesView } from './GameView.js';
 import { Match } from './rules/match.js';
 import { status as positionStatus, inCheck, kingSquare, attackers, slideOptions, previewBeforePromotion, pawnsToPromote, apply, blockFromName, blockName, sqName } from './rules/core.js';
 import { matchTyped } from './rules/notation.js';
 import { encodeGame, decodeGame } from './rules/record.js';
-import { archive } from './Archive.js';
-import { storage } from './Storage.js';
+import { createArchive } from './Archive.js';
 import { Settings } from './Settings.js';
 import { pieceIcon } from './Renderer.js';
-import { LAYOUTS, applyLayout } from './Layouts.js';
+import { LAYOUTS, applyLayout, firstLayout } from './Layouts.js';
 import { STRINGS } from './Strings.js';
 import { VERSION } from './Constants.js';
+import { applyStartState } from './Elements.js';
+import { webPlatform } from './platform/web.js';
+import { definePlatform } from './platform/platform.js';
+import { menuItems, menuContext } from './Menu.js';
+import { updatePlayerRows } from './PlayerRows.js';
 
 // What each computer level is like, for the New game card
 const LEVEL_ABOUT = {
@@ -28,16 +34,28 @@ const LEVEL_ABOUT = {
   strong: 'thinks deepest',
 };
 
-// Where bug reports go
-const ISSUES_URL = 'https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues/new';
-
 // The game as the page runs it: one Match (the rules and the record of play, in js/rules/)
 // plus everything that belongs to the screen: what is selected, which dialog is open,
 // sounds, the move list, saving and replays. This class never decides what is legal; it
 // asks the Match.
+//
+// Where it runs is the platform's business (js/platform/: storage, files, links, sharing);
+// who it plays against is the opponent's (js/opponents/: nobody, the computer, or someone
+// on another device through the host's session).
 export default class Game {
-  constructor(elements) {
+  /**
+   * elements: the page's elements by name (js/Elements.js).
+   * platform: the host (js/platform/README.md); the open web's by default.
+   */
+  constructor(elements, { platform = webPlatform } = {}) {
     this.elements = elements;
+    applyStartState(elements); // before anything is drawn
+    this.platform = definePlatform(platform);
+    this.storage = this.platform.storage;
+    this.archive = createArchive(this.storage);
+    this.listeners = new Map();   // the host's event listeners (on/emit below)
+    this.menuCustomizers = [];    // the host's changes to the Menu (customizeMenu)
+    this.endCardExtras = null;    // the host's extras for the end card: () => HTMLElement[]
     this.match = new Match({ gap: 'e3' }); // replaced when a game starts
     // While a player is choosing a promotion piece, the board shows the pawn already on its
     // last rank: { squares, gaps }. Null at all other times.
@@ -55,13 +73,13 @@ export default class Game {
     // When showing a shared game: { match, positions, index }. Null in normal play.
     // With live: true, it is the game in progress being looked back over.
     this.replay = null;
-    this.settings = new Settings();
+    this.settings = this.makeSettings({ firstVisit: true });
     // A slide shown before it is played: { origin, gap }, waiting for the confirming tap;
     // or { origin, gap, refused: true, line } while a refused slide shows why.
     this.slidePreview = null;
     this.bannerNote = null;    // a short-lived message in the mover's banner
     this.koExplained = false;  // the ko message has been shown once in this game
-    this.movesOpen = storage.get('movesOpen') === '1'; // the move list is folded away unless opened
+    this.movesOpen = this.storage.get('movesOpen') === '1'; // the move list is folded away unless opened
     this.board = new BoardView(this);
     this.moveGenerator = new RulesView(this);
     this.renderer = new Renderer(elements.boardSvg, elements.phaseAbove, elements.phaseBelow, this);
@@ -73,9 +91,12 @@ export default class Game {
     });
     this.promotionManager = new PromotionManager(this, elements.promo, elements.promoTitle, elements.promoChoices, elements.promoHint);
     this.dialogManager = new DialogManager(this, elements);
-    this.audioManager = new AudioManager();
+    this.audioManager = new AudioManager({ asset: this.platform.asset });
     this.puzzles = new Puzzles(this);
+    // Who the other player is: nobody (two players here), the computer, or someone online
     this.bot = new Bot(this);
+    this.local = new Local(this);
+    this.remote = null;
     this.audioManager.setSoundEnabled(this.settings.get('sound'));
     this.layout = null;
     applyLayout(this, this.settings.get('layout'));
@@ -85,8 +106,96 @@ export default class Game {
       elements.promo.style.display === 'flex' ||
       this.dialogManager.cardOpen ||
       (elements.warnDlg && elements.warnDlg.style.display === 'flex') ||
-      this.isSliding || this.revealing || this.puzzles.busy || this.bot.thinking
+      this.isSliding || this.revealing || this.puzzles.busy || this.opponent.busy
     );
+  }
+
+  // The settings, with the layout a player who never chose one should see. At the first
+  // visit (nothing saved yet) the device decides, Studio for light or Midnight glass for
+  // dark, and that is saved; anyone who has been here before keeps Classic until they choose.
+  makeSettings({ firstVisit = false } = {}) {
+    const fresh = !this.storage.keys().length;
+    const settings = new Settings(this.storage, { layout: fresh ? firstLayout(this.platform.colorScheme()) : 'classic' });
+    if (firstVisit && fresh && !settings.layoutChosen) settings.set('layout', settings.get('layout'));
+    return settings;
+  }
+
+  // ---------- Who is playing (js/opponents/README.md) ----------
+
+  /** The other player: the remote one online, the computer, or nobody (two players here). */
+  get opponent() { return this.remote || (this.bot.active ? this.bot : this.local); }
+  /** The side the player at this device plays: 'w' or 'b', or null for both (or, online, a spectator). */
+  get localSide() { return this.opponent.localSide; }
+  /** May the player here act for `side` (move, slide, choose a piece, claim)? */
+  mayAct(side = this.toMove) { return this.opponent.mayAct(side); }
+  /** Who plays a side, in words: "White", or a player's name online. */
+  sideName(c) { return this.opponent.sideName(c); }
+  /** The players and the kind of game, for the text record (online only; else the record's defaults). */
+  recordTags() { return this.remote ? this.remote.recordTags() : {}; }
+
+  // ---------- The host's hooks ----------
+
+  /** Listens for an event: 'new-game-request', 'rematch', 'over', 'left'. Returns a function that stops listening. */
+  on(event, fn) {
+    if (!this.listeners.has(event)) this.listeners.set(event, new Set());
+    this.listeners.get(event).add(fn);
+    return () => this.listeners.get(event).delete(fn);
+  }
+  /** Tells the host's listeners; returns true if anyone was listening. */
+  emit(event, data) {
+    const set = this.listeners.get(event);
+    if (!set || !set.size) return false;
+    for (const fn of [...set]) fn(data);
+    return true;
+  }
+
+  /**
+   * Changes the Menu: fn(items, context) returns the items to show. Items are
+   * { id, label, onClick, primary?, keepOpen? }; context says what is on: { online, playing,
+   * replay, puzzle, over, spectator }. Returns a function that undoes it. (js/Menu.js lists the ids.)
+   */
+  customizeMenu(fn) {
+    this.menuCustomizers.push(fn);
+    return () => { this.menuCustomizers = this.menuCustomizers.filter(f => f !== fn); };
+  }
+
+  /** Plays a game through the host's session (js/opponents/README.md): the board follows the server. */
+  startOnline(session) {
+    if (this.remote) this.detachRemote();
+    this.bot.opponent = null; // a saved game against the computer stays saved (not stop(), which forgets it)
+    this.bot.cancel();
+    this.puzzles.leave();
+    this.dialogManager.closeCard();
+    this.promotionManager.cancel();
+    this.replay = null;
+    this.revealing = false;
+    this.pending = null;
+    this.gapSelected = false;
+    this.remote = new Remote(this, session);
+    this.remote.start();
+    return this.remote;
+  }
+
+  /** Stops following the online game; the board stays as it was, not playable. The host shows what comes next. */
+  leaveOnline() {
+    if (!this.remote) return;
+    this.detachRemote();
+    this.gapSelected = false;
+    this.replay = null;
+    this.pending = null;
+    this.sel = null;
+    this.selMoves = [];
+    this.setFlipped(false);
+    this.dialogManager.closeCard();
+    this.redraw();
+    this.emit('left');
+  }
+
+  detachRemote() {
+    if (!this.remote) return;
+    this.remote.detach();
+    this.remote = null;
+    updatePlayerRows(this);
   }
 
   // ---------- What the rest of the page reads ----------
@@ -116,11 +225,12 @@ export default class Game {
   /** True while a game is being played (not over, not a replay, not starting up). */
   get playing() { return this.gapSelected && !this.replay && !this.over; }
   /** True until the first slide on this device: the gap then says "SLIDE". */
-  get slideHint() { return this.playing && !storage.get('slid'); }
+  get slideHint() { return this.playing && !this.storage.get('slid'); }
 
   redraw() {
     this.renderer.drawBoard(this);
     this.renderer.setPhaseText(this);
+    updatePlayerRows(this);
     this.updateCapturedPiecesDisplay();
     this.updateClaimButton();
     this.updateProgressLine();
@@ -132,7 +242,7 @@ export default class Game {
 
   // The Move | Slide switch (tapping the gap does the same)
   setMode(mode) {
-    if (!this.playing || this.isLocked() || this.pending) return;
+    if (!this.playing || this.isLocked() || this.pending || !this.mayAct(this.toMove)) return;
     this.mode = mode;
     this.sel = null;
     this.selMoves = [];
@@ -140,16 +250,19 @@ export default class Game {
     this.redraw();
   }
 
-  // The switch shows the mode; Take back shows only when takebacks are allowed
+  // The switch shows the mode; Take back shows only when takebacks are allowed.
+  // On the other player's turn online (or watching), the switch is off. While the computer
+  // thinks it stays as it is: the board simply waits.
   updateControls() {
     const { modeMove, modeSlide, takeBack } = this.elements;
+    const off = !this.playing || (!this.mayAct(this.toMove) && !this.opponent.busy);
     for (const [el, mode] of [[modeMove, STRINGS.MODE_MOVE], [modeSlide, STRINGS.MODE_SLIDE]]) {
       if (!el) continue;
       el.setAttribute('aria-pressed', String(this.playing && this.mode === mode));
-      el.disabled = !this.playing;
+      el.disabled = off;
     }
     if (takeBack) {
-      takeBack.style.display = this.settings.get('takebacks') && !this.puzzles.current ? '' : 'none';
+      takeBack.style.display = this.settings.get('takebacks') && !this.puzzles.current && this.opponent.canTakeBack ? '' : 'none';
       takeBack.disabled = !this.playing || !this.match.actions.length;
     }
     // Moves: open or folded, with the number of actions played
@@ -180,7 +293,7 @@ export default class Game {
   // Opens or folds the move list (remembered on this device)
   toggleMoves(open = !this.movesOpen) {
     this.movesOpen = open;
-    storage.set('movesOpen', open ? '1' : '0');
+    this.storage.set('movesOpen', open ? '1' : '0');
     this.updateControls();
     if (open) this.notation.refresh(); // and scroll to the newest action
   }
@@ -189,7 +302,7 @@ export default class Game {
   nudge() {
     // In a puzzle the note stays until the next tap (some players read slowly)
     if (this.puzzles.current) { this.bannerNote = `You're playing ${this.colourName(this.puzzles.current.player)} in this puzzle.`; return; }
-    this.bannerNote = `${this.colourName(this.toMove)} to move · two players, one device`;
+    this.bannerNote = this.opponent.nudgeText(); // "two players, one device" only where that is so
     clearTimeout(this.nudgeTimer);
     this.nudgeTimer = setTimeout(() => { this.bannerNote = null; this.renderer.setPhaseText(this); }, 2400);
     if (this.nudgeTimer && this.nudgeTimer.unref) this.nudgeTimer.unref();
@@ -333,9 +446,14 @@ export default class Game {
       if (own.length) this.promotionManager.ask(own, finish); else finish([]);
       return true;
     }
-    if (this.bot.active && pawns.some(p => p.color === this.bot.opponent.side)) {
+    // Against an opponent (the computer, or a player online), it chooses for its own pawns:
+    // the computer at once, a player online on their own device (the slide waits till then)
+    if (pawns.some(p => !this.mayAct(p.color))) {
       const own = pawns.filter(p => p.color === mover);
-      const finish = (ownPieces) => { this.pending = null; this.commit(this.bot.choosePromotion(options, pawns, ownPieces)); };
+      const finish = (ownPieces) => {
+        const chosen = this.opponent.promoteFor({ options, pawns, mover, ownPieces });
+        if (chosen) { this.pending = null; this.commit(chosen); }
+      };
       if (own.length) this.promotionManager.ask(own, finish); else finish([]);
       return true;
     }
@@ -352,6 +470,7 @@ export default class Game {
     if (this.replay) return 'This is a replay. Start a new game to play.';
     if (!this.playing) return this.over ? 'The game is over.' : 'Start a game first.';
     if (this.isLocked() || this.pending) return 'Finish the current choice first.';
+    if (!this.mayAct(this.toMove)) return this.localSide ? 'It\'s not your turn.' : 'You\'re watching this game.';
     if (this.puzzles.current && this.puzzles.current.waiting) this.puzzles.retry(); // typing after a verdict is trying again
     const found = matchTyped(this.match.position, text, this.match.rules, this.match.legal);
     if (found.action) { this.playAction(found.action); return ''; }
@@ -392,7 +511,7 @@ export default class Game {
     const mover = before.toMove;
     const victim = this.noteAction(before, played);
     if (played.type === 'move') this.audioManager.playMove({ capture: !!victim, castle: !!played.castle });
-    else if (!storage.get('slid')) storage.set('slid', '1'); // the gap no longer needs to say "SLIDE"
+    else if (!this.storage.get('slid')) this.storage.set('slid', '1'); // the gap no longer needs to say "SLIDE"
     this.mode = STRINGS.MODE_MOVE;
     this.sel = null;
     this.selMoves = [];
@@ -424,12 +543,13 @@ export default class Game {
       // The first time ko restricts a player in a game, say so once
       if (!this.match.over && !this.koExplained && !this.puzzles.current && slideOptions(after, this.match.rules).some(s => s.status === 'ko')) {
         this.koExplained = true;
-        this.dialogManager.toast(`Ko: ${this.colourName(after.toMove)} can't push those blocks straight back this turn.`, 3500);
+        this.dialogManager.toast(`Ko: ${this.sideName(after.toMove)} can't push those blocks straight back this turn.`, 3500);
       }
     }
     this.announce(mover, played, check);
     this.puzzles.afterAction(played, mover);
-    this.bot.wake(); // the computer's turn, in a game against it
+    // The opponent hears of it: the computer's turn, or the player's action sent online
+    this.opponent.afterAction(played, mover, before);
   }
 
   // Says the action in words, for screen readers: "White slid block e5 to e3. Check."
@@ -438,8 +558,8 @@ export default class Game {
     if (!el) return;
     const text = this.notation.texts[this.notation.texts.length - 1] || '';
     let said = played.type === 'slide' && !played.promos
-      ? `${this.colourName(mover)} slid block ${blockName(played.origin)} to ${blockName(played.gap)}.`
-      : `${this.colourName(mover)} played ${text.replace(/[+#]$/, '')}.`;
+      ? `${this.sideName(mover)} slid block ${blockName(played.origin)} to ${blockName(played.gap)}.`
+      : `${this.sideName(mover)} played ${text.replace(/[+#]$/, '')}.`;
     if (this.match.over) said += ' ' + this.dialogManager.resultTitle() + '.';
     else if (check) said += ' Check.';
     el.textContent = said;
@@ -449,19 +569,20 @@ export default class Game {
   // record, restoring everything that depends on the history: ko, castling and en passant
   // rights, and the count of repeated positions.
   takeBack() {
-    if (!this.settings.get('takebacks') || !this.playing || this.isLocked() || this.pending || !this.match.actions.length) return;
+    if (!this.settings.get('takebacks') || !this.opponent.canTakeBack || !this.playing || this.isLocked() || this.pending || !this.match.actions.length) return;
     const old = this.match;
     // Against the computer, Undo goes back to the player's own turn: the computer's reply
     // and the player's move both come off (or just the one, at the very start)
+    const bot = this.opponent.kind === 'bot';
     let drop = 1;
-    if (this.bot.active) drop = old.toMove === this.bot.human ? Math.min(2, old.actions.length) : 1;
-    if (this.bot.active && old.actions.length - drop < 0) return;
+    if (bot) drop = old.toMove === this.localSide ? Math.min(2, old.actions.length) : 1;
+    if (bot && old.actions.length - drop < 0) return;
     const match = new Match({ gap: old.startGap || 'e3', rules: old.rules, position: old.startGap ? null : old.start });
     for (const a of old.actions.slice(0, -drop)) match.play(a);
     this.resumeMatch(match);
     this.save();
     this.dialogManager.toast(drop === 2 ? 'Took back your move and the reply.' : 'Took back the last turn.');
-    this.bot.wake(); // if that left it the computer's turn (it moved first)
+    this.opponent.wake(); // if that left it the computer's turn (it moved first)
   }
 
   // Records what the board shows about an action: the last-action highlight and the
@@ -500,16 +621,20 @@ export default class Game {
     this.save();
     this.keepInHistory();
     this.dialogManager.showResult();
-    this.audioManager.playEnd();
+    this.audioManager.playEnd(this.opponent.outcome()); // a win or a loss sound, if the set has one
+    this.emit('game-end', { result: this.match.result });
   }
 
   // ---------- Draws and resigning ----------
 
-  // "Claim draw" is offered only while a claim is available to the side to move
+  // "Claim draw" is offered only while a claim is available to the side to move, and only
+  // to the player who plays that side (while the computer thinks, it stays as it was)
+  get claims() { return this.playing && (this.mayAct(this.toMove) || this.opponent.busy) ? this.match.claims() : []; }
+
   updateClaimButton() {
     const button = this.elements.claimDraw;
     if (!button) return;
-    const claims = this.playing ? this.match.claims() : [];
+    const claims = this.claims;
     button.style.display = claims.length ? '' : 'none';
     if (claims.length) button.textContent = `Claim draw: ${claims[0]}`;
   }
@@ -525,18 +650,21 @@ export default class Game {
 
   claimDraw() {
     const claims = this.match.claims();
-    if (!claims.length || this.isLocked() || !this.playing) return;
+    if (!claims.length || this.isLocked() || !this.playing || !this.mayAct(this.toMove)) return;
+    if (this.remote) { this.remote.claimDraw(claims[0]); return; } // the server ends it
     this.match.claimDraw(claims[0]);
     this.announceResult();
     this.redraw();
   }
 
-  colourName(c) { return c === 'w' ? 'White' : 'Black'; }
+  colourName(c) { return colourName(c); }
 
-  // The player to move resigns, after confirming
+  // The player to move resigns, after confirming (online, either player, on either turn;
+  // against the computer, the player, even while it thinks)
   resign() {
-    if (!this.playing) return;
-    const me = this.toMove;
+    if (!this.playing || !this.opponent.mayResign) return;
+    if (this.remote) { this.remote.resign(); return; }
+    const me = this.localSide || this.toMove;
     this.dialogManager.showCard({
       kind: 'confirm-resign',
       title: `Resign as ${this.colourName(me)}?`,
@@ -548,40 +676,26 @@ export default class Game {
     });
   }
 
-  // The player to move offers a draw; the device is handed to the other player to answer
+  // A draw offer: on this device it is handed to the other player to answer; the computer
+  // answers at once; online it goes to the other player's device
   offerDraw() {
-    if (!this.playing) return;
-    if (this.bot.active) {
-      if (this.bot.answerDraw()) { this.match.agreeDraw(); this.announceResult(); this.redraw(); }
-      else this.dialogManager.toast(`${this.bot.name} declines the draw.`, 3000);
-      return;
-    }
-    const me = this.colourName(this.toMove), them = this.colourName(this.toMove === 'w' ? 'b' : 'w');
-    this.dialogManager.showCard({
-      kind: 'draw-offer',
-      title: `${me} offers a draw`,
-      message: `${them}: do you accept?`,
-      buttons: [
-        { label: 'Accept', onClick: () => { this.match.agreeDraw(); this.announceResult(); this.redraw(); } },
-        { label: 'Decline', primary: true, onClick: () => this.dialogManager.toast(`${them} declined the draw.`) },
-      ],
-    });
+    if (!this.playing || !this.opponent.mayResign) return;
+    this.opponent.offerDraw();
   }
 
   // ---------- Past games (kept in this browser only: js/Archive.js) ----------
 
   keepInHistory() {
     if (this.replay || !this.gapSelected) return;
-    const bot = this.bot.active ? this.bot.opponent : null;
-    const name = c => (bot ? (c === bot.side ? `${this.bot.name} (computer)` : 'You') : this.colourName(c));
-    archive.add(this.match, { white: name('w'), black: name('b'), mode: bot ? 'vs computer' : 'two players', build: 'v' + VERSION });
+    const who = this.opponent.archiveNames(); // null: not kept (watched online, or aborted)
+    if (who) this.archive.add(this.match, { ...who, build: 'v' + VERSION });
   }
 
   // One line for a past game: when, against whom, how it ended, how long
   pastGameLabel(g) {
     const d = new Date(g.when);
     const date = isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    const vs = g.mode === 'vs computer' ? `vs ${(g.white === 'You' ? g.black : g.white).replace(' (computer)', '')}` : '2 players';
+    const vs = g.mode === 'vs computer' || g.mode === 'online' ? `vs ${(g.white === 'You' ? g.black : g.white).replace(' (computer)', '')}` : '2 players';
     const youAre = g.white === 'You' ? 'w' : g.black === 'You' ? 'b' : null;
     const winner = g.result === '1-0' ? 'w' : g.result === '0-1' ? 'b' : null;
     const outcome = !winner ? 'Draw' : youAre ? (winner === youAre ? 'You won' : 'You lost') : `${this.colourName(winner)} won`;
@@ -589,7 +703,7 @@ export default class Game {
   }
 
   showPastGames() {
-    const games = archive.list();
+    const games = this.archive.list();
     const shown = games.slice(0, 15);
     this.dialogManager.showCard({
       kind: 'past-games',
@@ -611,7 +725,7 @@ export default class Game {
 
   // Every kept game as one text file of records, for studying them elsewhere
   downloadPastGames() {
-    const text = archive.exportText();
+    const text = this.archive.exportText();
     try {
       const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
       const a = document.createElement('a');
@@ -630,7 +744,7 @@ export default class Game {
       title: 'Clear your past games?',
       message: "They are kept only in this browser, so they can't be brought back.",
       buttons: [
-        { label: 'Clear', primary: true, onClick: () => { archive.clear(); this.dialogManager.toast('Past games cleared.'); } },
+        { label: 'Clear', primary: true, onClick: () => { this.archive.clear(); this.dialogManager.toast('Past games cleared.'); } },
         { label: 'Cancel', onClick: () => this.showPastGames() },
       ],
       onDismiss: () => {},
@@ -639,43 +753,20 @@ export default class Game {
 
   // ---------- The menu ----------
 
+  // What it offers is listed in js/Menu.js; the host may change the list (customizeMenu).
+  // (Online, a promoting slide waiting for the other player's choice doesn't close it.)
   showMenu() {
-    if (this.isSliding || this.revealing || this.pending) return;
-    const items = [];
-    if (this.puzzles.current) {
-      // Solving a puzzle: no resigning, draws or game links, just the way out
-      items.push({ label: 'All puzzles', primary: true, onClick: () => this.puzzles.showHome() });
-      items.push({ label: 'New game', onClick: () => this.showNewGameCard() });
-    } else if (this.replay) {
-      items.push({ label: this.replay.live ? 'Back to game' : 'New game', primary: true, onClick: () => this.exitReplay() });
-      items.push({ label: 'Copy game link', keepOpen: true, onClick: () => this.copyGameLink() });
-      items.push({ label: 'Copy as text', keepOpen: true, onClick: () => this.copyRecordText() });
-    } else {
-      items.push({ label: 'New game', onClick: () => this.askNewGame() });
-      items.push({ label: 'Puzzles', onClick: () => this.puzzles.showHome() });
-      items.push({ label: 'Past games', onClick: () => this.showPastGames() });
-      if (this.playing) {
-        items.push({ label: 'Resign', onClick: () => this.resign() });
-        items.push({ label: 'Offer draw', onClick: () => this.offerDraw() });
-        const claims = this.match.claims();
-        if (claims.length) items.push({ label: `Claim draw: ${claims[0]}`, onClick: () => this.claimDraw() });
-      }
-      if (this.gapSelected) {
-        items.push({ label: 'Copy game link', keepOpen: true, onClick: () => this.copyGameLink() });
-        items.push({ label: 'Copy as text', keepOpen: true, onClick: () => this.copyRecordText() });
-      }
-    }
-    if (this.gapSelected || this.replay || this.puzzles.current) items.push({ label: 'Describe board', onClick: () => this.showDescription() });
-    items.push({ label: 'How to Play', onClick: () => this.dialogManager.showHowToPlayDialog() });
-    items.push({ label: 'Layout', onClick: () => this.showLayouts() });
-    items.push({ label: 'Settings', onClick: () => this.showSettings() });
-    items.push({ label: 'Close' });
+    if (this.isSliding || this.revealing || (this.pending && !(this.remote && this.remote.pendingSlide))) return;
+    let items = menuItems(this);
+    const context = menuContext(this);
+    for (const fn of this.menuCustomizers) items = fn(items, context) || items;
     this.dialogManager.showCard({ kind: 'menu', title: 'Menu', buttons: items, onDismiss: () => {} });
   }
 
   // ---------- Settings ----------
 
-  // Preferences, saved in this browser. (Rules are not settings: they belong to the New game card.)
+  // Preferences, saved by the host (in this browser, on the web). (Rules are not settings:
+  // they belong to the New game card.)
   showSettings() {
     const s = this.settings;
     const body = document.createElement('div');
@@ -753,8 +844,8 @@ export default class Game {
       message: 'This removes the saved game, your settings and the first-run tips from this browser.',
       buttons: [
         { label: 'Clear', primary: true, onClick: () => {
-          for (const key of ['game', 'settings', 'coachSeen', 'slid']) storage.remove(key);
-          this.settings = new Settings();
+          for (const key of ['game', 'settings', 'coachSeen', 'slid']) this.storage.remove(key);
+          this.settings = this.makeSettings();
           this.audioManager.setSoundEnabled(this.settings.get('sound'));
           applyLayout(this, this.settings.get('layout'), { animate: true });
           this.applyMotion();
@@ -825,9 +916,11 @@ export default class Game {
     const parts = ['**What happened?**', '', '', '**What should have happened?**', '', ''];
     const hasGame = this.gapSelected || this.replay;
     const tail = `Version: v${VERSION}`;
-    const url = body => `${ISSUES_URL}?title=${encodeURIComponent('Rules bug: ')}&body=${encodeURIComponent(body)}`;
+    const issues = this.platform.links.issues;
+    if (!issues) return null; // a host with nowhere to report bugs
+    const url = body => `${issues}?title=${encodeURIComponent('Rules bug: ')}&body=${encodeURIComponent(body)}`;
     if (!hasGame) return url([...parts, tail].join('\n'));
-    const link = `Game (open to replay it): ${this.gameLink()}`;
+    const link = this.platform.links.gameLink ? `Game (open to replay it): ${this.gameLink()}` : `Game: ${encodeGame(this.replay ? this.replay.match : this.match)}`;
     const record = ['<details><summary>Game record</summary>', '', '```', this.notation.fullRecord(), '```', '</details>', ''];
     const full = url([...parts, link, '', ...record, tail].join('\n'));
     // Very long games: the link alone, so the address stays short enough for browsers
@@ -835,18 +928,73 @@ export default class Game {
   }
 
   reportBug() {
-    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(this.bugReportURL(), '_blank', 'noopener');
+    const url = this.bugReportURL();
+    if (url) this.platform.openExternal(url);
   }
 
   // ---------- Links and text records ----------
 
-  /** The link that replays this game. */
+  /** The link that replays this game (the host makes it: js/platform/). */
   gameLink() {
-    const loc = typeof location !== 'undefined' ? location : { origin: '', pathname: '/' };
-    return `${loc.origin}${loc.pathname}#g=${encodeGame(this.replay ? this.replay.match : this.match)}`;
+    const code = encodeGame(this.replay ? this.replay.match : this.match);
+    return this.platform.links.gameLink ? this.platform.links.gameLink(code) : '';
   }
 
   async copyGameLink() { await this.copyText(this.gameLink(), 'Game link'); }
+
+  /** Where the host can share (the Reddit app): the game, its link and its record. Else the link is copied. */
+  async shareGame() {
+    const share = this.platform.share;
+    const match = this.replay ? this.replay.match : this.match;
+    const shared = share && await share({
+      kind: 'game', code: encodeGame(match), link: this.platform.links.gameLink ? this.gameLink() : null,
+      record: this.notation.fullRecord(), id: this.remote && this.remote.snap ? this.remote.snap.id : null,
+    });
+    if (shared) return;
+    if (this.platform.links.gameLink) await this.copyGameLink(); else await this.copyRecordText();
+  }
+
+  // The end card's buttons: Rematch (online, through the server; not after an aborted game),
+  // the game's link or Share, and View board
+  endCardButtons() {
+    const buttons = [];
+    const r = this.match.result, remote = this.remote;
+    if (!remote) buttons.push({ label: 'Rematch', primary: true, onClick: () => this.rematch() });
+    else if (remote.side && r && r.reason !== 'aborted' && typeof remote.session.rematch === 'function') buttons.push({ label: 'Rematch', primary: true, onClick: () => remote.rematch() });
+    if (this.platform.share) buttons.push({ label: 'Share', keepOpen: true, onClick: () => this.shareGame() });
+    else if (this.platform.links.gameLink) buttons.push({ label: 'Copy game link', keepOpen: true, onClick: () => this.copyGameLink() });
+    buttons.push({ label: 'View board', onClick: () => {} });
+    return buttons;
+  }
+
+  // Under the end card's text: the rating change (online, once rated) and the host's extras
+  // (game.endCardExtras = () => [elements], such as its share buttons)
+  endCardBody() {
+    const parts = [];
+    const snap = this.remote && this.remote.snap;
+    if (snap && snap.ratingChange && snap.status === 'over') {
+      const p = document.createElement('p');
+      p.className = 'rating-change';
+      const signed = d => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0');
+      const side = this.remote.side;
+      if (side) {
+        const before = Math.round(this.remote.player(side).rating), d = Math.round(snap.ratingChange[side]);
+        p.textContent = `Your rating: ${before} → ${before + d} (${signed(d)})`;
+      } else {
+        p.textContent = `Ratings: ${this.sideName('w')} ${signed(Math.round(snap.ratingChange.w))}, ${this.sideName('b')} ${signed(Math.round(snap.ratingChange.b))}`;
+      }
+      parts.push(p);
+    }
+    if (typeof this.endCardExtras === 'function') {
+      const extra = this.endCardExtras();
+      if (Array.isArray(extra)) parts.push(...extra.filter(Boolean));
+    }
+    if (!parts.length) return null;
+    const box = document.createElement('div');
+    box.className = 'end-extras';
+    for (const el of parts) box.appendChild(el);
+    return box;
+  }
 
   async copyRecordText() { await this.copyText(this.notation.fullRecord(), 'Game record'); }
 
@@ -854,10 +1002,7 @@ export default class Game {
   // a box to copy by hand.
   async copyText(text, what) {
     let copied = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-    } catch (e) { /* refused or unavailable */ }
+    try { copied = await this.platform.copy(text); } catch (e) { /* refused or unavailable */ }
     if (copied) { this.dialogManager.toast('Copied ✓'); return; }
     const box = document.createElement('textarea');
     box.className = 'copy-box';
@@ -878,15 +1023,16 @@ export default class Game {
 
   // ---------- Saving and resuming ----------
 
-  // Saves the game on this device after every turn (only real games, never replays)
+  // Saves the game on this device after every turn (only real games, never replays, and
+  // never an online game: the server keeps that)
   save() {
-    if (this.replay || !this.gapSelected || this.puzzles.current) return; // never over a game with a puzzle
-    storage.set('game', encodeGame(this.match));
+    if (this.replay || !this.gapSelected || this.puzzles.current || this.remote) return; // never over a game with a puzzle
+    this.storage.set('game', encodeGame(this.match));
   }
 
   /** The saved game, if there is an unfinished one with at least one action; else null. */
   savedGame() {
-    const code = storage.get('game');
+    const code = this.storage.get('game');
     if (!code) return null;
     const { match, error } = decodeGame(code);
     if (!match || error || match.over || !match.actions.length) return null;
@@ -914,6 +1060,7 @@ export default class Game {
 
   // A fresh game with the gap at block "e3" or "e5". Not playable until the gap is revealed.
   newMatch(gap, { position = null, rules } = {}) {
+    if (this.remote) { this.detachRemote(); this.setFlipped(false); this.emit('left'); } // a game of one's own: the online one is left
     this.puzzles.leave();
     this.match = position ? new Match({ position, rules }) : new Match({ gap });
     this.startGap = gap;
@@ -951,14 +1098,18 @@ export default class Game {
     line.textContent = `Starting gap: ${gap} (${side}), drawn at random`;
     body.appendChild(line);
     body.appendChild(this.miniMap(gap));
+    const online = this.platform.online && typeof this.platform.online.start === 'function' ? this.platform.online : null;
     this.dialogManager.showCard({
       kind: 'new-game',
-      title: 'Two players, one device',
-      message: 'Playing alone? You control both sides.',
+      // "Two players, one device" is what Start means; a host with online play offers more
+      title: online ? 'New game' : 'Two players, one device',
+      message: online ? 'Start is for two players on this device. Or play the computer, or someone online.' : 'Playing alone? You control both sides.',
       body,
       buttons: [
         { label: 'Start: White moves first', primary: true, onClick: () => { this.bot.stop(); this.beginGame(gap); } },
         { label: 'Play vs computer', onClick: () => this.showBotCard(gap) },
+        // A host that can play online says so (platform.online.start opens its own screens)
+        ...(online ? [{ label: 'Play online', onClick: () => online.start(this) }] : []),
         { label: 'Puzzles', onClick: () => this.puzzles.showHome() },
       ],
     });
@@ -970,7 +1121,7 @@ export default class Game {
   showBotCard(gap, level = null, from = null) {
     const dm = this.dialogManager;
     if (!level) {
-      const remembered = storage.get('botLevel');
+      const remembered = this.storage.get('botLevel');
       dm.showCard({
         kind: 'bot-level', title: 'Play vs computer', message: 'How strong?',
         buttons: [
@@ -980,7 +1131,7 @@ export default class Game {
       });
       return;
     }
-    storage.set('botLevel', level);
+    this.storage.set('botLevel', level);
     const begin = side => { this.bot.start(level, side); if (from) this.startFrom(from.position, from.rules); else this.beginGame(gap); };
     const toMove = from ? this.colourName(from.position.toMove) : 'White';
     dm.showCard({
@@ -1026,8 +1177,8 @@ export default class Game {
       this.gapSelected = true;
       this.save();
       this.redraw();
-      if (!storage.get('coachSeen') && !this.bot.active) this.showCoach(0);
-      this.bot.wake(); // the computer moves first if it plays White
+      if (!this.storage.get('coachSeen') && this.opponent.kind === 'local') this.showCoach(0);
+      this.opponent.wake(); // the computer moves first if it plays White
     });
   }
 
@@ -1056,7 +1207,7 @@ export default class Game {
       'Tap Slide (or the gap) to slide a block into it. The blocks you slide can\'t be pushed back on your opponent\'s next turn.',
       'Choose a look. You can change it any time from the Menu, under Layout.',
     ];
-    if (step >= cards.length) { storage.set('coachSeen', '1'); return; }
+    if (step >= cards.length) { this.storage.set('coachSeen', '1'); return; }
     const last = step + 1 === cards.length;
     this.dialogManager.showCard({
       kind: last ? 'coach-layout' : 'coach',
@@ -1069,9 +1220,11 @@ export default class Game {
     });
   }
 
-  // New game from the menu: confirm first if a game is in progress
+  // New game from the menu: confirm first if a game is in progress. Online, the host
+  // decides what that means (its 'new-game-request' listener); with none, the game is left.
   askNewGame() {
-    if (this.isSliding || this.revealing || this.pending) return;
+    if (this.isSliding || this.revealing || (this.pending && !(this.remote && this.remote.pendingSlide))) return;
+    if (this.remote) { this.askLeaveOnline(); return; }
     if (this.replay) {
       // Looking back over the game in progress: return to it first. A shared game: leave it.
       const live = this.replay.live;
@@ -1093,8 +1246,29 @@ export default class Game {
     this.showNewGameCard();
   }
 
-  // Rematch from the end card: a new random gap at once, no card
-  rematch() { this.beginGame(this.drawGap()); }
+  askLeaveOnline() {
+    const remote = this.remote;
+    if (this.replay && this.replay.live) this.exitReplay();
+    if (this.emit('new-game-request', { snapshot: remote.snap })) return;
+    const leave = () => { this.leaveOnline(); this.showNewGameCard(); };
+    if (!this.playing || !remote.side) { leave(); return; }
+    this.dialogManager.showCard({
+      kind: 'confirm-leave',
+      title: 'Leave this game?',
+      message: 'It goes on without you, and your clock keeps running.',
+      buttons: [
+        { label: 'Leave', primary: true, onClick: leave },
+        { label: 'Cancel' },
+      ],
+      onDismiss: () => {},
+    });
+  }
+
+  // Rematch from the end card: a new random gap at once, no card (online: asked of the other player)
+  rematch() {
+    if (this.remote) { this.remote.rematch(); return; }
+    this.beginGame(this.drawGap());
+  }
 
   // Kept for older callers: a new game, starting from the New game card
   reset() { this.showNewGameCard(); }
@@ -1113,6 +1287,7 @@ export default class Game {
     }
     this.dialogManager.closeCard(); // whatever was open belongs to the game being left
     this.puzzles.leave();
+    if (this.remote) { this.detachRemote(); this.setFlipped(false); this.emit('left'); }
     if (this.bot.active) { this.bot.opponent = null; this.bot.cancel(); this.setFlipped(false); }
     const positions = [match.start];
     for (const a of match.actions) positions.push(apply(positions[positions.length - 1], a, match.rules));
@@ -1163,9 +1338,7 @@ export default class Game {
       return;
     }
     this.replay = null;
-    if (typeof history !== 'undefined' && typeof location !== 'undefined' && history.replaceState) {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
+    this.platform.clearLink();
     this.showNewGameCard();
   }
 
@@ -1208,14 +1381,12 @@ export default class Game {
   startFrom(position, rules) {
     this.newMatch(null, { position, rules });
     this.replay = null;
-    if (typeof history !== 'undefined' && typeof location !== 'undefined' && history.replaceState) {
-      history.replaceState(null, '', location.pathname + location.search); // leave the replay link
-    }
+    this.platform.clearLink(); // leave the replay link
     this.setFlipped(this.bot.active && this.bot.opponent.side === 'w');
     this.resumeMatch(this.match);
     this.save();
     this.dialogManager.toast(`${this.colourName(position.toMove)} to move.`);
-    this.bot.wake(); // the computer moves first if it is its turn
+    this.opponent.wake(); // the computer moves first if it is its turn
   }
 
   // ---------- Captured pieces ----------
@@ -1333,18 +1504,19 @@ export default class Game {
 
   // ---------- Page start ----------
 
-  // Draws the board, then opens what the page was loaded for: a shared game's replay,
-  // the saved game (asking first), or the New game card.
+  // Draws the board, then opens what the page was loaded for (the host says: on the web, the
+  // address): a shared game's replay, the puzzles, the saved game (asking first), or the
+  // New game card. A host that opens an online game calls startOnline() instead.
   start() {
     // Developer switches, kept in this browser: ?dev=daily previews the daily puzzle before
     // its start date is set; ?dev=off ends that
-    const dev = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search).get('dev') : null;
-    if (dev === 'daily') storage.set('devDaily', '1');
-    if (dev === 'off') storage.remove('devDaily');
+    const dev = this.platform.query('dev');
+    if (dev === 'daily') this.storage.set('devDaily', '1');
+    if (dev === 'off') this.storage.remove('devDaily');
     this.redraw();
-    const hash = typeof location !== 'undefined' ? location.hash || '' : '';
-    if (hash.startsWith('#g=')) { this.openReplay(decodeURIComponent(hash.slice(3))); return; }
-    if (hash === '#daily' || hash === '#puzzles') { this.openPuzzleLink(hash); return; }
+    const link = this.platform.startLink();
+    if (link && link.game) { this.openReplay(link.game); return; }
+    if (link && link.puzzles) { this.openPuzzleLink(link.puzzles === 'daily' ? '#daily' : '#puzzles'); return; }
     const saved = this.savedGame();
     if (saved) {
       this.dialogManager.showCard({
@@ -1352,7 +1524,7 @@ export default class Game {
         title: 'Resume game?',
         message: `Your unfinished game is saved on this device (${saved.actions.length} ${saved.actions.length === 1 ? 'action' : 'actions'} played).`,
         buttons: [
-          { label: 'Resume', primary: true, onClick: () => { if (storage.get('bot')) this.bot.restore(); else this.bot.stop(); this.resumeMatch(saved); this.bot.wake(); } },
+          { label: 'Resume', primary: true, onClick: () => { if (this.storage.get('bot')) this.bot.restore(); else this.bot.stop(); this.resumeMatch(saved); this.opponent.wake(); } },
           { label: 'New game', onClick: () => this.showNewGameCard() },
         ],
       });

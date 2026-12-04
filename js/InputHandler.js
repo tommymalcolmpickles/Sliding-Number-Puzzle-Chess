@@ -17,8 +17,13 @@ export default class InputHandler {
     press(elements.claimDraw, () => this.game.claimDraw());
     press(elements.describeBtn, () => this.game.showDescription());
     press(elements.movesBtn, () => this.game.toggleMoves());
-    // The bug link opens a report with the current game filled in
-    if (elements.bugLink) elements.bugLink.addEventListener('click', () => { elements.bugLink.href = this.game.bugReportURL(); });
+    // The bug link opens a report with the current game filled in (where the host has
+    // somewhere to report bugs)
+    if (elements.bugLink) elements.bugLink.addEventListener('click', (evt) => {
+      const url = this.game.bugReportURL();
+      if (url) elements.bugLink.href = url;
+      else if (evt && evt.preventDefault) evt.preventDefault();
+    });
     // The typed-move box
     if (elements.typeForm) {
       elements.typeForm.addEventListener('submit', (evt) => {
@@ -68,6 +73,13 @@ export default class InputHandler {
       return;
     }
     if (game.isLocked() || !game.gapSelected) return;
+    // The other player's turn online (or a game being watched): a tap only says whose turn it is
+    if (!game.mayAct(game.toMove)) {
+      game.slidePreview = null;
+      game.nudge();
+      game.redraw();
+      return;
+    }
     const { r, c } = this.boardCoords(evt);
     const { sr, sc } = squareToSection(r, c);
 

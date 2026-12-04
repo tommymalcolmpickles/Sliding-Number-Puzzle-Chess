@@ -2,6 +2,12 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## Unreleased
+
+- **A first look that suits your screen:** a new player starts in Studio on a device set to a light appearance, or Midnight glass on one set to dark. Anyone who has played before keeps the look they have.
+- **Fixed: resigning while the computer was thinking resigned for the computer.** You now resign as yourself, whoever's turn it is.
+- **Under the hood, ready for more places to play:** the game can run on another host (with its own storage, links and sharing) and against a player on another device, with names, ratings and clocks beside the board. Nothing changes on this site.
+
 ## 1.10.0 (2026-12-03)
 
 - **Layouts:** choose a whole look for the game from the Menu, under Layout (new players choose one at the end of the introduction). Each layout has its own arrangement, colours, type, board colours and sounds; every feature works in all of them.

@@ -325,17 +325,18 @@ export default class Renderer {
   // the colour of the player to move.
   setPhaseText(game) {
     const name = c => (c === 'w' ? 'White' : 'Black');
-    // Against the computer, its label says which level it is
-    const bot = game.bot && game.bot.active ? game.bot : null;
-    const label = c => (bot && bot.opponent.side === c ? `${name(c)} · ${bot.name} (computer)` : bot ? `${name(c)} · you` : name(c));
-    if (game.elements.modeLabel) game.elements.modeLabel.textContent = bot ? `vs computer · ${bot.name}` : game.puzzles && game.puzzles.current ? 'Puzzle' : 'Local · 2 players';
-    this.phaseAbove.textContent = label('b');
-    this.phaseBelow.textContent = label('w');
+    // The opponent names the players: colours on one device; against the computer, its label
+    // says which level it is; online, the players' names (js/opponents/README.md)
+    const opp = game.opponent;
+    const puzzle = game.puzzles && game.puzzles.current;
+    if (game.elements.modeLabel) game.elements.modeLabel.textContent = puzzle && opp.kind === 'local' ? 'Puzzle' : opp.modeLabel;
+    const above = opp.label('b'), below = opp.label('w');
+    if (this.phaseAbove.textContent !== above) this.phaseAbove.textContent = above;
+    if (this.phaseBelow.textContent !== below) this.phaseBelow.textContent = below;
     const { status, statusChip } = game.elements;
     if (!status) return;
     let text, chip = null;
     const classes = ['status'];
-    const puzzle = game.puzzles && game.puzzles.current;
     if (puzzle) {
       // A puzzle: who plays and what to find, who is replying, or what just happened
       const me = chip = game.toMove;
@@ -346,12 +347,11 @@ export default class Renderer {
       else text = `${name(me)} to play · ${goalText(puzzle.puzzle)}`;
       if (game.check && !puzzle.solved) classes.push('in-check');
     } else if (game.replay) text = game.replay.live ? 'Looking back' : 'Replay';
-    else if (!game.gapSelected) text = game.revealing ? 'The gap starts here' : 'New game';
+    else if (!game.gapSelected) text = game.revealing ? 'The gap starts here' : game.remote ? game.remote.turnText(null) : 'New game';
     else if (game.winner || game.draw) { text = game.dialogManager.resultTitle(); chip = game.winner; }
     else {
       const me = chip = game.toMove;
-      const doing = bot && me === bot.opponent.side ? `${bot.name} is thinking…`
-        : game.mode === 'slide' ? `${name(me)} · Slide` : `${name(me)} to move`;
+      const doing = opp.turnText(me, game.mode); // "White to move", "Novice is thinking…", "Your move"
       if (game.bannerNote) { text = game.bannerNote; classes.push('nudge'); }
       else if (game.check) { text = `Check · ${doing}`; classes.push('in-check'); }
       else text = doing;

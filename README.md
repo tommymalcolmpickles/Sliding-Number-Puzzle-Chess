@@ -235,6 +235,8 @@ New game, Puzzles, Past games, Resign, Offer draw, Copy game link, Copy as text,
 - **Broadcast:** dark and bold, like chess on TV, with player nameplates.
 - **Focus:** quiet and dark, with the board as large as the screen allows.
 
+On your first visit the game starts in Studio if your device is set to a light appearance, or Midnight glass if it is set to dark (Classic if it can't tell). Change it any time.
+
 The descriptions of the screen here are of Classic; the other layouts move some things. On a wide screen several keep the move list open beside the board.
 
 ### Settings
