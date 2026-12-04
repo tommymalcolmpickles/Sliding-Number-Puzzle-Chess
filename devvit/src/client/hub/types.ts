@@ -5,7 +5,7 @@ import type { GameSnapshot, Mode, PlayerRef, Side, TimeControl } from '../../sha
 import type { ChallengeList, ChallengeView, MatchState, QueueReply, SeekView } from '../../shared/match';
 import type {
   AchievementDef, AchievementsResponse, AchievementsSummary, GameListItem, GameSettings, LeaderboardResponse,
-  LeaderboardRow, PoolStats, Profile, ProfileResponse, Ratings, Stats,
+  LeaderboardRow, PoolStats, Profile, ProfileResponse, Progress, Ratings, Stats,
 } from '../../shared/social';
 import type { DailyBoardResponse, DailyBoardRow, DailyMeState, DailyNotStarted, DailyResponse, Streak } from '../../shared/daily';
 import type { PostData, SharePostResponse, ShareCommentResponse } from '../../shared/posts';
@@ -30,6 +30,8 @@ export interface Me {
   ratings: Ratings;
   stats: Stats | null;
   settings: GameSettings;
+  /** What the browser game keeps (puzzles solved, the computer's level...): see game/storage.ts */
+  progress: Progress;
   achievements: AchievementsSummary | null;
   /** game area: the player's games in progress */
   activeGames: GameSnapshot[];

@@ -23,7 +23,7 @@ import type { GameSnapshot, Mode, TimeControl } from '../shared/game';
 import type { AcceptChallengeReply, AcceptSeekReply, ChallengeReply, ColorChoice, LobbyReply, QueueReply, SeekReply } from '../shared/match';
 import { START_RATING, type AchievementsResponse, type GamesResponse, type LeaderboardResponse, type MeResponse, type ProfileResponse } from '../shared/social';
 import type {
-  ChallengeFinishResponse, ChallengeStartResponse, DailyBoardResponse, DailyNotStarted, DailyResponse, HintResponse, SolutionResponse, StepResponse,
+  ChallengeFinishResponse, ChallengeStartResponse, DailyBoardResponse, DailyNotStarted, DailyResponse, HintResponse, PuzzleAttemptView, SolutionResponse, StepResponse,
 } from '../shared/daily';
 import type { PostData, PostResponse, ShareCommentResponse, SharePostResponse } from '../shared/posts';
 import type { Me } from './hub/types';
@@ -32,7 +32,8 @@ import type { Me } from './hub/types';
 
 /** A failed request. `message` is plain English for the player; `code` is for the code. */
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) { super(message); }
+  /** data: the whole reply, if it had one (a refused game request carries the game: data.game) */
+  constructor(public status: number, public code: string, message: string, public data?: unknown) { super(message); }
 }
 
 /** The message to show for anything a request threw */
@@ -77,11 +78,18 @@ export interface Api {
   achievements(): Promise<AchievementsResponse>;
 
   daily(): Promise<DailyResponse | DailyNotStarted>;
+  /** Begins the scored attempt (today only), or returns the one under way */
+  dailyPuzzleStart(day: string): Promise<{ attempt: PuzzleAttemptView; scored: boolean }>;
   dailyPuzzleStep(day: string, step: number, action: string): Promise<StepResponse>;
+  /** Practice: answers the last of the player's own actions; nothing is kept */
   dailyPuzzleCheck(day: string, actions: string[]): Promise<StepResponse>;
-  dailyPuzzleHint(day: string): Promise<HintResponse>;
-  dailyPuzzleSolution(day: string): Promise<SolutionResponse>;
+  /** Scored: the next hint, counted. Practice (with `practice`): hint `level` after `actions` */
+  dailyPuzzleHint(day: string, practice?: { actions: string[]; level: 1 | 2 }): Promise<HintResponse>;
+  /** Scored: after three mistakes, ends the attempt. Practice (with `actions`): days gone by, or after your own try */
+  dailyPuzzleSolution(day: string, actions?: string[]): Promise<SolutionResponse>;
   dailyChallengeStart(day: string): Promise<ChallengeStartResponse>;
+  /** The challenge game so far (after every action) */
+  dailyChallengeSave(day: string, code: string): Promise<{ ok: true }>;
   dailyChallengeFinish(day: string, code: string): Promise<ChallengeFinishResponse>;
   /** What the current post is (the splash reads postData instead) */
   post(): Promise<PostResponse>;
@@ -100,6 +108,7 @@ export function normalizeMe(raw: MeResponse): Me {
     ratings: { live: pool(r.ratings?.live), corr: pool(r.ratings?.corr) },
     stats: r.stats || null,
     settings: r.settings || {},
+    progress: r.progress && typeof r.progress === 'object' ? r.progress : {},
     achievements: r.achievements || null,
     activeGames: Array.isArray(r.activeGames) ? r.activeGames as GameSnapshot[] : [],
     challenges: { incoming: Array.isArray(ch?.incoming) ? ch!.incoming : [], outgoing: Array.isArray(ch?.outgoing) ? ch!.outgoing : [] },
@@ -131,7 +140,7 @@ export function httpApi(fetchFn: Fetch = (i, o) => fetch(i, o)): Api {
     try { data = await res.json(); } catch { /* not JSON */ }
     const err = data && typeof data === 'object' ? (data as { error?: { code?: string; message?: string } }).error : undefined;
     if (!res.ok || err) {
-      throw new ApiError(res.status, err?.code || 'server', err?.message || (res.status === 401 ? 'Log in to Reddit to do that.' : 'Something went wrong. Try again.'));
+      throw new ApiError(res.status, err?.code || 'server', err?.message || (res.status === 401 ? 'Log in to Reddit to do that.' : 'Something went wrong. Try again.'), data ?? undefined);
     }
     return data as T;
   }
@@ -177,11 +186,13 @@ export function httpApi(fetchFn: Fetch = (i, o) => fetch(i, o)): Api {
     achievements: () => get('/api/achievements'),
 
     daily: () => get('/api/daily'),
+    dailyPuzzleStart: day => post('/api/daily/puzzle/start', { day }),
     dailyPuzzleStep: (day, step, action) => post('/api/daily/puzzle/step', { day, step, action }),
     dailyPuzzleCheck: (day, actions) => post('/api/daily/puzzle/check', { day, actions }),
-    dailyPuzzleHint: day => post('/api/daily/puzzle/hint', { day }),
-    dailyPuzzleSolution: day => post('/api/daily/puzzle/solution', { day }),
+    dailyPuzzleHint: (day, practice) => post('/api/daily/puzzle/hint', practice ? { day, ...practice } : { day }),
+    dailyPuzzleSolution: (day, actions) => post('/api/daily/puzzle/solution', actions ? { day, actions } : { day }),
     dailyChallengeStart: day => post('/api/daily/challenge/start', { day }),
+    dailyChallengeSave: (day, code) => post('/api/daily/challenge/save', { day, code }),
     dailyChallengeFinish: (day, code) => post('/api/daily/challenge/finish', { day, code }),
     post: () => get('/api/post'),
     sharePost: (gameId, title) => post('/api/share/post', title ? { gameId, title } : { gameId }),

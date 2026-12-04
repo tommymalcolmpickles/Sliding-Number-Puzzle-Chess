@@ -2,8 +2,10 @@
 // game's markup has one source: edit the root index.html, never the generated file.
 //
 // What changes, and why:
-//  - the head's plain <script> (js/platform/web-head.js) goes: the Devvit build has no
-//    unbundled scripts, and the game applies the chosen layout's sheet itself (js/Layouts.js)
+//  - the head's plain <script> (js/platform/web-head.js) gets a root path: npm run sync-assets
+//    copies it to the public folder. It puts the chosen layout's sheet in place before the
+//    first paint, reading localStorage, which the app's storage writes through to
+//    (src/client/game/storage.ts)
 //  - the root module script (js/main.js) goes; the bundled entry src/client/game/main.ts comes
 //  - the favicon and touch icon go (a webview has no tab or home-screen icon)
 //  - chess.css and assets/... become root paths (/chess.css, /assets/...): they are served from
@@ -28,8 +30,7 @@ function replace(pattern, replacement, what, { all = false } = {}) {
   html = html.replace(regex, replacement);
 }
 
-// The head script, with the comment that explains it
-replace(/[ \t]*(<!--(?:(?!-->)[\s\S])*?-->\s*)?<script src="js\/platform\/web-head\.js"><\/script>\n?/, '', 'the head script');
+replace(/<script src="js\/platform\/web-head\.js"><\/script>/, '<script src="/js/platform/web-head.js"></script>', 'the head script');
 replace(/[ \t]*<script type="module" src="js\/main\.js"><\/script>\n?/, '', 'the module script');
 replace(/[ \t]*<link rel="icon"[^>]*>\n?/, '', 'the favicon link');
 replace(/[ \t]*<link rel="apple-touch-icon"[^>]*>\n?/, '', 'the touch icon link');
@@ -38,7 +39,7 @@ replace(/(src|href)="assets\//g, '$1="/assets/', 'asset paths', { all: true });
 replace(/<body([^>]*)>\n?/, '<body$1>\n<div id="hub"></div>\n', 'the body tag');
 replace(/<\/body>/, '  <script type="module" src="./game/main.ts"></script>\n</body>', 'the end of the body');
 
-if (/<script(?![^>]*type="module" src="\.\/game\/main\.ts")/.test(html)) {
+if (/<script(?![^>]*(type="module" src="\.\/game\/main\.ts"|src="\/js\/platform\/web-head\.js"))/.test(html)) {
   throw new Error('build-game-html: index.html has a <script> this script does not know about; Devvit allows no inline scripts');
 }
 

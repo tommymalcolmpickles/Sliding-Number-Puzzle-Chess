@@ -50,9 +50,14 @@ export default class Puzzles {
   // The daily puzzle is switched on by a start date in puzzles/source.json ("daily": { "from":
   // "YYYY-MM-DD" }); with no date there is no daily puzzle. To try it before then, open the
   // page with ?dev=daily (this browser only; ?dev=off ends it): it then counts from today.
+  // With a start date, it begins on that (local) day; before then, only ?dev=daily shows it
+  // (as day 1).
   get dailyOn() {
-    if (this.data && this.data.daily && this.data.daily.from) return true;
-    return this.game.storage.get('devDaily') === '1';
+    if (this.game.storage.get('devDaily') === '1') return true;
+    const from = this.data && this.data.daily && this.data.daily.from;
+    if (!from) return false;
+    const [y, m, d] = from.split('-').map(Number), t = new Date();
+    return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) >= Date.UTC(y, m - 1, d);
   }
   get dailyFrom() {
     if (this.data.daily && this.data.daily.from) return this.data.daily.from;
@@ -140,18 +145,42 @@ export default class Puzzles {
 
   // ---------- Solving ----------
 
-  /** Puts a puzzle on the board. options.daily: its daily number, if it's the daily puzzle. */
-  start(puzzle, { daily = null } = {}) {
+  /**
+   * Puts a puzzle on the board.
+   *   daily   its daily number, if it's the daily puzzle
+   *   judge   a host that judges the puzzle itself, so its answers never reach the page (the
+   *           Reddit app's daily puzzle, scored on its server). The puzzle then has no `tree`,
+   *           and the judge answers, each with a promise (rejected with a message for the player):
+   *             step(code, at)  the player's action: { result: 'right' | 'continue' | 'solved'
+   *                             | 'retry', played, reply?, message?, mistake, note? }, as the
+   *                             tree would decide it (see afterAction)
+   *             hint(at)        the next hint: { text, block?, square? }
+   *             solution(at)    the rest of the line from its last position: the player's
+   *                             actions and the replies, in order
+   *           `at` is { line, off, mine }: the actions on the line so far (both sides), those
+   *           played off it since, and the player's own actions in both.
+   *           judge.scored: true while the attempt counts (Restart then only goes back to
+   *           the line, as the judge keeps the line it has accepted).
+   *   resume  a judged attempt to carry on: { line, off, mistakes, hints }
+   */
+  start(puzzle, { daily = null, judge = null, resume = null } = {}) {
     const game = this.game;
     const pos = fromFEN(puzzle.fen);
     game.replay = null;
     game.bot.stop(); // a puzzle is never against the computer
     game.revealing = false; // the New game card holds the gap back until Start; a puzzle shows it at once
     game.newMatch('e3'); // clears the board's state (and leaves any earlier puzzle)
-    this.current = { puzzle, start: pos, player: pos.toMove, node: puzzle.tree, history: [], mistakes: 0, hints: 0, hintMark: null, solved: false, waiting: false, offLine: null, daily };
+    this.current = { puzzle, start: pos, player: pos.toMove, node: puzzle.tree, history: [], mistakes: 0, hints: 0, hintMark: null, solved: false, waiting: false, offLine: null, daily, judge, offPath: [] };
     this.busy = false;
     this.setFlipped(pos.toMove === 'b');
-    game.resumeMatch(new Match({ position: pos }));
+    const match = new Match({ position: pos });
+    if (judge && resume) {
+      const c = this.current;
+      Object.assign(c, { history: [...resume.line], mistakes: resume.mistakes || 0, hints: resume.hints || 0 });
+      if (resume.off && resume.off.length) { c.offPath = [...resume.off]; c.offLine = { moves: Math.ceil(resume.off.length / 2) }; }
+      for (const code of [...c.history, ...c.offPath]) playCode(match, code);
+    }
+    game.resumeMatch(match);
     game.bannerNote = null;
     game.redraw();
   }
@@ -175,6 +204,7 @@ export default class Puzzles {
   afterAction(played, mover) {
     const c = this.current;
     if (!c || c.solved || c.waiting || mover !== c.player) return;
+    if (c.judge) { if (!c.showing) this.askJudge(played); return; }
     const code = actionCode(played);
     c.hintMark = null;
     // The board and the message stay as they are until the player is ready: Try again (or a
@@ -222,6 +252,52 @@ export default class Puzzles {
       if (off.wins) hold(`${why}. Your ${n === 1 ? 'move' : 'line'} does win, just not in ${n === 1 ? 'one move' : n + ' moves'}. Well found! The mate in ${n} is somewhere else.`);
       else { c.mistakes++; hold(n === 1 ? `${why}${reply.startsWith('@') ? '' : ', and escapes'}.` : `No mate after ${n} moves: ${why}.`); }
     });
+  }
+
+  // A judged puzzle (start's `judge`): the host decides, and the board follows its answer.
+  // The board takes no taps until it has answered.
+  askJudge(played) {
+    const c = this.current, code = actionCode(played);
+    c.hintMark = null;
+    const hold = text => { c.waiting = true; this.say(text); };
+    this.busy = true;
+    this.game.redraw();
+    c.judge.step(code, this.judgeAt(code)).then(r => {
+      if (this.current !== c) return;
+      this.busy = false;
+      if (r.mistake) c.mistakes++;
+      // A slide that promoted the opponent's pawn: the judge chose that piece, so its version stands
+      const done = r.played || code;
+      if (done !== code) this.rebuild([...c.history, ...c.offPath, done]);
+      if (r.result === 'solved') { c.history.push(done); if (r.note) c.note = r.note; this.solved(); return; }
+      if (r.result === 'right') { c.history.push(done); this.reply(r.reply, () => c.history.push(r.reply)); return; }
+      if (r.result === 'continue') {
+        c.offPath.push(done);
+        c.offLine = { moves: (c.offLine ? c.offLine.moves : 0) + 1 };
+        this.reply(r.reply, () => c.offPath.push(r.reply));
+        return;
+      }
+      // 'retry': the verdict, after the reply that shows it
+      c.offPath.push(done);
+      if (r.reply) this.reply(r.reply, () => hold(r.message || 'Not this one.'));
+      else hold(r.message || 'Not this one.');
+    }, error => {
+      if (this.current !== c) return;
+      this.busy = false;
+      this.rebuild([...c.history, ...c.offPath]); // the action is taken back
+      this.say(error && error.message ? error.message : 'The puzzle could not be checked. Try again.');
+    });
+  }
+
+  // Where a judged attempt stands, for the judge: the line, the play off it, and the player's
+  // own actions in both (with `code`, the action being judged)
+  judgeAt(code = null) {
+    const c = this.current;
+    const line = [...c.history], off = [...c.offPath];
+    const own = list => list.filter((_, i) => i % 2 === 0); // the player acts first, then the reply
+    const mine = [...own(line), ...own(off)];
+    if (code) mine.push(code);
+    return { line, off, mine, level: c.hints + 1 };
   }
 
   // The defender's reply in words. A move is named ("Black answers gxf5"). A slide is
@@ -285,7 +361,8 @@ export default class Puzzles {
   pickPromotion(options, pawns, mover, ownPieces) {
     const node = this.current.node;
     const fits = options.filter(a => { let k = 0; return a.promos.every((t, i) => pawns[i].color !== mover || t === ownPieces[k++]); });
-    const marked = fits.find(a => { const e = node.ok[actionCode(a)] || node.wrong[actionCode(a)]; return e && e.pick; });
+    // (a judged puzzle has no tree here: the judge's answer says which version was played)
+    const marked = node && fits.find(a => { const e = node.ok[actionCode(a)] || node.wrong[actionCode(a)]; return e && e.pick; });
     return marked || fits[0];
   }
 
@@ -312,6 +389,7 @@ export default class Puzzles {
     if (!c || !(c.waiting || c.offLine) || this.busy) return;
     c.waiting = false;
     c.offLine = null;
+    c.offPath = [];
     this.rebuild();
     this.game.bannerNote = null;
     this.game.redraw();
@@ -321,19 +399,22 @@ export default class Puzzles {
   restart() {
     const c = this.current;
     if (!c || this.busy) return;
-    Object.assign(c, { node: c.puzzle.tree, history: [], hintMark: null, waiting: false, offLine: null, solved: false, gaveUp: false });
+    // A scored, judged attempt keeps the line the judge has accepted: back to that
+    if (c.judge && c.judge.scored && !c.solved) { this.retry(); return; }
+    Object.assign(c, { node: c.puzzle.tree, history: [], offPath: [], hintMark: null, waiting: false, offLine: null, solved: false, gaveUp: false });
     this.game.dialogManager.closeCard();
     this.rebuild();
     this.game.bannerNote = null;
     this.game.redraw();
   }
 
-  // The position as it was before the last wrong try: the start plus the accepted line
-  rebuild() {
+  // The position as it was before the last wrong try: the start plus the accepted line (or
+  // the start plus `codes`)
+  rebuild(codes = null) {
     const c = this.current;
     if (!c) return;
     const match = new Match({ position: c.start });
-    for (const code of c.history) match.play(match.legal.find(a => actionCode(a) === code));
+    for (const code of codes || c.history) playCode(match, code);
     this.busy = false;
     this.game.resumeMatch(match);
   }
@@ -357,6 +438,22 @@ export default class Puzzles {
   hint() {
     if (!this.hintAvailable) return;
     const c = this.current, game = this.game;
+    if (c.judge) {
+      this.busy = true;
+      game.redraw();
+      c.judge.hint(this.judgeAt()).then(h => {
+        if (this.current !== c) return;
+        this.busy = false;
+        c.hints++;
+        c.hintMark = h.block ? { block: indexOf(16, blockName, h.block) } : h.square ? { square: indexOf(64, sqName, h.square) } : null;
+        this.say(h.text);
+      }, error => {
+        if (this.current !== c) return;
+        this.busy = false;
+        this.say(error && error.message ? error.message : 'No hint just now. Try again.');
+      });
+      return;
+    }
     const code = Object.keys(c.node.ok)[0];
     const a = game.match.legal.find(x => actionCode(x) === code);
     c.hints++;
@@ -379,6 +476,7 @@ export default class Puzzles {
     if (!this.solutionAvailable) return;
     const c = this.current;
     if (c.waiting || c.offLine) this.retry();
+    if (c.judge) { this.showJudgedSolution(); return; }
     c.gaveUp = true;
     const step = () => {
       if (!this.current || c.solved || this.game.toMove !== c.player) return;
@@ -391,13 +489,37 @@ export default class Puzzles {
     step();
   }
 
+  // A judged puzzle's solution comes from the judge: both sides' actions, played slowly
+  showJudgedSolution() {
+    const c = this.current, game = this.game;
+    this.busy = true;
+    game.redraw();
+    c.judge.solution(this.judgeAt()).then(codes => {
+      if (this.current !== c) return;
+      c.gaveUp = true;
+      c.showing = true; // the judge isn't asked about these
+      const step = i => {
+        if (this.current !== c) return;
+        const a = i < codes.length && game.match.legal.find(x => actionCode(x) === codes[i]);
+        if (!a) { c.showing = false; this.busy = false; this.solved(); return; }
+        const next = () => { game.redraw(); this.wait(this.delay * 2 + 400, () => step(i + 1)); };
+        if (a.type === 'move') { game.commit(a); next(); } else game.animateSlide(a.origin >> 2, a.origin & 3, () => { game.commit(a); next(); });
+      };
+      step(0);
+    }, error => {
+      if (this.current !== c) return;
+      this.busy = false;
+      this.say(error && error.message ? error.message : 'The solution could not be fetched. Try again.');
+    });
+  }
+
   // ---------- Solved ----------
 
   solved() {
     const c = this.current, game = this.game;
     c.solved = true;
     c.hintMark = null;
-    if (!c.gaveUp) {
+    if (!c.gaveUp && !c.judge) { // a judged puzzle's result is kept by its judge
       const progress = this.progress;
       progress.solved[c.puzzle.id] ||= { mistakes: c.mistakes, hints: c.hints };
       if (c.daily) progress.daily[c.daily] ||= { mistakes: c.mistakes, hints: c.hints };
@@ -419,7 +541,7 @@ export default class Puzzles {
     buttons.push({ label: 'Play it again', onClick: () => this.restart() });
     buttons.push({ label: 'All puzzles', onClick: () => this.showHome() });
     buttons.push({ label: 'View board', onClick: () => {} });
-    dm.showCard({ kind: 'puzzle-solved', title, message: c.puzzle.note || '', buttons, light: true, onDismiss: () => {} });
+    dm.showCard({ kind: 'puzzle-solved', title, message: c.note || c.puzzle.note || '', buttons, light: true, onDismiss: () => {} });
   }
 
   // The next puzzle in the same collection that isn't solved yet, else the next one at all
@@ -454,6 +576,18 @@ export function goalText(puzzle) {
 }
 
 const PIECE_NAMES = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+
+// Plays an action given by its code ('e2e4', '@e5e3'), as the record writes it
+function playCode(match, code) {
+  const a = match.legal.find(x => actionCode(x) === code);
+  if (a) match.play(a);
+}
+
+// The index of a block (16) or square (64) from its name ('e5'), or undefined
+function indexOf(count, nameOf, text) {
+  for (let i = 0; i < count; i++) if (nameOf(i) === text) return i;
+  return undefined;
+}
 
 // The squares strictly between two squares on a line (none for a knight's jump)
 function squaresBetween(a, b) {

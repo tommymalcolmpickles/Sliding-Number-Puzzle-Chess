@@ -18,7 +18,8 @@ npm install
 ## Test
 
 ```
-npm test              # the server's unit tests (vitest, in-memory fakes, no Reddit needed)
+npm test              # vitest, with in-memory fakes, no Reddit needed: the server, and the
+                      # client's joins to it (two real games play through the real routes)
 npm run typecheck     # TypeScript: server, client and build config
 ```
 
@@ -32,8 +33,10 @@ npm run build
 
 This does three things:
 
-1. `npm run sync-assets` copies the root `assets/` (all but `demo.gif` and `preview.png`) and
-   `chess.css` into `src/client/public/`, which Vite copies as-is into the build.
+1. `npm run sync-assets` copies the root `assets/` (all but `demo.gif` and `preview.png`),
+   `chess.css` and the head script (`js/platform/web-head.js`) into `src/client/public/`,
+   which Vite copies as-is into the build. Its `puzzles.json` leaves out the daily puzzles:
+   their answers stay on the server.
 2. `npm run game-html` makes `src/client/game.html` (the full-screen game) from the root
    `index.html`. Edit the root file, never the generated one.
 3. `vite build` builds both halves with Devvit's Vite plugin (`@devvit/start`):
@@ -93,6 +96,8 @@ tsconfig.json          server + shared code; src/client/tsconfig.json: the brows
 tools/                 sync-assets, build-game-html, check-config, check-client
 src/server/index.ts    the server: wires the real Devvit services and registers every area
 src/server/testing/    in-memory Redis, realtime, Reddit and scheduler for the tests
-src/client/            splash/ (feed view), hub/ (online screens), game/ (full-screen game)
+src/client/            splash/ (feed view), hub/ (online screens), game/ (full-screen game:
+                       main.ts starts it; storage.ts, session.ts and daily.ts join it to
+                       the server)
 src/shared/            types used by both sides
 ```

@@ -17,6 +17,9 @@ const ACCEPT_DRAW_BELOW = -200;
 // Human pacing: each reply waits a random 1 to 4 seconds from the start of its turn; a search
 // that takes longer is played as soon as it is done (no level searches longer than 4 s)
 const PACE = [1000, 4000];
+// An exact level thinks with no clock and no chance, so the same position always gets the
+// same answer (the host's server can replay it)
+export const EXACT = Object.freeze({ now: () => 0, random: () => 0 });
 
 export default class Bot {
   constructor(game) {
@@ -31,10 +34,14 @@ export default class Bot {
     this.sync = false;     // think in the page, at once, with no pacing (tests)
     this.timer = null;     // the pacing wait before a reply
     this.pace = PACE;      // [shortest, longest] pause before a reply, in ms
+    // A level the host fixes exactly (the Reddit app's daily challenge, which its server
+    // replays to check): { name, depth, ms, theirSlides, noise }. It thinks with no clock and
+    // no chance, no book or tables, never accepts a draw, and allows no takebacks.
+    this.exact = null;
   }
 
   get active() { return !!this.opponent; }
-  get name() { return this.opponent ? LEVELS[this.opponent.level].name : ''; }
+  get name() { return this.exact ? this.exact.name : this.opponent ? LEVELS[this.opponent.level].name : ''; }
   get human() { return this.opponent ? opponent(this.opponent.side) : null; }
   get botTurn() { const g = this.game; return this.active && g.playing && !g.pending && g.toMove === this.opponent.side; }
   // Where the bot remembers who it is: the game's host storage (js/platform/)
@@ -47,7 +54,7 @@ export default class Bot {
   get localSide() { return this.human; }
   /** While it thinks, the board waits. */
   get busy() { return this.thinking; }
-  get canTakeBack() { return true; }
+  get canTakeBack() { return !this.exact; }
   get mayResign() { return true; }
   mayAct(side) { return side === this.human; }
   sideName(side) { return colourName(side); }
@@ -73,18 +80,23 @@ export default class Bot {
   /** 'win', 'loss' or 'draw' for the player, once the game is over (for the end sound). */
   outcome() { const r = this.game.match.result; return !r ? null : !r.winner ? 'draw' : r.winner === this.human ? 'win' : 'loss'; }
 
-  /** Starts playing against the computer: level, and the computer's colour. */
-  start(level, side) {
-    this.opponent = { level, side };
+  /**
+   * Starts playing against the computer: level, and the computer's colour. options.exact: a
+   * level object to play exactly (see the constructor); such a game isn't kept for Resume.
+   */
+  start(level, side, { exact = null } = {}) {
+    this.exact = exact;
+    this.opponent = { level: exact ? 'exact' : level, side };
     this.lowTurns = 0;
     this.lastScore = 0;
-    this.storage.set('bot', JSON.stringify(this.opponent));
+    if (exact) this.storage.remove('bot'); else this.storage.set('bot', JSON.stringify(this.opponent));
     this.game.setFlipped(side === 'w'); // the player sits at the bottom
   }
 
   /** Back to two players on one device. */
   stop() {
     this.opponent = null;
+    this.exact = null;
     this.cancel();
     this.storage.remove('bot');
   }
@@ -117,7 +129,7 @@ export default class Bot {
     let pos = match.start;
     history.push(hash(pos));
     for (const a of match.actions) { pos = apply(pos, a, match.rules); history.push(hash(pos)); }
-    const ask = { id, position: match.position, level: this.opponent.level, rulesId: match.rules.id, history };
+    const ask = { id, position: match.position, level: this.exact || this.opponent.level, exact: !!this.exact, rulesId: match.rules.id, history };
     const begun = Date.now(), pace = this.pace[0] + Math.random() * (this.pace[1] - this.pace[0]);
     this.asked = ask;
     this.answer = r => {
@@ -145,10 +157,10 @@ export default class Bot {
   // The same engine in the page (the tests, or where workers fail)
   thinkHere(ask) {
     const match = this.game.match;
-    const level = this.ms ? { ...LEVELS[ask.level], ms: this.ms } : ask.level;
+    const level = this.ms && !ask.exact ? { ...LEVELS[ask.level], ms: this.ms } : ask.level;
     const think = () => {
       if (ask.id !== this.job) return;
-      const r = chooseAction(ask.position, { level, rules: match.rules, history: ask.history });
+      const r = chooseAction(ask.position, { level, rules: match.rules, history: ask.history, ...(ask.exact ? EXACT : {}) });
       this.answer({ id: ask.id, action: r && r.action, score: r ? r.score : 0 });
     };
     if (this.sync) think(); else setTimeout(think, 30);
@@ -191,7 +203,7 @@ export default class Bot {
   // ---------- Answering the player ----------
 
   /** The player offers a draw: the computer accepts only if it thinks it is worse. */
-  answerDraw() { return this.lastScore <= ACCEPT_DRAW_BELOW; }
+  answerDraw() { return !this.exact && this.lastScore <= ACCEPT_DRAW_BELOW; }
 
   /** For the player's slide that promotes the computer's pawn: the computer takes a queen. */
   choosePromotion(options, pawns, ownPieces) {

@@ -346,11 +346,13 @@ export class MockServer implements Api {
       return d;
     });
   }
+  dailyPuzzleStart() { return this.wait(() => ({ attempt: { state: 'new' as const, line: [] as string[], off: [] as string[], step: 0, mistakes: 0, hints: 0 }, scored: true })); }
   dailyPuzzleStep(_day: string, _step: number, action: string) { return this.wait(() => ({ result: 'right' as const, played: action, mistake: false })); }
   dailyPuzzleCheck() { return this.wait(() => ({ result: 'right' as const, played: '', mistake: false })); }
   dailyPuzzleHint() { return this.wait(() => ({ text: 'Look at the gap.', hints: 1 })); }
   dailyPuzzleSolution() { return this.wait(() => ({ actions: [] as string[] })); }
   dailyChallengeStart() { return this.wait(() => ({ number: 12, fen: DAILY_CHALLENGE_FEN, side: 'w' as const, level: CHALLENGE_LEVEL, scored: true })); }
+  dailyChallengeSave() { return this.wait(() => ({ ok: true as const })); }
   dailyChallengeFinish() { return this.wait(() => ({ result: 'win' as const, turns: 14, scored: true, checked: 14, replies: 14 })); }
   post() { return this.wait(() => ({ post: null })); }
   sharePost(gameId: string) { return this.wait(() => ({ postId: 't3_shared', url: `https://www.reddit.com/r/dev/comments/shared/${gameId}`, title: 'A game of Sliding Number Puzzle Chess' })); }

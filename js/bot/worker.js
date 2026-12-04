@@ -52,11 +52,14 @@ function tablesFor(position) {
 }
 
 self.onmessage = async (event) => {
-  const { id, position, level, rulesId, history, assetBase } = event.data;
+  const { id, position, level, exact, rulesId, history, assetBase } = event.data;
   if (assetBase) assets = new URL(assetBase, self.location.href);
-  const L = LEVELS[level];
+  // An exact level (a level object, Bot.exact) has no book or tables, and thinks with no
+  // clock and no chance (Bot.js EXACT, written out here so the worker needn't load Bot.js)
+  const L = exact ? null : LEVELS[level];
   if (L && L.book && !haveBook() && position.fullmove <= 8) await loadBook();
   if (L && L.tables) await Promise.all(tablesFor(position).map(loadTable));
-  const result = chooseAction(position, { level, rules: RULESETS[rulesId], history, now: () => performance.now() });
+  const timing = exact ? { now: () => 0, random: () => 0 } : { now: () => performance.now() };
+  const result = chooseAction(position, { level, rules: RULESETS[rulesId], history, ...timing });
   self.postMessage({ id, action: result && result.action, score: result ? result.score : 0, depth: result ? result.depth : 0 });
 };

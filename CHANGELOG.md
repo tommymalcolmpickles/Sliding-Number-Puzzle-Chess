@@ -6,6 +6,7 @@ What changed in each version of [Sliding Number Puzzle Chess](https://tommymalco
 
 - **A first look that suits your screen:** a new player starts in Studio on a device set to a light appearance, or Midnight glass on one set to dark. Anyone who has played before keeps the look they have.
 - **Fixed: resigning while the computer was thinking resigned for the computer.** You now resign as yourself, whoever's turn it is.
+- **The daily puzzle is set to begin on 1 January 2027:** from then, a new one each day under Puzzles.
 - **Under the hood, ready for more places to play:** the game can run on another host (with its own storage, links and sharing) and against a player on another device, with names, ratings and clocks beside the board. Nothing changes on this site.
 
 ## 1.10.0 (2026-12-03)

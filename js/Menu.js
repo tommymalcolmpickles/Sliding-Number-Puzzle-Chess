@@ -18,6 +18,7 @@ export function menuContext(game) {
     over: game.over,
     replay: !!game.replay,
     puzzle: !!game.puzzles.current,
+    hosted: !!game.hosted,             // a game the host runs (game.startHosted)
   };
 }
 

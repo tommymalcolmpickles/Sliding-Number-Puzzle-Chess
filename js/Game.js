@@ -56,6 +56,7 @@ export default class Game {
     this.listeners = new Map();   // the host's event listeners (on/emit below)
     this.menuCustomizers = [];    // the host's changes to the Menu (customizeMenu)
     this.endCardExtras = null;    // the host's extras for the end card: () => HTMLElement[]
+    this.hosted = null;           // a game the host runs (startHosted), or null
     this.match = new Match({ gap: 'e3' }); // replaced when a game starts
     // While a player is choosing a promotion piece, the board shows the pawn already on its
     // last rank: { squares, gaps }. Null at all other times.
@@ -159,8 +160,31 @@ export default class Game {
     return () => { this.menuCustomizers = this.menuCustomizers.filter(f => f !== fn); };
   }
 
+  /**
+   * A game against the computer that the host runs (the Reddit app's daily challenge):
+   *   match     the game to play on: a Match from its starting position, or one resumed
+   *   side      the computer's colour
+   *   level     the computer's exact level (Bot.exact): its server can replay every reply
+   *   onAction  called with the Match after every action, so the host can keep it
+   * The game is never saved as this device's own, and takebacks are off. The end comes as
+   * usual ('game-end'); the host's end-card extras say what it scored.
+   */
+  startHosted({ match, side, level, onAction = null }) {
+    this.dialogManager.closeCard();
+    this.promotionManager.cancel();
+    this.newMatch(null, { position: match.start, rules: match.rules }); // leaves any online game or puzzle
+    this.replay = null;
+    this.revealing = false;
+    this.bot.start(null, side, { exact: level });
+    this.hosted = { onAction };
+    this.setFlipped(side === 'w');
+    this.resumeMatch(match);
+    if (this.over) this.announceResult(); else this.opponent.wake();
+  }
+
   /** Plays a game through the host's session (js/opponents/README.md): the board follows the server. */
   startOnline(session) {
+    this.hosted = null;
     if (this.remote) this.detachRemote();
     this.bot.opponent = null; // a saved game against the computer stays saved (not stop(), which forgets it)
     this.bot.cancel();
@@ -548,7 +572,9 @@ export default class Game {
     }
     this.announce(mover, played, check);
     this.puzzles.afterAction(played, mover);
-    // The opponent hears of it: the computer's turn, or the player's action sent online
+    // The host of its own game hears of it first, then the opponent: the computer's turn, or
+    // the player's action sent online
+    if (this.hosted && this.hosted.onAction) this.hosted.onAction(this.match, played);
     this.opponent.afterAction(played, mover, before);
   }
 
@@ -959,7 +985,7 @@ export default class Game {
   endCardButtons() {
     const buttons = [];
     const r = this.match.result, remote = this.remote;
-    if (!remote) buttons.push({ label: 'Rematch', primary: true, onClick: () => this.rematch() });
+    if (!remote) { if (!this.hosted) buttons.push({ label: 'Rematch', primary: true, onClick: () => this.rematch() }); } // the host's own game has none
     else if (remote.side && r && r.reason !== 'aborted' && typeof remote.session.rematch === 'function') buttons.push({ label: 'Rematch', primary: true, onClick: () => remote.rematch() });
     if (this.platform.share) buttons.push({ label: 'Share', keepOpen: true, onClick: () => this.shareGame() });
     else if (this.platform.links.gameLink) buttons.push({ label: 'Copy game link', keepOpen: true, onClick: () => this.copyGameLink() });
@@ -1026,7 +1052,7 @@ export default class Game {
   // Saves the game on this device after every turn (only real games, never replays, and
   // never an online game: the server keeps that)
   save() {
-    if (this.replay || !this.gapSelected || this.puzzles.current || this.remote) return; // never over a game with a puzzle
+    if (this.replay || !this.gapSelected || this.puzzles.current || this.remote || this.hosted) return; // never over a game with a puzzle
     this.storage.set('game', encodeGame(this.match));
   }
 
@@ -1061,6 +1087,7 @@ export default class Game {
   // A fresh game with the gap at block "e3" or "e5". Not playable until the gap is revealed.
   newMatch(gap, { position = null, rules } = {}) {
     if (this.remote) { this.detachRemote(); this.setFlipped(false); this.emit('left'); } // a game of one's own: the online one is left
+    this.hosted = null;
     this.puzzles.leave();
     this.match = position ? new Match({ position, rules }) : new Match({ gap });
     this.startGap = gap;
@@ -1287,6 +1314,7 @@ export default class Game {
     }
     this.dialogManager.closeCard(); // whatever was open belongs to the game being left
     this.puzzles.leave();
+    this.hosted = null;
     if (this.remote) { this.detachRemote(); this.setFlipped(false); this.emit('left'); }
     if (this.bot.active) { this.bot.opponent = null; this.bot.cancel(); this.setFlipped(false); }
     const positions = [match.start];

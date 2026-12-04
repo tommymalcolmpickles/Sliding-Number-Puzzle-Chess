@@ -21,7 +21,7 @@ import { register as registerMatch, cleanupMatchmaking, challengesOf, queueState
 import { register as registerSocial, setMeParts, setGameReader, onForgetUser } from './social/index.js';
 import { register as registerDaily } from './daily/index.js';
 import { register as registerPosts } from './posts/index.js';
-import { sweepDeadlines, getGame, activeGamesOf } from './game/service.js';
+import { sweepDeadlines, getGame, activeGamesOf, forgetPlayer } from './game/service.js';
 
 // ---- Deps for one request
 
@@ -92,6 +92,8 @@ app.use('*', async (_c, next) => {
 setMeParts({ activeGamesOf, challengesOf, queueStateOf });
 setGameReader(getGame);
 onForgetUser((d, userId) => forgetMatchmaking(d, userId));
+// A deleted account's games: those in progress end, and every game shows "[deleted]" for the name
+onForgetUser((d, userId, info) => forgetPlayer(d, userId, info));
 
 registerGame(app, deps, ctx);
 registerMatch(app, deps, ctx);
