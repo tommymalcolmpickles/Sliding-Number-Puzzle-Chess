@@ -2,7 +2,7 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
-## Unreleased
+## 1.11.0 (2026-12-03)
 
 - **A first look that suits your screen:** a new player starts in Studio on a device set to a light appearance, or Midnight glass on one set to dark. Anyone who has played before keeps the look they have.
 - **Fixed: resigning while the computer was thinking resigned for the computer.** You now resign as yourself, whoever's turn it is.
