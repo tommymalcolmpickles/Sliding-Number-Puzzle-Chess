@@ -1,0 +1,730 @@
+/* Midnight glass: a deep midnight page with a few large, soft glows drifting slowly behind
+   frosted glass panels; one cool accent, cyan into violet; crisp white type.
+
+   Phones and tablets held upright: a scoreboard above the board (both players side by side,
+   the one to move lit), the status line under it, and the controls in a floating glass dock
+   at the bottom of the screen. Moves and every dialog rise from the bottom as glass sheets.
+   Wide screens (and phones turned sideways): the board on the left; beside it one glass
+   panel holds the scoreboard, the status, the score sheet (always open) and the controls.
+   Dialogs float in the middle as glass popovers that scale and fade in.
+
+   Type: Manrope (SIL Open Font License, LICENSES/manrope-OFL.txt), loaded only with this layout. */
+
+@font-face {
+  font-family: "Manrope Midnight";
+  src: url("../fonts/manrope-var-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-layout="midnight"] {
+  --light: #b9c3da;
+  --dark: #5d6b8e;
+  --gap: #080b1a;
+  --accent: #7dd3fc;
+  --accent-2: #a78bfa;
+  --accent-grad: linear-gradient(135deg, #67e8f9 0%, #8b9cfb 55%, #b794f6 100%);
+  --accent-soft: rgba(125, 211, 252, .14);
+  --danger: #fb7185;
+  --page: #070b1d;
+  --ui: rgba(24, 31, 66, .52);
+  --uiText: #f3f6ff;
+  --uiBorder: rgba(255, 255, 255, .12);
+  --muted: #a3aed0;
+  --status-bg: rgba(16, 21, 48, .86);
+  --moves-bg: rgba(255, 255, 255, .04);
+  --button-bg: rgba(255, 255, 255, .07);
+  --ui-secondary: #d0d8ef;
+  --glass: rgba(22, 28, 62, .5);
+  --glass-strong: rgba(17, 22, 50, .86);
+  --glass-line: rgba(255, 255, 255, .13);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .09);
+  --glass-blur: blur(22px) saturate(150%);
+  --shadow-md: 0 10px 30px rgba(2, 4, 16, .35);
+  --shadow-lg: 0 24px 70px rgba(2, 4, 16, .55), 0 2px 8px rgba(2, 4, 16, .3);
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --spring: cubic-bezier(.34, 1.32, .5, 1);
+  --dock: 72px;
+  /* Upright: the title bar, the scoreboard, the status line and the dock around the board */
+  --chrome: 268px;
+  --board: min(calc(100vw - 20px), calc(var(--vh) - var(--chrome)), 900px);
+  color-scheme: dark;
+  background:
+    linear-gradient(165deg, #0b1236 0%, #070b1f 42%, #0c0a2a 100%) fixed,
+    #070b1d;
+}
+html[data-layout="midnight"] body {
+  font-family: "Manrope Midnight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
+  background: transparent;
+  color: var(--uiText);
+}
+html[data-layout="midnight"] #board text { font-family: "Manrope Midnight", ui-sans-serif, system-ui, sans-serif; }
+
+/* ----- The glows: two layers of very soft colour drifting behind everything. Only transform
+   moves, in small steps, so the glass above is re-blurred a few times a second at most. ----- */
+html[data-layout="midnight"] body::before,
+html[data-layout="midnight"] body::after {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -2;
+  pointer-events: none;
+  will-change: transform;
+}
+html[data-layout="midnight"] body::before {
+  background:
+    radial-gradient(32% 30% at 22% 26%, rgba(59, 92, 255, .30), transparent 70%),
+    radial-gradient(30% 28% at 78% 74%, rgba(139, 92, 246, .26), transparent 70%);
+  animation: mg-drift-a 70s steps(150) infinite alternate;
+}
+html[data-layout="midnight"] body::after {
+  background:
+    radial-gradient(26% 24% at 74% 20%, rgba(34, 211, 238, .14), transparent 70%),
+    radial-gradient(28% 26% at 24% 80%, rgba(56, 189, 248, .12), transparent 70%);
+  animation: mg-drift-b 90s steps(180) infinite alternate;
+}
+@keyframes mg-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5%, 3%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, 5%, 0) scale(.98); }
+}
+@keyframes mg-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(-5%, -2%, 0) scale(.97); }
+  100% { transform: translate3d(3%, -4%, 0) scale(1.05); }
+}
+html[data-layout="midnight"][data-motion="off"] body::before,
+html[data-layout="midnight"][data-motion="off"] body::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="midnight"] body::before,
+  html[data-layout="midnight"] body::after { animation: none; }
+}
+
+/* ----- Buttons ----- */
+html[data-layout="midnight"] .btn {
+  background: var(--button-bg);
+  color: var(--uiText);
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  box-shadow: var(--glass-hi);
+  font-weight: 650;
+  letter-spacing: .005em;
+  transition: background var(--fade), border-color var(--fade), box-shadow var(--fade), color var(--fade), transform calc(160ms * var(--motion)) var(--spring);
+}
+html[data-layout="midnight"] .btn:hover:not([disabled]) { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .22); }
+html[data-layout="midnight"] .btn:active:not([disabled]) { transform: scale(.97); }
+html[data-layout="midnight"] .btn-primary {
+  background: var(--accent-grad);
+  border-color: transparent;
+  color: #0a1030;
+  font-weight: 750;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 20px rgba(110, 140, 255, .28);
+}
+html[data-layout="midnight"] .btn-primary:hover:not([disabled]) { background: var(--accent-grad); border-color: transparent; filter: brightness(1.08); }
+html[data-layout="midnight"] .btn:focus-visible,
+html[data-layout="midnight"] .tool:focus-visible,
+html[data-layout="midnight"] .moves-table td.action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html[data-layout="midnight"] .msi { fill: currentColor; }
+
+/* ----- The title bar ----- */
+html[data-layout="midnight"] .top-bar { padding: 8px 14px; min-height: 50px; }
+html[data-layout="midnight"] .top-bar h1 { font-size: 16px; font-weight: 750; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; color: #fff; }
+/* A small mark: a 2×2 of glass tiles, one of them lit, one missing */
+html[data-layout="midnight"] .top-bar h1::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background:
+    linear-gradient(135deg, #67e8f9, #a78bfa) 0 0 / 10px 10px no-repeat,
+    linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .55)) 12px 0 / 10px 10px no-repeat,
+    linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .3)) 12px 12px / 10px 10px no-repeat;
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, .35));
+}
+html[data-layout="midnight"] .mode-label {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--glass-line);
+  color: var(--ui-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+html[data-layout="midnight"] .mode-label::before { content: none; }
+html[data-layout="midnight"] .top-btn { background: transparent; box-shadow: none; border-color: transparent; color: var(--ui-secondary); }
+html[data-layout="midnight"] .top-btn:hover:not([disabled]) { background: rgba(255, 255, 255, .08); border-color: var(--glass-line); color: #fff; }
+
+/* ----- The board: set into the glass, with a soft halo ----- */
+html[data-layout="midnight"] .board-wrap {
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .10),
+    0 0 0 5px rgba(255, 255, 255, .035),
+    0 26px 70px rgba(2, 4, 18, .6),
+    0 0 90px rgba(99, 102, 241, .16);
+}
+html[data-layout="midnight"] #board use.piece { filter: drop-shadow(0 2px 1.6px rgba(6, 10, 32, .5)); }
+html[data-layout="midnight"] #board .coord { font-weight: 750; opacity: .9; }
+html[data-layout="midnight"] #board .gap-label { opacity: .95; }
+
+/* ----- The scoreboard: one glass card per player ----- */
+html[data-layout="midnight"] .player-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "avatar name material" "avatar captured captured";
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-hi), var(--shadow-md);
+  transition: background var(--fade), border-color var(--fade), box-shadow var(--fade);
+}
+html[data-layout="midnight"] .player-avatar {
+  grid-area: avatar;
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  transition: box-shadow calc(320ms * var(--motion)) var(--ease), transform calc(320ms * var(--motion)) var(--spring);
+}
+html[data-layout="midnight"] .row-white .player-avatar {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #e6ebf7 45%, #aab4cf 100%);
+  box-shadow: inset 0 -2px 4px rgba(40, 50, 90, .25), 0 0 0 1px rgba(255, 255, 255, .25);
+}
+html[data-layout="midnight"] .row-black .player-avatar {
+  background: radial-gradient(circle at 34% 28%, #59628a 0%, #1c2140 50%, #070917 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), 0 0 0 1px rgba(255, 255, 255, .22);
+}
+html[data-layout="midnight"] .player-row.to-move {
+  background: linear-gradient(135deg, rgba(103, 232, 249, .13), rgba(167, 139, 250, .13)), var(--glass);
+  border-color: rgba(165, 200, 255, .38);
+  box-shadow: var(--glass-hi), var(--shadow-md), 0 0 24px rgba(120, 140, 255, .16);
+}
+html[data-layout="midnight"] .player-row.to-move .player-avatar {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px #0b1030, 0 0 0 4px #8fb8ff, 0 0 14px rgba(125, 211, 252, .45);
+}
+html[data-layout="midnight"] .player-name {
+  grid-area: name;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--uiText);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+html[data-layout="midnight"] .captured {
+  grid-area: captured;
+  display: flex;
+  background: transparent;
+  padding: 0;
+  min-height: 20px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  border-radius: 0;
+}
+html[data-layout="midnight"] .captured:empty { display: flex; }
+html[data-layout="midnight"] .captured .piece-icon { width: 20px; height: 20px; margin-right: -7px; }
+html[data-layout="midnight"] .captured .piece-icon.new-kind { margin-left: 7px; }
+html[data-layout="midnight"] .captured .piece-icon:first-child { margin-left: 0; }
+/* Black pieces taken by White: a faint light rim, so they read on the dark glass */
+html[data-layout="midnight"] #captured-white .piece-icon { filter: drop-shadow(0 0 .8px rgba(230, 236, 255, .95)) drop-shadow(0 0 2px rgba(230, 236, 255, .35)); }
+html[data-layout="midnight"] .material {
+  grid-area: material;
+  display: inline;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, .14);
+  color: #bfe9ff;
+  font-size: 12.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+html[data-layout="midnight"] .material:empty { display: none; }
+
+/* ----- The status line ----- */
+html[data-layout="midnight"] .status-bar { min-height: 34px; padding: 2px 8px; gap: 10px; }
+html[data-layout="midnight"] .status { font-size: 14.5px; font-weight: 650; color: var(--uiText); transition: color var(--fade); }
+html[data-layout="midnight"] .status.in-check { color: #ff9fb2; }
+html[data-layout="midnight"] .status.in-check::before { background: var(--danger); }
+html[data-layout="midnight"] .status-chip { width: 12px; height: 12px; }
+html[data-layout="midnight"] .status-chip.chip-w { background: #f4f6fd; border-color: #f4f6fd; box-shadow: 0 0 8px rgba(255, 255, 255, .35); }
+html[data-layout="midnight"] .status-chip.chip-b { background: #0a0d22; border-color: #8f9cc4; }
+html[data-layout="midnight"] .turn-info {
+  display: inline;
+  margin-left: auto;
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--glass-line);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ui-secondary);
+  font-variant-numeric: tabular-nums;
+}
+html[data-layout="midnight"] .turn-info:empty { display: none; }
+html[data-layout="midnight"] .progress-line { color: var(--muted); }
+html[data-layout="midnight"] .status-bar .btn { min-height: 30px; }
+
+/* ----- The controls ----- */
+html[data-layout="midnight"] .tool {
+  background: transparent;
+  color: var(--ui-secondary);
+  border: 0;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-weight: 650;
+  transition: background var(--fade), color var(--fade), box-shadow var(--fade), transform calc(160ms * var(--motion)) var(--spring);
+}
+html[data-layout="midnight"] .tool:hover:not([disabled]) { background: rgba(255, 255, 255, .08); color: #fff; }
+html[data-layout="midnight"] .tool:active:not([disabled]) { transform: scale(.95); }
+html[data-layout="midnight"] .tool[aria-expanded="true"] { color: #fff; background: var(--accent-soft); }
+/* Move | Slide: a segmented control; the chosen half is lit glass */
+html[data-layout="midnight"] .mode-switch {
+  padding: 3px;
+  gap: 2px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 16px;
+}
+html[data-layout="midnight"] .mode-switch .tool,
+html[data-layout="midnight"] .mode-switch .tool:first-child,
+html[data-layout="midnight"] .mode-switch .tool:last-child { border-radius: 12px; border: 0; }
+html[data-layout="midnight"] .seg[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(103, 232, 249, .24), rgba(167, 139, 250, .26));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(190, 215, 255, .32), inset 0 1px 0 rgba(255, 255, 255, .2), 0 4px 14px rgba(90, 110, 255, .2);
+}
+html[data-layout="midnight"] .seg[aria-pressed="true"] .msi { fill: #a5e8ff; }
+html[data-layout="midnight"] .badge { background: var(--accent-grad); color: #0a1030; font-weight: 800; }
+
+/* ----- Replay and puzzle bars ----- */
+html[data-layout="midnight"] .replay-status { color: var(--ui-secondary); }
+html[data-layout="midnight"] .replay-bar { gap: 6px; }
+html[data-layout="midnight"] .replay-bar .replay-status { order: -1; flex: 1 1 100%; min-width: 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html[data-layout="midnight"] .replay-bar .icon-only { flex: 1 1 calc(25% - 5px); min-width: 0; }
+html[data-layout="midnight"] #replayPlay, html[data-layout="midnight"] #replayExit { flex: 1 1 calc(50% - 3px); white-space: nowrap; }
+html[data-layout="midnight"] .puzzle-title { color: #fff; font-weight: 750; }
+html[data-layout="midnight"] #puzzleHint { border-color: rgba(250, 204, 21, .45); }
+
+/* ----- The score sheet ----- */
+html[data-layout="midnight"] .moves {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: var(--glass-hi), var(--shadow-lg);
+}
+html[data-layout="midnight"] .moves::before { content: "Moves"; display: block; padding: 2px 8px 8px; font-size: 11.5px; font-weight: 750; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+html[data-layout="midnight"] #movesContainer { background: transparent; border-radius: 12px; }
+html[data-layout="midnight"] .moves-table { font: 600 14.5px "Manrope Midnight", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--uiText); }
+html[data-layout="midnight"] .moves-table tr:nth-child(even) { background: rgba(255, 255, 255, .035); }
+html[data-layout="midnight"] .moves-table td:first-child { color: var(--muted); font-weight: 500; }
+html[data-layout="midnight"] .moves-table td.action { border-radius: 8px; transition: background var(--fade), color var(--fade); }
+html[data-layout="midnight"] .moves-table td.action:hover { background: var(--accent-soft); }
+html[data-layout="midnight"] .moves-table td.current { background: var(--accent-grad); color: #0a1030; font-weight: 750; }
+html[data-layout="midnight"] .type-move input {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  color: var(--uiText);
+  font-family: "Manrope Midnight", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 550;
+  transition: border-color var(--fade), background var(--fade);
+}
+html[data-layout="midnight"] .type-move input::placeholder { color: #8d98bd; }
+html[data-layout="midnight"] .type-move input:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: rgba(255, 255, 255, .08); }
+html[data-layout="midnight"] .type-message { color: var(--ui-secondary); }
+
+/* ----- Dialogs: frosted glass ----- */
+html[data-layout="midnight"] .overlay { background: rgba(4, 6, 20, .5); -webkit-backdrop-filter: blur(8px) saturate(120%); backdrop-filter: blur(8px) saturate(120%); }
+html[data-layout="midnight"] .card-dlg.light { background: rgba(4, 6, 20, .18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-layout="midnight"] .card {
+  background: linear-gradient(180deg, rgba(36, 44, 92, .62), rgba(16, 20, 48, .78)), var(--glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), var(--shadow-lg);
+  padding: 20px;
+  color: var(--uiText);
+}
+html[data-layout="midnight"] .card h3 { font-size: 19px; font-weight: 750; letter-spacing: -.01em; color: #fff; }
+html[data-layout="midnight"] .card-message { color: var(--ui-secondary); }
+html[data-layout="midnight"] .card-buttons { gap: 8px; }
+html[data-layout="midnight"] .card-buttons .btn { min-height: 48px; }
+html[data-layout="midnight"] .gap-line { color: var(--uiText); }
+html[data-layout="midnight"] .mini-block { border-radius: 4px; }
+html[data-layout="midnight"] .mini-gap { background: #04060f; outline: 2px solid var(--accent); box-shadow: 0 0 10px rgba(125, 211, 252, .45); }
+html[data-layout="midnight"] .setting { border-top-color: rgba(255, 255, 255, .08); color: var(--uiText); }
+html[data-layout="midnight"] .setting select {
+  background: rgba(255, 255, 255, .06);
+  color: var(--uiText);
+  border: 1px solid var(--glass-line);
+  border-radius: 10px;
+}
+html[data-layout="midnight"] .setting select option { background: #141a3a; color: var(--uiText); }
+html[data-layout="midnight"] .settings-note { color: var(--muted); }
+html[data-layout="midnight"] .copy-box { background: rgba(255, 255, 255, .05); color: var(--uiText); border-color: var(--glass-line); border-radius: 12px; }
+html[data-layout="midnight"] .puzzle-row-detail { color: var(--muted); }
+html[data-layout="midnight"] .layout-choice { box-shadow: var(--glass-hi); }
+html[data-layout="midnight"] .layout-choice.current {
+  background: linear-gradient(135deg, rgba(103, 232, 249, .12), rgba(167, 139, 250, .14));
+  border-color: rgba(165, 200, 255, .5);
+  box-shadow: inset 0 0 0 1px rgba(165, 200, 255, .3);
+}
+html[data-layout="midnight"] .layout-words span { opacity: 1; color: var(--ui-secondary); }
+html[data-layout="midnight"] .layout-swatch { border-color: rgba(255, 255, 255, .18); }
+html[data-layout="midnight"] .how-to-card { border-radius: 22px; }
+html[data-layout="midnight"] .how-to-head { border-bottom-color: rgba(255, 255, 255, .1); }
+html[data-layout="midnight"] .how-to-head h2 { font-weight: 750; letter-spacing: -.01em; }
+html[data-layout="midnight"] .rules-content { color: var(--ui-secondary); }
+html[data-layout="midnight"] .rules-content h3,
+html[data-layout="midnight"] .rules-content h4,
+html[data-layout="midnight"] .rules-part summary { color: #fff; }
+html[data-layout="midnight"] .rules-content a { color: var(--accent); }
+html[data-layout="midnight"] .rules-content code,
+html[data-layout="midnight"] .rules-part pre { background: rgba(255, 255, 255, .07); }
+html[data-layout="midnight"] .rules-part { border-top-color: rgba(255, 255, 255, .09); }
+html[data-layout="midnight"] .rules-part th,
+html[data-layout="midnight"] .rules-part td,
+html[data-layout="midnight"] .rules-part pre { border-color: rgba(255, 255, 255, .12); }
+html[data-layout="midnight"] .guide-pics img { box-shadow: 0 8px 24px rgba(2, 4, 16, .4); }
+html[data-layout="midnight"] #howToPlayDlg { background: rgba(4, 6, 20, .62); }
+
+/* Cards appear with a blur-in: their content comes into focus as the glass settles */
+html[data-layout="midnight"] .overlay .card > * {
+  transition: filter calc(340ms * var(--motion)) var(--ease), opacity calc(340ms * var(--motion)) var(--ease);
+}
+html[data-layout="midnight"] .overlay[style*="none"] .card > * { filter: blur(4px); opacity: .4; }
+@starting-style {
+  html[data-layout="midnight"] .overlay .card > * { filter: blur(6px); opacity: .3; }
+}
+
+/* ----- Messages ----- */
+html[data-layout="midnight"] .toast {
+  background: var(--status-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--uiText);
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), var(--shadow-lg);
+  font-weight: 600;
+  transition: opacity calc(300ms * var(--motion)) ease, transform calc(380ms * var(--motion)) var(--spring);
+}
+html[data-layout="midnight"] .page-footer { color: var(--muted); }
+html[data-layout="midnight"] .page-footer a { color: #a9dcff; }
+
+/* =====================================================================================
+   Upright screens: the scoreboard, the dock and the sheets
+   ===================================================================================== */
+html[data-layout="midnight"] body { display: flex; flex-direction: column; min-height: var(--vh); }
+html[data-layout="midnight"] .app,
+html[data-layout="midnight"] .app.moves-open { --board: inherit; } /* chess.css's wide rules size the board on .app; Midnight sizes it once, above */
+html[data-layout="midnight"] .app {
+  flex: 1 0 auto;
+  align-content: center;
+  grid-template-columns: calc(var(--board) / 2 - 4px) calc(var(--board) / 2 - 4px);
+  grid-template-rows: none;
+  grid-template-areas: "black white" "board board" "status status" "replay replay";
+  column-gap: 8px;
+  row-gap: 8px;
+  padding: 0 10px 12px;
+  height: auto;
+  box-sizing: border-box;
+}
+/* The board turned round: the player at the top of the board still comes first */
+html[data-layout="midnight"] .app.flipped .row-black { grid-area: white; }
+html[data-layout="midnight"] .app.flipped .row-white { grid-area: black; }
+/* The dock: the controls float in glass at the bottom of the screen */
+html[data-layout="midnight"] .toolbar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 20px), 620px);
+  margin: 0;
+  padding: 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  background: rgba(18, 23, 54, .8);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), var(--shadow-lg);
+  container-type: normal;
+}
+html[data-layout="midnight"] .toolbar .tool { min-height: 56px; flex-direction: column; gap: 3px; }
+html[data-layout="midnight"] .toolbar .mode-switch { flex: 2 1 0; }
+html[data-layout="midnight"] .toolbar .badge { position: absolute; top: 5px; right: calc(50% - 24px); }
+html[data-layout="midnight"] .page-footer { padding-bottom: calc(var(--dock) + 30px + env(safe-area-inset-bottom)); }
+/* Moves: a glass sheet that rises above the dock */
+html[data-layout="midnight"] .moves {
+  position: fixed;
+  z-index: 19;
+  left: 50%;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--dock) + 12px);
+  width: min(calc(100% - 20px), 620px);
+  max-height: min(52vh, 440px);
+  margin: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--fade) ease, transform calc(360ms * var(--motion)) var(--spring), display calc(360ms * var(--motion)) allow-discrete;
+}
+html[data-layout="midnight"] .moves[hidden] { opacity: 0; transform: translateX(-50%) translateY(22px) scale(.97); }
+@starting-style {
+  html[data-layout="midnight"] .moves { opacity: 0; transform: translateX(-50%) translateY(22px) scale(.97); }
+}
+html[data-layout="midnight"] #movesContainer { flex: 1 1 auto; max-height: none; min-height: 0; }
+/* Dialogs: glass sheets from the bottom edge */
+html[data-layout="midnight"] .overlay { align-items: flex-end; padding: 0; }
+html[data-layout="midnight"] .overlay .card {
+  width: min(100%, 560px);
+  max-height: calc(var(--vh) - 32px);
+  border-radius: 26px 26px 0 0;
+  border-bottom: 0;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+html[data-layout="midnight"] .overlay .card::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: -8px auto 14px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .25);
+}
+html[data-layout="midnight"] .overlay .card { transition: transform calc(380ms * var(--motion)) var(--ease), opacity var(--fade) ease; }
+html[data-layout="midnight"] .overlay[style*="none"] .card { opacity: 1; transform: translateY(100%); }
+@starting-style {
+  html[data-layout="midnight"] .overlay .card { opacity: 1; transform: translateY(100%); }
+}
+html[data-layout="midnight"] .how-to-card { max-height: calc(var(--vh) - 24px); }
+html[data-layout="midnight"] .overlay .how-to-card::before { margin: 10px auto 0; flex: none; }
+/* The promotion choice floats near the pawn's owner, so it is a card, not a sheet */
+html[data-layout="midnight"] .promo { padding: 16px 12px; }
+html[data-layout="midnight"] .promo .card { border-radius: 22px; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-bottom: 20px; }
+html[data-layout="midnight"] .promo .card::before { content: none; }
+html[data-layout="midnight"] .promo[style*="none"] .card { opacity: 0; transform: scale(.94); }
+@starting-style {
+  html[data-layout="midnight"] .promo .card { opacity: 0; transform: scale(.92); }
+}
+html[data-layout="midnight"] .promo .card { transition: transform calc(380ms * var(--motion)) var(--spring), opacity var(--fade) ease; }
+
+/* Tablets held upright: the dock's buttons lay out in a row */
+@media (min-width: 600px) and (max-aspect-ratio: 11/10) {
+  html[data-layout="midnight"] { --chrome: 262px; }
+  html[data-layout="midnight"] .top-bar { padding: 14px 20px; max-width: calc(var(--board) + 20px); margin: 0 auto; width: 100%; }
+  html[data-layout="midnight"] .top-bar h1 { font-size: 18px; }
+  html[data-layout="midnight"] .toolbar .tool { flex-direction: row; gap: 8px; font-size: 13.5px; min-height: 52px; }
+  html[data-layout="midnight"] .toolbar .badge { position: static; }
+  html[data-layout="midnight"] .player-row { min-height: 64px; padding: 10px 14px; }
+  html[data-layout="midnight"] .player-name { font-size: 15.5px; }
+  html[data-layout="midnight"] .status { font-size: 15px; }
+}
+
+/* =====================================================================================
+   Wide screens, and phones turned sideways: the board and one glass panel beside it
+   ===================================================================================== */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) {
+  html[data-layout="midnight"] {
+    --panel: clamp(300px, 28vw, 380px);
+    --top: 76px;
+    --board: min(calc(var(--vh) - var(--top) - 24px), calc(100vw - var(--panel) - 72px), 1040px);
+  }
+  html[data-layout="midnight"] .top-bar { padding: 14px 24px; width: 100%; max-width: calc(var(--board) + var(--panel) + 72px); margin: 0 auto; }
+  html[data-layout="midnight"] .top-bar h1 { font-size: 18px; }
+  html[data-layout="midnight"] .top-btn { display: inline-flex; margin-left: auto; }
+  html[data-layout="midnight"] .mode-label { margin-left: 4px; }
+  html[data-layout="midnight"] .app,
+  html[data-layout="midnight"] .app.moves-open {
+    grid-template-columns: var(--board) var(--panel);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "board black"
+      "board white"
+      "board status"
+      "board moves"
+      "board replay"
+      "board toolbar";
+    column-gap: 24px;
+    row-gap: 0;
+    align-items: stretch;
+    padding: 0 24px 24px;
+    box-sizing: content-box;
+    height: var(--board);
+    flex: 0 0 auto;
+    /* Spare height (a near-square window): the game sits in the middle of it */
+    margin: auto;
+  }
+  /* The panel: one sheet of glass behind everything in the second column */
+  html[data-layout="midnight"] .app::before {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / -1;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(34, 42, 90, .5), rgba(18, 23, 54, .55));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-line);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), var(--shadow-lg);
+  }
+  /* The scoreboard: two rows of lighter glass at the top of the panel */
+  html[data-layout="midnight"] .player-row {
+    min-height: 52px;
+    padding: 8px 12px;
+    margin: 0 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .045);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: rgba(255, 255, 255, .07);
+    box-shadow: none;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "avatar name captured material";
+  }
+  html[data-layout="midnight"] .row-black,
+  html[data-layout="midnight"] .app.flipped .row-white { margin-top: 10px; margin-bottom: 6px; }
+  html[data-layout="midnight"] .row-white,
+  html[data-layout="midnight"] .app.flipped .row-black { margin-top: 0; margin-bottom: 0; }
+  html[data-layout="midnight"] .player-row.to-move {
+    background: linear-gradient(135deg, rgba(103, 232, 249, .12), rgba(167, 139, 250, .14));
+    border-color: rgba(165, 200, 255, .32);
+    box-shadow: 0 0 22px rgba(120, 140, 255, .12);
+  }
+  html[data-layout="midnight"] .captured { min-height: 22px; }
+  html[data-layout="midnight"] .status-bar { padding: 10px 20px; margin-top: 6px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+  /* The score sheet is always open here */
+  html[data-layout="midnight"] .moves,
+  html[data-layout="midnight"] .moves[hidden] {
+    display: flex !important;
+    position: static;
+    transform: none;
+    opacity: 1;
+    filter: none;
+    width: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 14px 6px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-layout="midnight"] #movesBtn { display: none; }
+  html[data-layout="midnight"] .replay-bar,
+  html[data-layout="midnight"] .puzzle-bar { padding: 10px 14px; margin: 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+  html[data-layout="midnight"] .toolbar {
+    position: static;
+    transform: none;
+    width: auto;
+    margin: 0;
+    padding: 10px 14px 14px;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-layout="midnight"] .toolbar .mode-switch { flex: 1 1 100%; }
+  html[data-layout="midnight"] .toolbar .tool { flex-direction: row; gap: 7px; min-height: 42px; font-size: 13.5px; }
+  html[data-layout="midnight"] .toolbar .mode-switch .tool { min-height: 42px; font-size: 14px; }
+  html[data-layout="midnight"] .toolbar .tool:not(.seg) { border: 1px solid var(--glass-line); background: rgba(255, 255, 255, .05); box-shadow: var(--glass-hi); border-radius: 12px; }
+  html[data-layout="midnight"] .toolbar .tool:not(.seg):hover:not([disabled]) { background: rgba(255, 255, 255, .11); }
+  html[data-layout="midnight"] .toolbar .badge { position: static; }
+  /* Dialogs: glass popovers that scale and fade in, with a little spring */
+  html[data-layout="midnight"] .overlay { align-items: center; padding: 16px; }
+  html[data-layout="midnight"] .overlay .card { width: min(460px, 100%); border-radius: 22px; border-bottom: 1px solid rgba(255, 255, 255, .14); padding-bottom: 20px; }
+  html[data-layout="midnight"] .overlay .card::before { content: none; }
+  html[data-layout="midnight"] .overlay .card { transition: transform calc(420ms * var(--motion)) var(--spring), opacity calc(260ms * var(--motion)) ease; }
+  html[data-layout="midnight"] .overlay[style*="none"] .card { opacity: 0; transform: translateY(6px) scale(.96); }
+  @starting-style {
+    html[data-layout="midnight"] .overlay .card { opacity: 0; transform: translateY(14px) scale(.93); }
+  }
+  html[data-layout="midnight"] .how-to-card { width: min(820px, 100%); max-height: calc(var(--vh) - 48px); }
+  html[data-layout="midnight"] .toast { top: 16px; }
+  /* The footer: one quiet line in the margin under the panel */
+  html[data-layout="midnight"] .page-footer { position: fixed; right: 24px; bottom: 4px; padding: 0; font-size: 12px; }
+}
+
+/* A phone turned sideways: no title bar, a tighter panel */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  html[data-layout="midnight"] { --top: 0px; --panel: clamp(260px, 40vw, 340px); --board: min(calc(var(--vh) - 16px), calc(100vw - var(--panel) - 40px)); }
+  html[data-layout="midnight"] .top-bar { display: none; }
+  html[data-layout="midnight"] .app, html[data-layout="midnight"] .app.moves-open { padding: 8px 12px 0; column-gap: 14px; }
+  html[data-layout="midnight"] .player-row { min-height: 38px; padding: 4px 10px; margin: 0 8px; }
+  html[data-layout="midnight"] .row-black,
+  html[data-layout="midnight"] .app.flipped .row-white { margin-top: 8px; margin-bottom: 4px; }
+  html[data-layout="midnight"] .player-avatar { width: 24px; height: 24px; }
+  html[data-layout="midnight"] .player-name { font-size: 13.5px; }
+  html[data-layout="midnight"] .status-bar { padding: 6px 14px; margin-top: 2px; }
+  html[data-layout="midnight"] .status { font-size: 13.5px; }
+  html[data-layout="midnight"] .toolbar { padding: 8px 10px 10px; }
+  html[data-layout="midnight"] .toolbar .tool,
+  html[data-layout="midnight"] .toolbar .mode-switch .tool { min-height: 36px; }
+  html[data-layout="midnight"] .page-footer { display: none; }
+  /* The score sheet gives way first: it shrinks (and scrolls) rather than spill over the buttons */
+  html[data-layout="midnight"] .moves, html[data-layout="midnight"] .moves[hidden] { overflow: hidden; padding: 6px 10px 4px; }
+  html[data-layout="midnight"] .moves::before { padding: 0 4px 4px; font-size: 10.5px; }
+  html[data-layout="midnight"] #movesContainer { min-height: 0; }
+  /* Replaying, the replay controls take the score sheet's place (the moves are the replay's anyway) */
+  html[data-layout="midnight"] .app:has(#replayBar:not([style*="none"])) .moves { display: none !important; }
+  html[data-layout="midnight"] .app:has(#replayBar:not([style*="none"])) .replay-bar { grid-area: moves; align-self: center; border-top: 0; }
+  html[data-layout="midnight"] .replay-bar .btn { min-height: 36px; }
+  html[data-layout="midnight"] .toast { top: 8px; }
+}
+
+/* A very short screen (a small phone sideways): the buttons share one row, New and Menu as icons */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 360px) {
+  html[data-layout="midnight"] .player-row { min-height: 32px; padding: 2px 10px; }
+  html[data-layout="midnight"] .player-avatar { width: 20px; height: 20px; }
+  html[data-layout="midnight"] .captured .piece-icon { width: 18px; height: 18px; }
+  html[data-layout="midnight"] .status-bar { padding: 4px 14px; min-height: 28px; }
+  html[data-layout="midnight"] .toolbar { flex-wrap: nowrap; padding: 6px 8px 8px; }
+  html[data-layout="midnight"] .toolbar .mode-switch { flex: 1 1 auto; }
+  html[data-layout="midnight"] .toolbar .tool:not(.seg) { flex: 0 0 40px; padding: 0; }
+  html[data-layout="midnight"] .toolbar .tool:not(.seg) > span:not(.badge) { display: none; }
+  html[data-layout="midnight"] .moves::before { content: none; }
+  html[data-layout="midnight"] .type-move input, html[data-layout="midnight"] .type-move .btn { min-height: 34px; padding-block: 4px; }
+}
+
+/* Narrow phones: the scoreboard and the dock's labels stay legible */
+@media (max-width: 420px) {
+  html[data-layout="midnight"] .top-bar { padding: 8px 10px; gap: 8px; }
+  html[data-layout="midnight"] .top-bar h1 { font-size: 15px; letter-spacing: -.015em; gap: 8px; }
+  html[data-layout="midnight"] .mode-label { font-size: 11.5px; padding: 3px 9px; }
+}
+@media (max-width: 380px) {
+  html[data-layout="midnight"] .toolbar .tool { font-size: 10.5px; }
+  html[data-layout="midnight"] .player-row { column-gap: 8px; padding: 7px 9px; }
+  html[data-layout="midnight"] .player-avatar { width: 24px; height: 24px; }
+  html[data-layout="midnight"] .player-name { font-size: 13.5px; }
+  html[data-layout="midnight"] .captured .piece-icon { width: 18px; height: 18px; margin-right: -7px; }
+}

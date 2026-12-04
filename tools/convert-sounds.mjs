@@ -5,20 +5,24 @@
 // skips the leading silence, trims the tail and writes a small mono WAV that every browser
 // plays. It needs the bundle in a folder next to this repo; the game only needs the output.
 //
-//   node tools/convert-sounds.mjs <path to chrome.exe> [path to the Kenney bundle]
+//   node tools/convert-sounds.mjs <path to chrome.exe> [path to the Kenney bundle] [--set <layout>]
 //
-// The sounds are by Kenney (kenney.nl), licensed CC0. Only these 13 files are shipped.
+// Each layout has its own set of the 13 sounds: Classic's in assets/sounds/, the others' in
+// assets/sounds/<layout>/ (see tools/sound-sets/). The sounds are by Kenney (kenney.nl), licensed CC0.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const [chrome, bundleArg] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const setAt = args.indexOf('--set');
+const setName = setAt >= 0 ? args.splice(setAt, 2)[1] : 'classic';
+const [chrome, bundleArg] = args;
 if (!chrome) { console.error('usage: node tools/convert-sounds.mjs <chrome path> [Kenney bundle path]'); process.exit(2); }
 const bundle = path.resolve(bundleArg || path.join(here, '..', '..', 'kenney.nl'));
-const outDir = path.join(here, '..', 'assets', 'sounds');
+const outDir = path.join(here, '..', 'assets', 'sounds', ...(setName === 'classic' ? [] : [setName]));
 
 // output name, file in the bundle, leading silence to skip (ms, measured in the v1 audit)
 export const SOUNDS = [
@@ -37,6 +41,12 @@ export const SOUNDS = [
   ['reveal', 'Audio/Interface Sounds/Audio/maximize_006.ogg', 0],
 ];
 
+// The other layouts' sets: tools/sound-sets/<layout>.json, the same 13 names with other sounds
+// ("sounds": [[output name, file in the bundle, leading silence in ms or 'auto' to find it]])
+const setFile = path.join(here, 'sound-sets', setName + '.json');
+const LIST = setName === 'classic' ? SOUNDS : existsSync(setFile) ? JSON.parse(readFileSync(setFile, 'utf8')).sounds : null;
+if (!LIST) { console.error(`no sound set "${setName}": add tools/sound-sets/${setName}.json`); process.exit(2); }
+
 function wav(pcm, rate) {
   const h = Buffer.alloc(44);
   h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8);
@@ -46,11 +56,11 @@ function wav(pcm, rate) {
   return Buffer.concat([h, pcm]);
 }
 
-for (const [, file] of SOUNDS) {
+for (const [, file] of LIST) {
   if (!existsSync(path.join(bundle, file))) { console.error('missing in the bundle: ' + file); process.exit(1); }
 }
 
-const port = 9339;
+const port = Number(process.env.CDP_PORT) || 9339; // CDP_PORT: to run several at once
 const profile = mkdtempSync(path.join(tmpdir(), 'snpc-sounds-'));
 const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--allow-file-access-from-files',
   `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, pathToFileURL(path.join(here, 'convert-sounds.html')).href], { stdio: 'ignore' });
@@ -74,9 +84,9 @@ for (let i = 0; i < 30; i++) {
 
 mkdirSync(outDir, { recursive: true });
 let total = 0, failed = 0;
-for (const [name, file, startMs] of SOUNDS) {
+for (const [name, file, startMs] of LIST) {
   const url = pathToFileURL(path.join(bundle, file)).href;
-  const r = await send('Runtime.evaluate', { expression: `convert(${JSON.stringify(url)}, ${startMs})`, awaitPromise: true, returnByValue: true });
+  const r = await send('Runtime.evaluate', { expression: `convert(${JSON.stringify(url)}, ${JSON.stringify(startMs)})`, awaitPromise: true, returnByValue: true });
   const value = r.result?.result?.value;
   if (!value) { console.error(`FAILED ${name}: ${JSON.stringify(r.result?.exceptionDetails?.exception?.description || r)}`); failed++; continue; }
   const info = JSON.parse(value);

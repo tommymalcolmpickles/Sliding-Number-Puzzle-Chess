@@ -15,14 +15,22 @@ import { goalText } from './Puzzles.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const SQ = 100, BLOCK = 200, SIZE = 800;
-const LIGHT = '#f0d9b5', DARK = '#b58863', GAP = '#20232a', GAP_INK = '#5a6172';
-const BLUE = '#1c6fb8', RED = '#d93025', GREY = '#9aa0aa';
-
-// Highlight colours: the standard set (as on Lichess) and the high-contrast set
-const TINTS = {
-  normal: { last: 'rgba(155,199,0,.41)', select: 'rgba(20,85,30,.5)', dot: 'rgba(20,85,30,.5)', trace: 'rgba(120,160,0,.9)', traceArrow: 'rgba(120,160,0,.45)' },
-  high: { last: 'rgba(255,221,0,.62)', select: 'rgba(0,80,190,.62)', dot: 'rgba(0,60,160,.92)', trace: '#ffdd00', traceArrow: 'rgba(255,221,0,.7)' },
+// The board's colours. Each layout (js/Layouts.js) may set its own with setBoardColours();
+// these are Classic's.
+const CLASSIC = {
+  light: '#f0d9b5', dark: '#b58863', gap: '#20232a', gapInk: '#5a6172',
+  blue: '#1c6fb8', red: '#d93025', grey: '#9aa0aa', caption: '#0f1220',
+  // Highlight colours: the standard set (as on Lichess) and the high-contrast set
+  tints: {
+    normal: { last: 'rgba(155,199,0,.41)', select: 'rgba(20,85,30,.5)', dot: 'rgba(20,85,30,.5)', trace: 'rgba(120,160,0,.9)', traceArrow: 'rgba(120,160,0,.45)' },
+    high: { last: 'rgba(255,221,0,.62)', select: 'rgba(0,80,190,.62)', dot: 'rgba(0,60,160,.92)', trace: '#ffdd00', traceArrow: 'rgba(255,221,0,.7)' },
+  },
 };
+let P = CLASSIC;
+/** Sets the board's colours: any of CLASSIC's keys (tints.normal may be given alone); the rest stay Classic's. */
+export function setBoardColours(colours = {}) {
+  P = { ...CLASSIC, ...colours, tints: { normal: { ...CLASSIC.tints.normal, ...(colours.tints && colours.tints.normal) }, high: CLASSIC.tints.high } };
+}
 
 function make(tag, attrs = {}, parent = null, text = null) {
   const node = document.createElementNS(NS, tag);
@@ -94,7 +102,7 @@ export default class Renderer {
 
   /** The piece set in use: 'standard' or 'bold'. */
   get set() { return this.game.settings.get('pieceSet'); }
-  get tints() { return TINTS[this.game.settings.get('highContrast') ? 'high' : 'normal']; }
+  get tints() { return P.tints[this.game.settings.get('highContrast') ? 'high' : 'normal']; }
 
   // ---------- The whole board ----------
 
@@ -111,7 +119,7 @@ export default class Renderer {
     for (let s = 0; s < 64; s++) {
       if (isFloor(blockOf(s))) continue;
       const { x, y } = sqXY(s);
-      make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? LIGHT : DARK, class: 'board-square' }, this.squares);
+      make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? P.light : P.dark, class: 'board-square' }, this.squares);
     }
     for (let b = 0; b < 16; b++) if (isFloor(b)) this.drawFloor(b);
     if (settings.get('seams')) {
@@ -124,7 +132,7 @@ export default class Renderer {
     // bottom (the a-file and rank 1, or the h-file and rank 8 when the board is turned)
     for (let i = 0; i < 8; i++) {
       const rankSq = flipped ? (7 - i) * 8 + 7 : i * 8, fileSq = flipped ? 7 - i : 56 + i;
-      const ink = s => (isFloor(blockOf(s)) ? GAP_INK : ((s >> 3) + (s & 7)) % 2 === 0 ? DARK : LIGHT);
+      const ink = s => (isFloor(blockOf(s)) ? P.gapInk : ((s >> 3) + (s & 7)) % 2 === 0 ? P.dark : P.light);
       make('text', { x: 6, y: i * SQ + 20, 'font-size': 18, 'font-weight': 700, fill: ink(rankSq), class: 'coord' }, this.squares, String(8 - (rankSq >> 3)));
       make('text', { x: i * SQ + 94, y: SIZE - 7, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end', fill: ink(fileSq), class: 'coord' }, this.squares, FILES[fileSq & 7]);
     }
@@ -133,7 +141,7 @@ export default class Renderer {
       const { x, y } = blockXY(b), hint = !!game.slideHint;
       const label = { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 34, 'font-weight': 800 };
       make('text', { ...label, x: x + 100, y: y + (hint ? 86 : 100) + 2, fill: '#0c0d10' }, this.squares, blockLabel(b));
-      make('text', { ...label, x: x + 100, y: y + (hint ? 86 : 100), fill: GAP_INK, class: 'gap-label' }, this.squares, blockLabel(b));
+      make('text', { ...label, x: x + 100, y: y + (hint ? 86 : 100), fill: P.gapInk, class: 'gap-label' }, this.squares, blockLabel(b));
       // Until the first slide on this device, the gap says what it is for
       if (hint) make('text', { ...label, x: x + 100, y: y + 126, 'font-size': 22, fill: '#63b3ed', class: 'slide-hint' }, this.squares, 'SLIDE');
     }
@@ -220,7 +228,7 @@ export default class Renderer {
   // The gap, or the place a sliding block has left: a dark recess
   drawFloor(b) {
     const { x, y } = blockXY(b);
-    make('rect', { x, y, width: BLOCK, height: BLOCK, fill: GAP, class: 'gap-square' }, this.squares);
+    make('rect', { x, y, width: BLOCK, height: BLOCK, fill: P.gap, class: 'gap-square' }, this.squares);
     make('rect', { x, y, width: BLOCK, height: 26, fill: 'url(#gap-shade-top)', class: 'gap-shade' }, this.squares);
     make('rect', { x, y, width: 26, height: BLOCK, fill: 'url(#gap-shade-left)', class: 'gap-shade' }, this.squares);
     make('rect', { x: x + 1, y: y + 1, width: BLOCK - 2, height: BLOCK - 2, fill: 'none', stroke: 'rgba(255,255,255,.07)', 'stroke-width': 2, class: 'gap-shade' }, this.squares);
@@ -259,17 +267,17 @@ export default class Renderer {
     const dr = Math.sign((s.gap >> 2) - (s.origin >> 2)) * turn(), dc = Math.sign((s.gap & 3) - (s.origin & 3)) * turn();
     const g = make('g', { class: 'slide-marker ' + status, 'pointer-events': 'none' }, this.over);
     if (status === 'legal') {
-      this.arrow(g, cx - dc * 62, cy - dr * 62, cx + dc * 76, cy + dr * 76, { fill: BLUE, width: 30, head: 40, stroke: '#fff', strokeWidth: 5 });
-      make('circle', { cx: cx - dc * 62, cy: cy - dr * 62, r: 25, fill: '#fff', stroke: BLUE, 'stroke-width': 5 }, g);
+      this.arrow(g, cx - dc * 62, cy - dr * 62, cx + dc * 76, cy + dr * 76, { fill: P.blue, width: 30, head: 40, stroke: '#fff', strokeWidth: 5 });
+      make('circle', { cx: cx - dc * 62, cy: cy - dr * 62, r: 25, fill: '#fff', stroke: P.blue, 'stroke-width': 5 }, g);
       make('text', { x: cx - dc * 62, y: cy - dr * 62 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 30, 'font-weight': 800, fill: '#0d2f52', class: 'chip' }, g, String(s.distance));
     } else if (status === 'illegal') {
-      for (const [stroke, width] of [['#fff', 28], [RED, 17]]) {
+      for (const [stroke, width] of [['#fff', 28], [P.red, 17]]) {
         make('line', { x1: cx - 38, y1: cy - 38, x2: cx + 38, y2: cy + 38, stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
         make('line', { x1: cx - 38, y1: cy + 38, x2: cx + 38, y2: cy - 38, stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
       }
     } else {
-      make('rect', { x: x + 10, y: y + 10, width: BLOCK - 20, height: BLOCK - 20, rx: 6, fill: 'rgba(32,35,42,.28)', stroke: GREY, 'stroke-width': 6, 'stroke-dasharray': '16 12' }, g);
-      this.arrow(g, cx - dc * 56, cy - dr * 56, cx + dc * 60, cy + dr * 60, { fill: GREY, width: 24, head: 32, stroke: '#2b2f38', strokeWidth: 4 });
+      make('rect', { x: x + 10, y: y + 10, width: BLOCK - 20, height: BLOCK - 20, rx: 6, fill: 'rgba(32,35,42,.28)', stroke: P.grey, 'stroke-width': 6, 'stroke-dasharray': '16 12' }, g);
+      this.arrow(g, cx - dc * 56, cy - dr * 56, cx + dc * 60, cy + dr * 60, { fill: P.grey, width: 24, head: 32, stroke: '#2b2f38', strokeWidth: 4 });
       // The strike runs across the arrow
       for (const [stroke, width] of [['#fff', 20], ['#3b404b', 10]]) {
         make('line', { x1: cx - 46, y1: cy - 46, x2: cx + 46, y2: cy + 46, stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
@@ -282,7 +290,7 @@ export default class Renderer {
   // its pieces shown faintly there. For a refused slide, in red, with the line of the
   // check it would open.
   drawPreview(pos, preview) {
-    const colour = preview.refused ? RED : BLUE;
+    const colour = preview.refused ? P.red : P.blue;
     const g = make('g', { class: 'slide-preview' + (preview.refused ? ' refused' : ''), 'pointer-events': 'none' }, this.over);
     // Each block lands where it will be: its squares cover what is there now, and its
     // pieces are shown a little faded, inside an outline
@@ -291,7 +299,7 @@ export default class Renderer {
       const fromSquares = blockSquares(from), toSquares = blockSquares(to);
       fromSquares.forEach((s, i) => {
         const { x, y } = sqXY(toSquares[i]);
-        make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? LIGHT : DARK }, g);
+        make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? P.light : P.dark }, g);
         const p = pos.squares[s];
         if (p) make('use', { href: pieceHref(p, this.set), x, y, width: SQ, height: SQ, opacity: 0.72, class: 'ghost-piece' }, g);
       });
@@ -299,11 +307,11 @@ export default class Renderer {
     }
     if (preview.line) {
       const a = sqCentre(preview.line.from), z = sqCentre(preview.line.to);
-      make('line', { x1: a.x, y1: a.y, x2: z.x, y2: z.y, stroke: RED, 'stroke-width': 12, 'stroke-linecap': 'round', opacity: 0.9, class: 'attack-line' }, g);
+      make('line', { x1: a.x, y1: a.y, x2: z.x, y2: z.y, stroke: P.red, 'stroke-width': 12, 'stroke-linecap': 'round', opacity: 0.9, class: 'attack-line' }, g);
     }
     if (!preview.refused) {
       const { x, y } = blockXY(preview.origin);
-      make('rect', { x: x + 6, y: y + 76, width: 188, height: 48, rx: 24, fill: '#0f1220', opacity: 0.93, stroke: BLUE, 'stroke-width': 3 }, g);
+      make('rect', { x: x + 6, y: y + 76, width: 188, height: 48, rx: 24, fill: P.caption, opacity: 0.93, stroke: P.blue, 'stroke-width': 3 }, g);
       make('text', { x: x + 100, y: y + 101, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 22, 'font-weight': 700, fill: '#fff', class: 'preview-caption' }, g, 'Tap again to slide');
     }
   }
@@ -376,7 +384,7 @@ export default class Renderer {
     for (const b of blocks) {
       for (const s of blockSquares(b)) {
         const { x, y } = sqXY(s);
-        make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? LIGHT : DARK }, group);
+        make('rect', { x, y, width: SQ, height: SQ, fill: ((s >> 3) + (s & 7)) % 2 === 0 ? P.light : P.dark }, group);
       }
     }
     for (const b of blocks) {
@@ -448,7 +456,7 @@ export default class Renderer {
   flashLines(lines, ms = 1100) {
     const drawn = lines.map(({ from, to }) => {
       const a = sqCentre(from), z = sqCentre(to);
-      return make('line', { x1: a.x, y1: a.y, x2: z.x, y2: z.y, stroke: RED, 'stroke-width': 12, 'stroke-linecap': 'round', pathLength: 1, class: 'signature-line' }, this.flash);
+      return make('line', { x1: a.x, y1: a.y, x2: z.x, y2: z.y, stroke: P.red, 'stroke-width': 12, 'stroke-linecap': 'round', pathLength: 1, class: 'signature-line' }, this.flash);
     });
     const timer = setTimeout(() => drawn.forEach(l => { if (l.parentNode) l.parentNode.removeChild(l); }), ms);
     if (timer && timer.unref) timer.unref();

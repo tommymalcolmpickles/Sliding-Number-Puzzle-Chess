@@ -3,7 +3,8 @@
 //
 // The files are small mono WAVs in assets/sounds/, built from Kenney's CC0 sounds by
 // tools/convert-sounds.mjs (leading silence already removed). Volumes are the starting
-// levels chosen on the soundboard.
+// levels chosen on the soundboard. Each layout may have a set of its own, with the same
+// names, in assets/sounds/<layout>/ (js/Layouts.js); a sound it lacks comes from Classic's.
 const SOUND_FILES = {
   'move-1': 0.34, 'move-2': 0.33,                           // light wood, two takes in turn
   'capture-1': 0.42, 'capture-2': 0.35, 'capture-3': 0.35,  // book thump, three takes in rotation
@@ -26,6 +27,34 @@ export default class AudioManager {
     this.soundEnabled = true;
     this.moveTake = 0;
     this.captureTake = 0;
+    this.set = '';        // '' for Classic's sounds, or a layout's folder
+    this.volumeScale = 1; // a set may be recorded louder or softer
+  }
+
+  /** Switches to a layout's sounds (folder '' for Classic's), loading them if sound is already on. */
+  setSoundSet(folder = '', volumeScale = 1) {
+    this.volumeScale = volumeScale;
+    if (folder === this.set) return;
+    this.set = folder;
+    if (this.isInitialized) this.loadAll();
+  }
+
+  async loadAll() {
+    const set = this.set;
+    const fetchOne = async (path) => {
+      const response = await fetch(path);
+      if (!response.ok) return null;
+      return this.audioContext.decodeAudioData(await response.arrayBuffer());
+    };
+    const loaded = {};
+    await Promise.all(Object.keys(SOUND_FILES).map(async (name) => {
+      try {
+        loaded[name] = (set && await fetchOne(`./assets/sounds/${set}/${name}.wav`).catch(() => null)) || await fetchOne(`./assets/sounds/${name}.wav`);
+      } catch (error) {
+        // One missing sound must not silence the rest
+      }
+    }));
+    if (set === this.set) Object.assign(this.buffers, loaded); // unless the set changed meanwhile
   }
 
   // Creates the audio context and loads every sound. Browsers only allow audio after a
@@ -39,15 +68,7 @@ export default class AudioManager {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return; // no audio support: stay silent
         this.audioContext = new Ctx();
-        await Promise.all(Object.keys(SOUND_FILES).map(async (name) => {
-          try {
-            const response = await fetch(`./assets/sounds/${name}.wav`);
-            if (!response.ok) return;
-            this.buffers[name] = await this.audioContext.decodeAudioData(await response.arrayBuffer());
-          } catch (error) {
-            // One missing sound must not silence the rest
-          }
-        }));
+        await this.loadAll();
         this.isInitialized = true;
       } catch (error) {
         this.isInitialized = false;
@@ -71,7 +92,7 @@ export default class AudioManager {
       source.buffer = buffer;
       source.playbackRate.value = rate;
       const gain = this.audioContext.createGain();
-      gain.gain.value = volume;
+      gain.gain.value = volume * this.volumeScale;
       source.connect(gain);
       gain.connect(this.audioContext.destination);
       source.start(this.audioContext.currentTime + delayMs / 1000);

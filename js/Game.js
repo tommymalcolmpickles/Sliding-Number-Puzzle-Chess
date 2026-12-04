@@ -16,6 +16,7 @@ import { archive } from './Archive.js';
 import { storage } from './Storage.js';
 import { Settings } from './Settings.js';
 import { pieceIcon } from './Renderer.js';
+import { LAYOUTS, applyLayout } from './Layouts.js';
 import { STRINGS } from './Strings.js';
 import { VERSION } from './Constants.js';
 
@@ -76,6 +77,9 @@ export default class Game {
     this.puzzles = new Puzzles(this);
     this.bot = new Bot(this);
     this.audioManager.setSoundEnabled(this.settings.get('sound'));
+    this.layout = null;
+    applyLayout(this, this.settings.get('layout'));
+    this.applyMotion();
     this.inputHandler = new InputHandler(this, elements);
     this.isLocked = () => (
       elements.promo.style.display === 'flex' ||
@@ -663,6 +667,7 @@ export default class Game {
     }
     if (this.gapSelected || this.replay || this.puzzles.current) items.push({ label: 'Describe board', onClick: () => this.showDescription() });
     items.push({ label: 'How to Play', onClick: () => this.dialogManager.showHowToPlayDialog() });
+    items.push({ label: 'Layout', onClick: () => this.showLayouts() });
     items.push({ label: 'Settings', onClick: () => this.showSettings() });
     items.push({ label: 'Close' });
     this.dialogManager.showCard({ kind: 'menu', title: 'Menu', buttons: items, onDismiss: () => {} });
@@ -731,6 +736,8 @@ export default class Game {
   // Changes a setting and shows the result at once
   applySetting(key, value) {
     this.settings.set(key, value);
+    if (key === 'layout') { applyLayout(this, value, { animate: true }); return; }
+    if (key === 'animation') this.applyMotion();
     if (key === 'sound') {
       this.audioManager.setSoundEnabled(!!value);
       if (value) this.audioManager.playClick(); // confirms that sound is back on
@@ -749,6 +756,8 @@ export default class Game {
           for (const key of ['game', 'settings', 'coachSeen', 'slid']) storage.remove(key);
           this.settings = new Settings();
           this.audioManager.setSoundEnabled(this.settings.get('sound'));
+          applyLayout(this, this.settings.get('layout'), { animate: true });
+          this.applyMotion();
           this.redraw();
           this.dialogManager.toast('Saved data cleared.');
         } },
@@ -1039,20 +1048,23 @@ export default class Game {
     this.renderer.pulseBlocks(['e3', 'e5'], finish);
   }
 
-  // Three short cards on the real board, the first time only
+  // Short cards on the real board, the first time only: three tips, then a choice of look
   showCoach(step) {
     const cards = [
       'Two players, one device. Pass it across when it\'s the other player\'s turn.',
       'The gap blocks lines. Pieces can\'t move or attack through it.',
       'Tap Slide (or the gap) to slide a block into it. The blocks you slide can\'t be pushed back on your opponent\'s next turn.',
+      'Choose a look. You can change it any time from the Menu, under Layout.',
     ];
     if (step >= cards.length) { storage.set('coachSeen', '1'); return; }
+    const last = step + 1 === cards.length;
     this.dialogManager.showCard({
-      kind: 'coach',
+      kind: last ? 'coach-layout' : 'coach',
       title: `${step + 1} of ${cards.length}`,
       message: cards[step],
+      body: last ? this.layoutChoices() : null,
       light: true,
-      buttons: [{ label: step + 1 < cards.length ? 'Next' : 'Play', primary: true, onClick: () => this.showCoach(step + 1) }],
+      buttons: [{ label: last ? 'Play' : 'Next', primary: true, onClick: () => this.showCoach(step + 1) }],
       onDismiss: () => this.showCoach(step + 1),
     });
   }
@@ -1221,6 +1233,93 @@ export default class Game {
       });
       if (container.replaceChildren) container.replaceChildren(...icons);
     }
+    this.updateLayoutExtras();
+  }
+
+  // The page's own motion (fades, panels) follows the Animation setting: the stylesheets
+  // scale their durations by --motion (1, 0.5 or 0)
+  applyMotion() {
+    const root = typeof document !== 'undefined' ? document.documentElement : null;
+    if (root && root.style && root.style.setProperty) root.style.setProperty('--motion', String(this.settings.speed));
+    if (root && root.dataset) root.dataset.motion = this.settings.get('animation');
+  }
+
+  // ---------- Layouts ----------
+
+  /** The layouts as a list to choose from: each a button with a small picture of its look. */
+  layoutChoices(onChoose) {
+    const list = document.createElement('div');
+    list.className = 'layout-list';
+    const current = this.settings.get('layout');
+    for (const l of LAYOUTS) {
+      const b = document.createElement('button');
+      b.className = 'btn layout-choice' + (l.id === current ? ' current' : '');
+      b.setAttribute('aria-pressed', String(l.id === current));
+      b.setAttribute('data-layout', l.id);
+      const swatch = document.createElement('span');
+      swatch.className = 'layout-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      // The swatch's colours come from the layout's own description (js/layouts/<id>.js)
+      if (l.swatch && swatch.style && swatch.style.setProperty) {
+        for (const [key, value] of Object.entries(l.swatch)) swatch.style.setProperty(`--sw-${key}`, value);
+      }
+      const words = document.createElement('span');
+      words.className = 'layout-words';
+      const name = document.createElement('strong');
+      name.textContent = l.name;
+      const about = document.createElement('span');
+      about.textContent = l.about;
+      words.appendChild(name);
+      words.appendChild(about);
+      b.appendChild(swatch);
+      b.appendChild(words);
+      b.onclick = () => {
+        this.audioManager.playClick();
+        this.chooseLayout(l.id);
+        for (const other of list.children) { const on = other === b; other.classList.toggle('current', on); other.setAttribute('aria-pressed', String(on)); }
+        if (onChoose) onChoose(l.id);
+      };
+      list.appendChild(b);
+    }
+    return list;
+  }
+
+  chooseLayout(id) {
+    if (this.settings.get('layout') === id) return;
+    this.settings.set('layout', id);
+    applyLayout(this, id, { animate: true });
+  }
+
+  showLayouts() {
+    this.dialogManager.showCard({
+      kind: 'layouts',
+      title: 'Layout',
+      message: 'How the game looks and where everything is. Every layout plays the same game.',
+      body: this.layoutChoices(),
+      buttons: [{ label: 'Done', primary: true }],
+      onDismiss: () => {},
+    });
+  }
+
+  // What some layouts show at a glance (js/Layouts.js; Classic hides them): each player's
+  // material lead ("+3"), which side is to move, and the turn number
+  updateLayoutExtras() {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+    const value = { q: 9, r: 5, b: 3, n: 3, p: 1 };
+    const worth = c => this.capturedPieces[c].reduce((n, p) => n + (value[p.t] || 0), 0);
+    const lead = worth('w') - worth('b');
+    for (const [c, id] of [['w', 'material-white'], ['b', 'material-black']]) {
+      const el = document.getElementById(id);
+      const mine = c === 'w' ? lead : -lead;
+      if (el) el.textContent = mine > 0 ? `+${mine}` : '';
+    }
+    const toMove = this.gapSelected && !this.over && !this.replay ? this.toMove : null;
+    for (const [c, sel] of [['w', '.row-white'], ['b', '.row-black']]) {
+      const row = typeof document.querySelector === 'function' ? document.querySelector(sel) : null;
+      if (row && row.classList) row.classList.toggle('to-move', toMove === c);
+    }
+    const turn = document.getElementById('turnInfo');
+    if (turn) turn.textContent = this.gapSelected && !this.replay ? `Turn ${this.match.position.fullmove}` : '';
   }
 
   // A link to the daily puzzle (#daily) or the puzzles (#puzzles)

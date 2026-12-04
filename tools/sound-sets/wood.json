@@ -1,0 +1,18 @@
+{
+  "about": "A club set on a felt table: solid wood clacks, a heavier knock for captures, a block scraped across the felt, a soft bell",
+  "sounds": [
+    ["move-1", "Audio/Impact Sounds/Audio/impactWood_medium_000.ogg", "auto"],
+    ["move-2", "Audio/Impact Sounds/Audio/impactWood_medium_003.ogg", "auto"],
+    ["capture-1", "Audio/Impact Sounds/Audio/impactWood_heavy_000.ogg", "auto"],
+    ["capture-2", "Audio/Impact Sounds/Audio/impactWood_heavy_002.ogg", "auto"],
+    ["capture-3", "Audio/Impact Sounds/Audio/impactWood_heavy_004.ogg", "auto"],
+    ["check", "Audio/Interface Sounds/Audio/glass_003.ogg", "auto"],
+    ["slide", "Audio/Casino Audio/Audio/card-shove-2.ogg", "auto"],
+    ["land", "Audio/Impact Sounds/Audio/impactSoft_medium_002.ogg", "auto"],
+    ["refuse", "Audio/Interface Sounds/Audio/error_002.ogg", "auto"],
+    ["prompt", "Audio/RPG Audio/Audio/bookFlip3.ogg", "auto"],
+    ["end", "Audio/Impact Sounds/Audio/impactBell_heavy_002.ogg", "auto"],
+    ["click", "Audio/Interface Sounds/Audio/click_002.ogg", "auto"],
+    ["reveal", "Audio/Casino Audio/Audio/card-place-2.ogg", "auto"]
+  ]
+}

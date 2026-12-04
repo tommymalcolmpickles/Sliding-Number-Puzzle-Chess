@@ -2,6 +2,18 @@
 
 What changed in each version of [Sliding Number Puzzle Chess](https://tommymalcolmpickles.github.io/Sliding-Number-Puzzle-Chess/). The version is shown in the game's footer.
 
+## 1.10.0 (2026-12-03)
+
+- **Layouts:** choose a whole look for the game from the Menu, under Layout (new players choose one at the end of the introduction). Each layout has its own arrangement, colours, type, board colours and sounds; every feature works in all of them.
+  - **Classic:** the original.
+  - **Studio:** light and calm. On a wide screen the board sits beside one panel holding both players, the score sheet (always open), the replay controls and the buttons. On a phone the buttons sit in a dock at the bottom, and dialogs rise as sheets from the bottom edge.
+  - **Wood & felt:** a maple and walnut board in a wooden frame on green baize, with a cream score card beside it and wooden sounds.
+  - **Midnight glass:** dark and luminous: frosted glass panels over a slow, deep blue glow, with glassy sounds.
+  - **Broadcast:** like chess on TV: player nameplates, a turn counter, the status as a strip and a score sheet with column heads, with crisp sounds.
+  - **Focus:** quiet and dark, with the board as large as the screen allows. The buttons sit in a small dock, the moves open in a drawer, and the sounds are softer.
+- **Smoother:** dialogs, the move list, the replay and puzzle bars, move dots and other markers now fade in and out. The Animation setting slows or stops all of it.
+- **More at a glance** (in layouts that show it): material ahead, whose turn it is and the turn number.
+
 ## 1.9.2 (2026-12-03)
 
 - **Less to download:** the computer fetches its king-and-pawn ending table (4.3 MB) only when a pawn ending is near, not as soon as the board thins out.

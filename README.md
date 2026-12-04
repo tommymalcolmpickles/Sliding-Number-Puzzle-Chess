@@ -222,7 +222,20 @@ It takes 1 to 4 seconds over each move, like a person would, and the status line
 
 ### The Menu
 
-New game, Puzzles, Past games, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play and Settings.
+New game, Puzzles, Past games, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play, Layout and Settings.
+
+### Layouts
+
+**Layout** in the Menu changes the whole look of the game: where everything sits, the colours, the board, the type and the sounds. The game itself is the same in every one.
+
+- **Classic:** the original. Dark and compact, the board first.
+- **Studio:** light and calm, with the score sheet always in view on a wide screen.
+- **Wood & felt:** a wooden board on green baize, with a score card beside it.
+- **Midnight glass:** dark and luminous, with frosted glass panels.
+- **Broadcast:** dark and bold, like chess on TV, with player nameplates.
+- **Focus:** quiet and dark, with the board as large as the screen allows.
+
+The descriptions of the screen here are of Classic; the other layouts move some things. On a wide screen several keep the move list open beside the board.
 
 ### Settings
 
@@ -288,6 +301,7 @@ If you know chess endgames, some of what you know is wrong here, because a lone 
 - Chess pieces: the Cburnett set by Colin M.L. Burnett, used under the BSD licence. The Bold set is made from [Kenney](https://kenney.nl)'s Board Game Icons, CC0. See `LICENSES/`.
 - Icons: [Material Symbols](https://fonts.google.com/icons) by Google, Apache License 2.0. See `LICENSES/`.
 - Sounds: [Kenney](https://kenney.nl), CC0. See `LICENSES/`.
+- Fonts in the layouts: Inter (Rasmus Andersson), EB Garamond (Georg Duffner and Octavio Pardo), Open Sans (Steve Matteson), Manrope (Mikhail Sharanda), Archivo (Omnibus-Type) and Commissioner (Kostas Bartsokas), all under the SIL Open Font License. See `LICENSES/`.
 - Ideas and bug reports are welcome in [Issues](https://github.com/tommymalcolmpickles/Sliding-Number-Puzzle-Chess/issues). **Report a rules bug**, at the foot of the game page, opens a new issue with your game's replay link and record filled in. Pull requests are not accepted.
 
 ## Privacy

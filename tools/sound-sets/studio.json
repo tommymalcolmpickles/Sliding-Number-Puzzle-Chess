@@ -1,0 +1,18 @@
+{
+  "about": "Clean, quiet, digital: soft drops and ticks, like a well-made app",
+  "sounds": [
+    ["move-1", "Audio/Interface Sounds/Audio/drop_001.ogg", "auto"],
+    ["move-2", "Audio/Interface Sounds/Audio/drop_002.ogg", "auto"],
+    ["capture-1", "Audio/Interface Sounds/Audio/drop_003.ogg", "auto"],
+    ["capture-2", "Audio/Interface Sounds/Audio/drop_004.ogg", "auto"],
+    ["capture-3", "Audio/Interface Sounds/Audio/drop_003.ogg", "auto"],
+    ["check", "Audio/Interface Sounds/Audio/glass_004.ogg", "auto"],
+    ["slide", "Audio/Interface Sounds/Audio/scroll_002.ogg", "auto"],
+    ["land", "Audio/Interface Sounds/Audio/switch_004.ogg", "auto"],
+    ["refuse", "Audio/Interface Sounds/Audio/error_006.ogg", "auto"],
+    ["prompt", "Audio/Interface Sounds/Audio/question_004.ogg", "auto"],
+    ["end", "Audio/Interface Sounds/Audio/confirmation_004.ogg", "auto"],
+    ["click", "Audio/Interface Sounds/Audio/tick_002.ogg", "auto"],
+    ["reveal", "Audio/Interface Sounds/Audio/maximize_004.ogg", "auto"]
+  ]
+}

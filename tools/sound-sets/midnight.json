@@ -1,0 +1,18 @@
+{
+  "about": "Glassy and soft: crystal ticks and clinks, an airy woosh, a clear chime",
+  "sounds": [
+    ["move-1", "Audio/Impact Sounds/Audio/impactGlass_light_001.ogg", "auto"],
+    ["move-2", "Audio/Impact Sounds/Audio/impactGlass_light_000.ogg", "auto"],
+    ["capture-1", "Audio/Impact Sounds/Audio/impactGlass_heavy_003.ogg", "auto"],
+    ["capture-2", "Audio/Impact Sounds/Audio/impactGlass_heavy_000.ogg", "auto"],
+    ["capture-3", "Audio/Impact Sounds/Audio/impactGlass_heavy_002.ogg", "auto"],
+    ["check", "Audio/Interface Sounds/Audio/glass_001.ogg", "auto"],
+    ["slide", "Audio/Foley Sounds/Audio/Woosh/woosh1.ogg", "auto"],
+    ["land", "Audio/Impact Sounds/Audio/impactGeneric_light_000.ogg", "auto"],
+    ["refuse", "Audio/Interface Sounds/Audio/error_005.ogg", "auto"],
+    ["prompt", "Audio/Interface Sounds/Audio/question_003.ogg", "auto"],
+    ["end", "Audio/Interface Sounds/Audio/confirmation_002.ogg", "auto"],
+    ["click", "Audio/Interface Sounds/Audio/glass_006.ogg", "auto"],
+    ["reveal", "Audio/Interface Sounds/Audio/maximize_007.ogg", "auto"]
+  ]
+}

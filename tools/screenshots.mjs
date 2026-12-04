@@ -7,6 +7,7 @@
 //
 //   node tools/serve.mjs                       (in another terminal)
 //   node tools/screenshots.mjs <path to chrome.exe> [output folder, default shots] [size names...]
+//   LAYOUT=studio node tools/screenshots.mjs ...   (any layout from js/Layouts.js; default Classic)
 //
 // It uses Chrome's remote-debugging protocol directly, so it needs no dependencies.
 import { spawn } from 'node:child_process';
@@ -17,7 +18,8 @@ import path from 'node:path';
 const [chrome, outDir = 'shots', ...only] = process.argv.slice(2);
 if (!chrome) { console.error('usage: node tools/screenshots.mjs <chrome path> [output folder]'); process.exit(2); }
 const url = process.env.GAME_URL || 'http://localhost:8080/';
-const port = 9339;
+const layout = process.env.LAYOUT || 'classic';
+const port = Number(process.env.CDP_PORT) || 9339; // CDP_PORT: to run several at once
 const profile = mkdtempSync(path.join(tmpdir(), 'snpc-shots-'));
 mkdirSync(outDir, { recursive: true });
 const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--window-size=1280,1000',
@@ -74,7 +76,7 @@ for (const [label, width, height, mobile] of sizes) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
   await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
   await send('Page.navigate', { url }); await sleep(600); await ready();
-  await evaluate(`localStorage.clear(); localStorage.setItem('snpc.coachSeen', '1'); location.hash = ''; true`);
+  await evaluate(`localStorage.clear(); localStorage.setItem('snpc.coachSeen', '1'); localStorage.setItem('snpc.settings', JSON.stringify({ layout: '${layout}' })); location.hash = ''; true`);
   await send('Page.reload', {}); await sleep(600); await ready();
   await evaluate(`Math.random = () => 0.1; game.showNewGameCard(); true`); // always the e3 gap, so the script's moves fit
   await shot(`${label}-new-game`);
@@ -99,10 +101,12 @@ for (const [label, width, height, mobile] of sizes) {
   await evaluate(`game.setMode('move'); game.showSettings(); true`); await sleep(200);
   await shot(`${label}-settings`);
   await press('Done');
+  await evaluate(`game.showLayouts(); true`); await sleep(400);
+  await shot(`${label}-layouts`);
+  await press('Done');
   await evaluate(`game.dialogManager.showHowToPlayDialog(); true`); await sleep(300);
   await shot(`${label}-howto`);
   await evaluate(`game.dialogManager.hideHowToPlay(); true`);
-  // Nothing may be wider than the screen
   // Nothing may be wider than the screen; the board and the controls must be on it
   fit[label] = await evaluate(`(() => {
     scrollTo(0, 0);

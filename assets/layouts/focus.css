@@ -1,0 +1,760 @@
+/* Focus: distraction-free. The board fills the screen on a soft warm charcoal; everything
+   else steps back.
+
+   Upright screens (phones, tablets, near-square windows): a slim line at the top (the
+   title and How to Play), the board as wide as the screen with each player's name as a
+   small label at its edge, the status as a small pill under it, and the controls in a
+   compact floating dock at the bottom. Moves rise from the bottom as a sheet above the dock.
+   Wide screens (and phones turned sideways): the board takes the full height. A quiet
+   column on its left holds the title, the players' labels (at the board's top and bottom
+   edges), the status pill and the replay or puzzle controls; the dock stands upright on
+   its right. Moves slide in from the side into that column, under the status.
+   Dialogs are quiet centred popovers; How to Play is a reading drawer from the right on
+   wide screens.
+
+   Type: Commissioner (SIL Open Font License, LICENSES/commissioner-OFL.txt), loaded only
+   with this layout. Motion: slow, soft fades and gentle slides, all scaled by --motion. */
+
+@font-face {
+  font-family: "Commissioner Focus";
+  src: url("../fonts/commissioner-var-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-layout="focus"] {
+  /* Board colours used outside the board (the New game card's little map) */
+  --light: #d8d4c8;
+  --dark: #93a08c;
+  --gap: #2b2a27;
+  /* The page: soft warm charcoal, surfaces a step lighter */
+  --page: #1c1b19;
+  --ui: #282724;
+  --ui-raised: #302f2b;
+  --uiText: #e9e5dc;
+  --ui-secondary: #bfb9ae;
+  --muted: #8f8a80;
+  --faint: #6c685f;
+  --uiBorder: rgba(255, 255, 255, .075);
+  --hair: rgba(255, 255, 255, .055);
+  --accent: #a9bf9f;
+  --accent-ink: #1c1b19;
+  --accent-soft: rgba(169, 191, 159, .14);
+  --danger: #d98b7d;
+  --status-bg: #282724;
+  --moves-bg: #232220;
+  --button-bg: #2d2c28;
+  --shadow-lg: 0 2px 8px rgba(0, 0, 0, .22), 0 24px 64px rgba(0, 0, 0, .42);
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+  /* Slow and soft: every fade and slide here is longer than Classic's */
+  --fade: calc(340ms * var(--motion));
+  --slow: calc(520ms * var(--motion));
+  /* Upright screens: the slim top line and the dock's height */
+  --f-top: 44px;
+  --f-dockh: 64px;
+  color-scheme: dark;
+}
+html[data-layout="focus"] body {
+  font-family: "Commissioner Focus", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-weight: 420;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 90% at 50% 38%, #22211e 0%, #1c1b19 58%, #191816 100%) fixed var(--page);
+  color: var(--uiText);
+}
+html[data-layout="focus"] #board text { font-family: "Commissioner Focus", ui-sans-serif, system-ui, sans-serif; }
+
+/* ----- Buttons ----- */
+html[data-layout="focus"] .btn {
+  background: var(--button-bg);
+  color: var(--uiText);
+  border: 1px solid var(--uiBorder);
+  border-radius: 12px;
+  font-weight: 520;
+  letter-spacing: .01em;
+  transition: background var(--fade) var(--ease), border-color var(--fade) var(--ease), color var(--fade) var(--ease), opacity var(--fade) var(--ease);
+}
+html[data-layout="focus"] .btn:hover:not([disabled]) { background: var(--ui-raised); border-color: rgba(255, 255, 255, .13); }
+html[data-layout="focus"] .btn:active:not([disabled]) { transform: none; background: #35342f; }
+html[data-layout="focus"] .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+html[data-layout="focus"] .btn-primary:hover:not([disabled]) { background: #b6caad; border-color: #b6caad; }
+html[data-layout="focus"] .btn:focus-visible,
+html[data-layout="focus"] .tool:focus-visible,
+html[data-layout="focus"] .moves-table td.action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html[data-layout="focus"] .skip-btn:focus { left: 12px; top: 12px; }
+/* The screen reader's announcements: pinned to the top, so the hidden line never adds a scroll */
+html[data-layout="focus"] #announce { top: 0; left: 0; }
+
+/* ----- The top line: the title, quietly, and How to Play as an icon ----- */
+html[data-layout="focus"] .top-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--f-top);
+  height: var(--f-top);
+  padding: 4px 6px 0 16px;
+  transition: opacity var(--slow) var(--ease);
+}
+html[data-layout="focus"] .top-bar h1 {
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+html[data-layout="focus"] .mode-label {
+  display: none;
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+html[data-layout="focus"] .mode-label::before { content: none; }
+html[data-layout="focus"] .top-btn {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+html[data-layout="focus"] .top-btn:hover:not([disabled]) { background: rgba(255, 255, 255, .05); border-color: transparent; color: var(--uiText); }
+html[data-layout="focus"] .top-btn .msi { width: 21px; height: 21px; }
+/* Icon only: the words stay for screen readers, so the button keeps its name */
+html[data-layout="focus"] .top-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 440px) {
+  html[data-layout="focus"] .mode-label { display: block; white-space: nowrap; }
+  html[data-layout="focus"] .mode-label::before { content: "·"; margin-right: 10px; color: var(--faint); }
+}
+
+/* ----- The board ----- */
+html[data-layout="focus"] .board-wrap {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .22), 0 26px 70px rgba(0, 0, 0, .38);
+}
+html[data-layout="focus"] #board use.piece { filter: drop-shadow(0 1.2px 1.1px rgba(20, 18, 14, .3)); }
+html[data-layout="focus"] #board .coord { font-weight: 600; opacity: .9; }
+/* Selection, legal moves and slide arrows fade in softly */
+html[data-layout="focus"] #board .move-dot,
+html[data-layout="focus"] #board .move-ring,
+html[data-layout="focus"] #board .slide-marker { animation-duration: calc(300ms * var(--motion)); animation-timing-function: var(--ease); }
+
+/* ----- Players: small quiet labels at the board's edges ----- */
+html[data-layout="focus"] .player-row {
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-height: 26px;
+  padding: 0 2px;
+  min-width: 0;
+}
+html[data-layout="focus"] .player-avatar {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .22);
+  transition: box-shadow var(--slow) var(--ease);
+}
+html[data-layout="focus"] .row-white .player-avatar { background: #ece8df; }
+html[data-layout="focus"] .row-black .player-avatar { background: #0f0e0d; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
+/* To move: a soft sage ring round the disc, and the name comes forward */
+html[data-layout="focus"] .player-row.to-move .player-avatar { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--accent); }
+html[data-layout="focus"] .player-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  transition: color var(--slow) var(--ease);
+}
+html[data-layout="focus"] .player-row.to-move .player-name { color: var(--ui-secondary); }
+/* Captured pieces on a small stone pill, so both colours read on the dark page */
+html[data-layout="focus"] .captured {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-height: 20px;
+  padding: 1px 9px 1px 4px;
+  border-radius: 7px;
+  background: #8e897f;
+  opacity: .9;
+}
+html[data-layout="focus"] .captured .piece-icon { width: 17px; height: 17px; margin-right: -5px; }
+html[data-layout="focus"] .captured .piece-icon.new-kind { margin-left: 6px; }
+html[data-layout="focus"] .captured .piece-icon:first-child { margin-left: 0; }
+html[data-layout="focus"] .material { display: inline; flex: none; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ----- The status: a small, unobtrusive pill ----- */
+html[data-layout="focus"] .status-bar {
+  justify-self: center;
+  align-self: center;
+  max-width: 100%;
+  min-height: 32px;
+  gap: 9px;
+  padding: 5px 14px 5px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  margin: 0;
+}
+html[data-layout="focus"] .status-chip { width: 9px; height: 9px; border-width: 1px; }
+html[data-layout="focus"] .status-chip.chip-w { background: #ece8df; border-color: #ece8df; }
+html[data-layout="focus"] .status-chip.chip-b { background: #0f0e0d; border-color: #77726a; }
+html[data-layout="focus"] .status-text { flex: 0 1 auto; }
+html[data-layout="focus"] .status { font-size: 13px; font-weight: 500; letter-spacing: .015em; line-height: 1.35; color: var(--ui-secondary); transition: color var(--slow) var(--ease); }
+html[data-layout="focus"] .status.in-check { color: var(--danger); }
+html[data-layout="focus"] .status.in-check::before { width: .85em; height: .85em; }
+/* A refused tap: a gentle sway, not a shake */
+html[data-layout="focus"] .status.nudge { animation: focus-nudge calc(900ms * var(--motion)) var(--ease) 1; }
+@keyframes focus-nudge { 0%, 100% { transform: none; } 30% { transform: translateX(-3px); } 65% { transform: translateX(3px); } }
+html[data-layout="focus"] .progress-line { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+html[data-layout="focus"] .turn-info {
+  display: inline;
+  flex: none;
+  padding-left: 10px;
+  border-left: 1px solid var(--uiBorder);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+html[data-layout="focus"] .turn-info:empty { display: none; }
+html[data-layout="focus"] .status-bar .btn { min-height: 26px; padding: 2px 10px; font-size: 12px; border-radius: 13px; }
+
+/* ----- The dock: the controls, icon first, each with a small label ----- */
+html[data-layout="focus"] .toolbar {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin: 0;
+  padding: 5px;
+  background: rgba(41, 40, 36, .82);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, .065);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  container-type: normal;
+}
+html[data-layout="focus"] .tool {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  width: 54px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 2px 5px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 15px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: background var(--fade) var(--ease), color var(--fade) var(--ease), opacity var(--fade) var(--ease);
+}
+html[data-layout="focus"] .tool .msi { width: 21px; height: 21px; }
+html[data-layout="focus"] .tool:hover:not([disabled]) { background: rgba(255, 255, 255, .05); color: var(--uiText); }
+html[data-layout="focus"] .tool[disabled] { opacity: .35; }
+html[data-layout="focus"] .tool[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); border: 0; }
+/* Move | Slide: two halves on a faint track */
+html[data-layout="focus"] .mode-switch { flex: 0 0 auto; display: flex; gap: 2px; padding: 0; border-radius: 15px; background: rgba(255, 255, 255, .03); }
+html[data-layout="focus"] .mode-switch .tool,
+html[data-layout="focus"] .mode-switch .tool:first-child,
+html[data-layout="focus"] .mode-switch .tool:last-child { border: 0; border-radius: 15px; }
+html[data-layout="focus"] .seg[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(169, 191, 159, .22); }
+/* A hairline between the turn's two choices and the rest */
+html[data-layout="focus"] .toolbar > .mode-switch + * { margin-left: 5px; }
+html[data-layout="focus"] .badge {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #3a3934;
+  color: var(--ui-secondary);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 17px;
+  text-transform: none;
+}
+html[data-layout="focus"] .tool[aria-expanded="true"] .badge { background: var(--accent); color: var(--accent-ink); }
+
+/* ----- Replay and puzzle controls ----- */
+html[data-layout="focus"] .replay-bar,
+html[data-layout="focus"] .puzzle-bar { gap: 6px; margin: 0; }
+html[data-layout="focus"] .replay-bar .btn,
+html[data-layout="focus"] .puzzle-bar .btn { min-height: 40px; font-size: 13.5px; }
+html[data-layout="focus"] .replay-status { font-size: 12px; font-weight: 500; letter-spacing: .04em; color: var(--muted); font-variant-numeric: tabular-nums; }
+html[data-layout="focus"] .puzzle-title { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ui-secondary); }
+html[data-layout="focus"] #puzzleHint { border-color: rgba(214, 186, 112, .45); }
+html[data-layout="focus"] .puzzle-row-detail { color: var(--muted); }
+html[data-layout="focus"] .puzzle-row.done .puzzle-row-detail { color: var(--accent); }
+
+/* ----- The move list ----- */
+html[data-layout="focus"] .moves {
+  background: var(--ui);
+  border: 1px solid var(--uiBorder);
+  border-radius: 18px;
+  padding: 10px 10px 8px;
+  box-shadow: var(--shadow-lg);
+}
+html[data-layout="focus"] .moves::before {
+  content: "Moves";
+  display: block;
+  padding: 2px 8px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+html[data-layout="focus"] #movesContainer { flex: 1 1 auto; min-height: 0; max-height: none; background: transparent; border-radius: 10px; scrollbar-width: thin; scrollbar-color: #4a4943 transparent; }
+html[data-layout="focus"] .moves-table { font: 450 14px "Commissioner Focus", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+html[data-layout="focus"] .moves-table tr:nth-child(even) { background: rgba(255, 255, 255, .022); }
+html[data-layout="focus"] .moves-table td:first-child { color: var(--faint); font-size: 12px; }
+html[data-layout="focus"] .moves-table td.action { color: var(--ui-secondary); border-radius: 8px; transition: background var(--fade) var(--ease), color var(--fade) var(--ease); }
+html[data-layout="focus"] .moves-table td.action:hover { background: rgba(255, 255, 255, .05); color: var(--uiText); }
+html[data-layout="focus"] .moves-table td.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+html[data-layout="focus"] .type-move input {
+  background: rgba(0, 0, 0, .18);
+  color: var(--uiText);
+  border: 1px solid var(--uiBorder);
+  border-radius: 12px;
+  font-family: "Commissioner Focus", ui-sans-serif, system-ui, sans-serif;
+  transition: border-color var(--fade) var(--ease), background var(--fade) var(--ease);
+}
+html[data-layout="focus"] .type-move input::placeholder { color: var(--faint); }
+html[data-layout="focus"] .type-move input:focus { outline: none; border-color: rgba(169, 191, 159, .55); background: rgba(0, 0, 0, .26); }
+html[data-layout="focus"] .type-message { font-size: 13px; color: var(--muted); }
+
+/* ----- Dialogs: quiet centred popovers ----- */
+html[data-layout="focus"] .overlay {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(14, 13, 12, .52);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+/* Over the board (the end card, a solved puzzle): barely dimmed, so the position stays in view */
+html[data-layout="focus"] .card-dlg.light { background: rgba(14, 13, 12, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-layout="focus"] .card {
+  width: min(420px, 100%);
+  max-height: calc(var(--vh) - 32px);
+  padding: 22px 22px 20px;
+  background: var(--ui);
+  border: 1px solid var(--uiBorder);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  scrollbar-width: thin;
+  scrollbar-color: #4a4943 transparent;
+}
+html[data-layout="focus"] .card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 560; letter-spacing: .005em; line-height: 1.35; color: var(--uiText); }
+html[data-layout="focus"] .card-message { font-size: 15px; line-height: 1.55; color: var(--ui-secondary); }
+html[data-layout="focus"] .card-buttons { gap: 8px; margin-top: 16px; }
+html[data-layout="focus"] .card-buttons .btn { min-height: 46px; }
+/* The end card: the result reads larger */
+html[data-layout="focus"] .card-dlg[data-kind="end"] h3 { font-size: 20px; font-weight: 500; letter-spacing: .01em; text-transform: none; color: var(--uiText); }
+html[data-layout="focus"] .card-dlg[data-kind="menu"] .card { width: min(340px, 100%); }
+html[data-layout="focus"] .overlay .card { transition: transform var(--slow) var(--ease-out), opacity var(--fade) var(--ease); }
+html[data-layout="focus"] .overlay[style*="none"] .card { opacity: 0; transform: translateY(8px) scale(.985); }
+@starting-style {
+  html[data-layout="focus"] .overlay .card { opacity: 0; transform: translateY(12px) scale(.98); }
+}
+html[data-layout="focus"] .card.swapping > * { animation-duration: var(--slow); animation-timing-function: var(--ease); }
+/* Settings, copy box, layouts */
+html[data-layout="focus"] .setting { border-top-color: var(--hair); color: var(--uiText); font-size: 14.5px; }
+html[data-layout="focus"] .setting select { background: var(--moves-bg); color: var(--uiText); border-color: var(--uiBorder); border-radius: 10px; font-size: 14.5px; }
+html[data-layout="focus"] .setting input[type="checkbox"] { accent-color: var(--accent); }
+html[data-layout="focus"] .settings-note { color: var(--muted); }
+html[data-layout="focus"] .copy-box { background: var(--moves-bg); color: var(--uiText); border-color: var(--uiBorder); border-radius: 10px; }
+html[data-layout="focus"] .gap-line { color: var(--uiText); }
+html[data-layout="focus"] .mini-gap { outline-color: var(--accent); }
+html[data-layout="focus"] .layout-choice.current { border-color: rgba(169, 191, 159, .6); box-shadow: inset 0 0 0 1px rgba(169, 191, 159, .6); background: var(--accent-soft); }
+html[data-layout="focus"] .layout-swatch { border-color: rgba(255, 255, 255, .12); }
+/* Promotion: the pieces on pale stone tiles, so both colours read */
+html[data-layout="focus"] .choices .btn { background: #d6d1c5; border-color: #d6d1c5; color: #2a2926; }
+html[data-layout="focus"] .choices .btn:hover:not([disabled]) { background: #e2ddd2; border-color: #e2ddd2; }
+html[data-layout="focus"] .promo .card { width: min(400px, 100%); }
+/* How to Play */
+html[data-layout="focus"] #howToPlayDlg { background: rgba(14, 13, 12, .6); }
+html[data-layout="focus"] .how-to-card { width: min(760px, 100%); padding: 0; }
+html[data-layout="focus"] .how-to-head { padding: 10px 10px 10px 22px; border-bottom-color: var(--hair); }
+html[data-layout="focus"] .how-to-head h2 { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ui-secondary); }
+html[data-layout="focus"] .how-to-head .btn { background: transparent; border-color: transparent; border-radius: 50%; color: var(--muted); }
+html[data-layout="focus"] .how-to-head .btn:hover:not([disabled]) { background: rgba(255, 255, 255, .05); color: var(--uiText); }
+html[data-layout="focus"] .rules-content { padding: 16px 22px 26px; font-size: 15px; line-height: 1.65; color: var(--ui-secondary); scrollbar-width: thin; scrollbar-color: #4a4943 transparent; }
+html[data-layout="focus"] .rules-content a { color: var(--accent); }
+html[data-layout="focus"] .rules-content code,
+html[data-layout="focus"] .rules-part pre { background: var(--moves-bg); color: var(--uiText); }
+html[data-layout="focus"] .rules-part { border-top-color: var(--hair); }
+html[data-layout="focus"] .rules-part summary { font-weight: 600; font-size: 16px; }
+html[data-layout="focus"] .rules-part th,
+html[data-layout="focus"] .rules-part td { border-color: var(--uiBorder); }
+html[data-layout="focus"] .description p { color: var(--ui-secondary); }
+
+/* ----- Messages ----- */
+html[data-layout="focus"] .toast,
+html[data-layout="focus"] .toast.show { left: 50%; right: auto; top: 10px; }
+html[data-layout="focus"] .toast {
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 9px 18px;
+  background: rgba(48, 47, 43, .96);
+  color: var(--uiText);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  font-size: 13.5px;
+  font-weight: 480;
+  transform: translateX(-50%) translateY(-8px);
+  transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease-out);
+}
+html[data-layout="focus"] .toast.show { transform: translateX(-50%) translateY(0); }
+html[data-layout="focus"] .page-footer { font-size: 11.5px; letter-spacing: .02em; color: var(--faint); }
+html[data-layout="focus"] .page-footer a { color: var(--muted); text-decoration-color: rgba(143, 138, 128, .4); text-underline-offset: 2px; transition: color var(--fade) var(--ease); }
+html[data-layout="focus"] .page-footer a:hover { color: var(--uiText); }
+
+/* ----- Appearing and disappearing: slow, soft fades ----- */
+html[data-layout="focus"] .replay-bar,
+html[data-layout="focus"] .puzzle-bar,
+html[data-layout="focus"] #claimDraw,
+html[data-layout="focus"] .captured,
+html[data-layout="focus"] .material {
+  transition: opacity var(--slow) var(--ease), display var(--slow) allow-discrete;
+}
+
+/* =====================================================================================
+   Upright screens: the board as wide as the screen, the dock at the bottom
+   ===================================================================================== */
+html[data-layout="focus"] body { display: flex; flex-direction: column; min-height: var(--vh); }
+html[data-layout="focus"] .app,
+html[data-layout="focus"] .app.moves-open {
+  /* Everything stacked with the board: top line, two labels, the status pill, the dock */
+  --f-extra: 0px;
+  --board: min(calc(100vw - clamp(16px, 4vw, 48px)), calc(var(--vh) - var(--f-top) - 204px - var(--f-extra)), 1100px);
+  flex: 0 0 auto;
+  min-height: calc(var(--vh) - var(--f-top));
+  display: grid;
+  grid-template-columns: var(--board);
+  grid-template-rows: none;
+  grid-template-areas: "black" "board" "white" "status" "replay";
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  row-gap: 6px;
+  column-gap: 0;
+  padding: 2px 8px calc(var(--f-dockh) + 34px + env(safe-area-inset-bottom));
+  height: auto;
+  box-sizing: border-box;
+}
+/* Replaying or solving a puzzle: the board gives the bar its room */
+html[data-layout="focus"] .app:has(#replayBar:not([style*="none"])) { --f-extra: 104px; }
+html[data-layout="focus"] .app:has(#puzzleBar:not([hidden])) { --f-extra: 96px; }
+/* With the move list open, the board rises gently to the top, so the sheet below it leaves
+   the position in view (--f-lift: how far the centred stack sits below the top) */
+html[data-layout="focus"] .app {
+  --f-lift: max(0px, calc((var(--vh) - var(--f-top) - var(--board) - 204px - var(--f-extra)) / 2));
+}
+html[data-layout="focus"] .app > .player-row,
+html[data-layout="focus"] .app > .board-wrap,
+html[data-layout="focus"] .app > .status-bar { transition: transform var(--slow) var(--ease-out); }
+html[data-layout="focus"] .app > .replay-bar,
+html[data-layout="focus"] .app > .puzzle-bar { transition: transform var(--slow) var(--ease-out), opacity var(--slow) var(--ease), display var(--slow) allow-discrete; }
+html[data-layout="focus"] .app.moves-open > .player-row,
+html[data-layout="focus"] .app.moves-open > .board-wrap,
+html[data-layout="focus"] .app.moves-open > .status-bar,
+html[data-layout="focus"] .app.moves-open > .replay-bar,
+html[data-layout="focus"] .app.moves-open > .puzzle-bar { transform: translateY(calc(-1 * var(--f-lift))); }
+html[data-layout="focus"] .row-black,
+html[data-layout="focus"] .row-white,
+html[data-layout="focus"] .app.flipped .row-black,
+html[data-layout="focus"] .app.flipped .row-white { align-self: center; }
+html[data-layout="focus"] .status-bar { margin-top: 4px; }
+html[data-layout="focus"] .replay-bar,
+html[data-layout="focus"] .puzzle-bar { margin-top: 4px; }
+/* The dock floats at the bottom of the screen */
+html[data-layout="focus"] .toolbar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  flex-direction: row;
+  width: max-content;
+  max-width: calc(100% - 16px);
+}
+html[data-layout="focus"] .mode-switch { flex-direction: row; }
+/* Moves: a sheet that rises above the dock */
+html[data-layout="focus"] .moves {
+  position: fixed;
+  z-index: 19;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--f-dockh) + 12px);
+  width: min(calc(100% - 20px), 480px);
+  height: auto;
+  /* The room under the risen board, but never less than a few rows */
+  max-height: min(440px, max(210px, calc(var(--vh) - var(--f-top) - var(--board) - 130px)));
+  margin: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease-out), display var(--slow) allow-discrete;
+}
+html[data-layout="focus"] .moves[hidden] { opacity: 0; transform: translateX(-50%) translateY(22px); }
+@starting-style {
+  html[data-layout="focus"] .moves { opacity: 0; transform: translateX(-50%) translateY(22px); }
+}
+html[data-layout="focus"] .page-footer { padding: 18px 12px calc(var(--f-dockh) + 34px + env(safe-area-inset-bottom)); }
+/* The end card (and a solved puzzle) sits low, above the dock, so the final position stays in view */
+html[data-layout="focus"] .card-dlg.light { align-items: flex-end; padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--f-dockh) + 18px); }
+
+/* Narrow phones: a smaller dock */
+@media (max-width: 380px) {
+  html[data-layout="focus"] { --f-dockh: 58px; }
+  html[data-layout="focus"] .toolbar { padding: 4px; border-radius: 18px; }
+  html[data-layout="focus"] .tool { width: 47px; min-height: 48px; padding: 5px 1px 4px; font-size: 8.5px; letter-spacing: .08em; gap: 3px; }
+  html[data-layout="focus"] .tool .msi { width: 20px; height: 20px; }
+  html[data-layout="focus"] .toolbar > .mode-switch + * { margin-left: 3px; }
+  html[data-layout="focus"] .top-bar { padding-left: 12px; }
+}
+
+/* =====================================================================================
+   Wide screens, and phones turned sideways: the board takes the full height
+   ===================================================================================== */
+@media (min-aspect-ratio: 6/5) and (min-width: 480px),
+       (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  html[data-layout="focus"] {
+    --f-edge: 20px;    /* above and below the board */
+    --f-gap: 28px;     /* between the board and the columns either side */
+    --f-dock: 66px;    /* the upright dock */
+    --f-minside: 180px;
+    --f-title: 48px;   /* the title, at the top of the left column */
+    --f-foot: 40px;    /* the footer, at its bottom */
+    --f-board: min(calc(var(--vh) - 2 * var(--f-edge)), calc(100vw - var(--f-minside) - var(--f-dock) - 2 * var(--f-gap) - 32px), 1500px);
+    --f-side: clamp(var(--f-minside), min(24vw, calc(100vw - var(--f-board) - var(--f-dock) - 2 * var(--f-gap) - 32px)), 320px);
+    /* Where the left column starts: the board, the column and the dock are centred together */
+    --f-left: calc((100vw - var(--f-side) - var(--f-board) - var(--f-dock) - 2 * var(--f-gap)) / 2);
+  }
+  html[data-layout="focus"] body { display: block; }
+  html[data-layout="focus"] .app,
+  html[data-layout="focus"] .app.moves-open {
+    --board: var(--f-board);
+    grid-template-columns: var(--f-side) var(--board) var(--f-dock);
+    grid-template-rows: var(--f-title) auto auto auto minmax(0, 1fr) auto var(--f-foot);
+    grid-template-areas:
+      "title  board toolbar"
+      "black  board toolbar"
+      "status board toolbar"
+      "replay board toolbar"
+      "moves  board toolbar"
+      "white  board toolbar"
+      "foot   board toolbar";
+    justify-content: center;
+    align-content: start;
+    align-items: start;
+    column-gap: var(--f-gap);
+    row-gap: 10px;
+    min-height: 0;
+    height: var(--board);
+    padding: var(--f-edge) 0;
+    box-sizing: content-box;
+  }
+  html[data-layout="focus"] .board-wrap { grid-row: 1 / -1; }
+  /* The left column: the players' labels at the board's top and bottom edges */
+  html[data-layout="focus"] .player-row { align-self: start; padding: 0; }
+  html[data-layout="focus"] .row-white,
+  html[data-layout="focus"] .app.flipped .row-black { align-self: end; }
+  html[data-layout="focus"] .app.flipped .row-white { align-self: start; }
+  html[data-layout="focus"] .status-bar { justify-self: start; margin: 4px 0 0; }
+  html[data-layout="focus"] .replay-bar,
+  html[data-layout="focus"] .puzzle-bar { margin: 4px 0 0; }
+  /* Replay: where you are, the four steps in a row, then the two ways out */
+  html[data-layout="focus"] .replay-bar { justify-content: flex-start; }
+  html[data-layout="focus"] .replay-bar .replay-status { order: -1; flex: 1 1 100%; min-width: 0; text-align: left; padding: 0 2px; }
+  html[data-layout="focus"] .replay-bar .icon-only { flex: 1 1 calc(25% - 5px); min-width: 0; padding: 4px; }
+  html[data-layout="focus"] #replayPlay,
+  html[data-layout="focus"] #replayExit { flex: 1 1 100%; white-space: nowrap; }
+  html[data-layout="focus"] .puzzle-title { flex: 1 1 100%; }
+  html[data-layout="focus"] .puzzle-bar .btn { flex: 1 1 auto; padding: 6px 10px; }
+  /* The title, at the top of the left column; How to Play beside it */
+  html[data-layout="focus"] .top-bar {
+    position: fixed;
+    z-index: 5;
+    top: var(--f-edge);
+    left: var(--f-left);
+    width: var(--f-side);
+    height: var(--f-title);
+    min-height: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 6px;
+    row-gap: 3px;
+  }
+  html[data-layout="focus"] .top-bar h1 { grid-column: 1; grid-row: 1; align-self: end; }
+  html[data-layout="focus"] .mode-label { display: block; grid-column: 1; grid-row: 2; align-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-layout="focus"] .mode-label::before { content: none; }
+  html[data-layout="focus"] .top-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0 -8px 0 0; }
+  /* The footer, quietly, at the bottom of the left column */
+  html[data-layout="focus"] .page-footer {
+    position: fixed;
+    left: var(--f-left);
+    bottom: var(--f-edge);
+    width: var(--f-side);
+    padding: 0;
+    text-align: left;
+    font-size: 11px;
+  }
+  html[data-layout="focus"] .page-footer p { line-height: 1.55; }
+  /* The dock, upright, beside the board */
+  html[data-layout="focus"] .toolbar {
+    position: static;
+    grid-area: toolbar;
+    align-self: center;
+    justify-self: start;
+    transform: none;
+    flex-direction: column;
+    width: var(--f-dock);
+    max-width: none;
+    /* A tight shadow: it mustn't fall across the board beside it */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .2), 0 6px 14px rgba(0, 0, 0, .22);
+  }
+  html[data-layout="focus"] .tool { width: 100%; }
+  html[data-layout="focus"] .mode-switch { flex-direction: column; }
+  html[data-layout="focus"] .toolbar > .mode-switch + * { margin: 5px 0 0; }
+  /* Moves slide in from the side, into the left column under the status */
+  html[data-layout="focus"] .moves {
+    position: static;
+    grid-area: moves;
+    align-self: stretch;
+    width: auto;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 6px 0 4px;
+    overflow: hidden;
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18), 0 6px 14px rgba(0, 0, 0, .2);
+  }
+  html[data-layout="focus"] .moves[hidden] { opacity: 0; transform: translateX(-28px); }
+  @starting-style {
+    html[data-layout="focus"] .moves { opacity: 0; transform: translateX(-28px); }
+  }
+  html[data-layout="focus"] .moves-table td { padding: 7px 8px; }
+  /* Here the board stays where it is */
+  html[data-layout="focus"] .app.moves-open > .player-row,
+  html[data-layout="focus"] .app.moves-open > .board-wrap,
+  html[data-layout="focus"] .app.moves-open > .status-bar,
+  html[data-layout="focus"] .app.moves-open > .replay-bar,
+  html[data-layout="focus"] .app.moves-open > .puzzle-bar { transform: none; }
+  /* How to Play: a reading drawer from the right */
+  html[data-layout="focus"] #howToPlayDlg { justify-content: flex-end; align-items: stretch; padding: 0; }
+  html[data-layout="focus"] #howToPlayDlg .how-to-card {
+    width: min(720px, 92vw);
+    max-height: none;
+    height: 100%;
+    border-radius: 22px 0 0 22px;
+    border-right: 0;
+  }
+  html[data-layout="focus"] #howToPlayDlg[style*="none"] .how-to-card { opacity: 1; transform: translateX(104%); }
+  html[data-layout="focus"] #howToPlayDlg .how-to-card { transition: transform var(--slow) var(--ease-out), opacity var(--fade) var(--ease); }
+  @starting-style {
+    html[data-layout="focus"] #howToPlayDlg .how-to-card { opacity: 1; transform: translateX(104%); }
+  }
+  html[data-layout="focus"] .toast,
+  html[data-layout="focus"] .toast.show { top: 14px; }
+  /* The end card (and a solved puzzle): over the left column, so most of the board stays in view */
+  html[data-layout="focus"] .card-dlg.light { align-items: center; justify-content: flex-start; padding: 12px 12px 12px max(12px, var(--f-left)); }
+  html[data-layout="focus"] .card-dlg.light .card { width: min(360px, 100%); }
+}
+
+/* Large screens: beside a big board, the labels and the dock a step larger */
+@media (min-aspect-ratio: 6/5) and (min-height: 960px) {
+  html[data-layout="focus"] { --f-dock: 76px; --f-title: 56px; }
+  html[data-layout="focus"] .top-bar h1 { font-size: 12px; }
+  html[data-layout="focus"] .mode-label { font-size: 11.5px; }
+  html[data-layout="focus"] .player-name { font-size: 12.5px; }
+  html[data-layout="focus"] .player-avatar { width: 10px; height: 10px; }
+  html[data-layout="focus"] .captured .piece-icon { width: 20px; height: 20px; margin-right: -6px; }
+  html[data-layout="focus"] .material { font-size: 12.5px; }
+  html[data-layout="focus"] .status-bar { min-height: 36px; padding: 6px 16px 6px 14px; border-radius: 18px; }
+  html[data-layout="focus"] .status { font-size: 14.5px; }
+  html[data-layout="focus"] .turn-info { font-size: 11.5px; }
+  html[data-layout="focus"] .tool { min-height: 60px; font-size: 10px; gap: 5px; }
+  html[data-layout="focus"] .tool .msi { width: 24px; height: 24px; }
+  html[data-layout="focus"] .moves-table { font-size: 15px; }
+  html[data-layout="focus"] .page-footer { font-size: 12px; }
+}
+
+/* A phone turned sideways: no title line (How to Play stays in the Menu), tighter spacing,
+   and the footer in the page below */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  html[data-layout="focus"] {
+    --f-edge: 8px;
+    --f-gap: 14px;
+    --f-dock: 56px;
+    --f-minside: 150px;
+    --f-title: 0px;
+    --f-foot: 0px;
+    --f-board: min(calc(var(--vh) - 2 * var(--f-edge)), calc(100vw - var(--f-minside) - var(--f-dock) - 2 * var(--f-gap) - 16px));
+    --f-side: clamp(var(--f-minside), min(30vw, calc(100vw - var(--f-board) - var(--f-dock) - 2 * var(--f-gap) - 16px)), 300px);
+  }
+  html[data-layout="focus"] .top-bar { display: none; }
+  html[data-layout="focus"] .app,
+  html[data-layout="focus"] .app.moves-open { row-gap: 6px; }
+  html[data-layout="focus"] .page-footer { position: static; width: auto; padding: 14px 12px 16px; text-align: center; }
+  html[data-layout="focus"] .toolbar { padding: 4px; border-radius: 18px; }
+  html[data-layout="focus"] .tool { min-height: 46px; padding: 4px 1px; gap: 3px; font-size: 8.5px; letter-spacing: .08em; }
+  html[data-layout="focus"] .tool .msi { width: 20px; height: 20px; }
+  html[data-layout="focus"] .toolbar > .mode-switch + * { margin-top: 3px; }
+  html[data-layout="focus"] .status-bar { margin: 0; padding: 4px 12px 4px 10px; min-height: 28px; }
+  html[data-layout="focus"] .status { font-size: 12.5px; }
+  html[data-layout="focus"] .replay-bar,
+  html[data-layout="focus"] .puzzle-bar { margin: 0; gap: 4px; }
+  html[data-layout="focus"] .replay-bar .btn,
+  html[data-layout="focus"] .puzzle-bar .btn { min-height: 36px; font-size: 12.5px; }
+  html[data-layout="focus"] .moves { margin: 2px 0; padding: 6px 6px 6px; border-radius: 14px; }
+  html[data-layout="focus"] .moves::before { padding: 0 6px 4px; }
+  html[data-layout="focus"] .moves-table td { padding: 6px; }
+  html[data-layout="focus"] .type-move { margin-top: 6px; }
+  html[data-layout="focus"] .type-move input,
+  html[data-layout="focus"] .type-move .btn { min-height: 36px; padding-block: 4px; }
+  /* Replaying, the replay controls take the move list's place (the moves are the replay's anyway) */
+  html[data-layout="focus"] .app:has(#replayBar:not([style*="none"])) .moves { display: none !important; }
+  html[data-layout="focus"] .overlay { padding: 8px; }
+  html[data-layout="focus"] .card { padding: 16px 18px; max-height: calc(var(--vh) - 16px); }
+}
+
+/* A very short screen (a small phone sideways): the dock's buttons a little smaller */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 360px) {
+  html[data-layout="focus"] { --f-dock: 52px; --f-gap: 12px; }
+  html[data-layout="focus"] .tool { min-height: 44px; font-size: 8px; }
+  html[data-layout="focus"] .tool .msi { width: 19px; height: 19px; }
+  html[data-layout="focus"] .moves::before { content: none; }
+}
+
+/* Less motion asked for: fades only, nothing slides */
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="focus"] .overlay[style*="none"] .card { transform: none; }
+  html[data-layout="focus"] .status.nudge { animation: none; }
+}

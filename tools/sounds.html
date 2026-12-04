@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound sets: listen side by side</title>
+<!-- Not part of the game: a page for hearing each layout's sounds next to Classic's.
+     Open it from the local server: http://localhost:8080/tools/sounds.html -->
+<style>
+  body { font: 15px system-ui, sans-serif; margin: 24px; color: #1f2530; background: #f6f7f9; }
+  table { border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  th, td { padding: 8px 14px; text-align: left; border-bottom: 1px solid #eef0f3; }
+  th { font-weight: 600; color: #6b7280; }
+  button { font: inherit; padding: 4px 12px; border-radius: 8px; border: 1px solid #d6dae1; background: #fff; cursor: pointer; }
+  button:hover { background: #eef3ff; }
+  .missing { color: #b0b6c0; }
+</style>
+<h1>Sound sets</h1>
+<p>Each layout's sound for each moment in the game. A set without its own file uses Classic's.</p>
+<table id="t"></table>
+<script>
+const SETS = { classic: 'assets/sounds/', studio: 'assets/sounds/studio/', wood: 'assets/sounds/wood/', midnight: 'assets/sounds/midnight/', broadcast: 'assets/sounds/broadcast/', focus: 'assets/sounds/focus/' };
+const SOUNDS = [
+  ['move-1', 'A move'], ['move-2', 'A move (the other one)'], ['capture-1', 'A capture'], ['capture-2', 'A capture'],
+  ['capture-3', 'A capture'], ['check', 'Check'], ['slide', 'A block slides'], ['land', 'A block lands'],
+  ['refuse', 'Not allowed'], ['prompt', 'A question'], ['end', 'Game over'], ['click', 'A button'], ['reveal', 'The starting gap opens'],
+];
+const t = document.getElementById('t');
+t.innerHTML = `<tr><th>Sound</th><th>File</th>${Object.keys(SETS).map(s => `<th>${s}</th>`).join('')}</tr>`;
+for (const [id, what] of SOUNDS) {
+  const row = t.insertRow();
+  row.insertCell().textContent = what;
+  row.insertCell().textContent = id + '.wav';
+  for (const dir of Object.values(SETS)) {
+    const cell = row.insertCell(), url = `../${dir}${id}.wav`, b = document.createElement('button');
+    b.textContent = 'Play';
+    b.onclick = () => new Audio(url).play().catch(() => { cell.textContent = 'none'; cell.className = 'missing'; });
+    cell.append(b);
+  }
+}
+</script>

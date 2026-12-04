@@ -343,5 +343,5 @@ test('Puzzles is offered on the New game card and in the menu', () => {
   game.puzzles.delay = 0;
   game.puzzles.start(byId('push-mate'));
   game.showMenu();
-  assert.deepEqual(cardButtons(game), ['All puzzles', 'New game', 'Describe board', 'How to Play', 'Settings', 'Close']);
+  assert.deepEqual(cardButtons(game), ['All puzzles', 'New game', 'Describe board', 'How to Play', 'Layout', 'Settings', 'Close']);
 });

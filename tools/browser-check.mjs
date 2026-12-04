@@ -13,7 +13,7 @@ import path from 'node:path';
 const [chrome, shot] = process.argv.slice(2);
 if (!chrome) { console.error('usage: node tools/browser-check.mjs <chrome path> [screenshot.png]'); process.exit(2); }
 const url = process.env.GAME_URL || 'http://localhost:8080/';
-const port = 9338;
+const port = Number(process.env.CDP_PORT) || 9338; // CDP_PORT: to run several at once
 const profile = mkdtempSync(path.join(tmpdir(), 'snpc-check-'));
 const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--window-size=1280,1000',
   `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
@@ -83,9 +83,9 @@ report.gapLine = await evaluate(`document.querySelector('.gap-line').textContent
 report.pieces = await evaluate(`document.querySelectorAll('#board use.piece').length`);
 report.pieceDrawn = await evaluate(`document.querySelector('#board use.piece').getBoundingClientRect().width > 10`);
 await evaluate(`__press('Start')`); await sleep(1600);          // the gap reveal
-// A fresh browser profile: the first-run coach shows three cards
+// A fresh browser profile: the first-run coach shows four cards (the last offers the layouts)
 report.coach = [];
-for (const label of ['Next', 'Next', 'Play']) { report.coach.push(await evaluate(`__card()`)); await evaluate(`__press('${label}')`); await sleep(150); }
+for (const label of ['Next', 'Next', 'Next', 'Play']) { report.coach.push(await evaluate(`__card()`)); await evaluate(`__press('${label}')`); await sleep(150); }
 const gapOnWhiteSide = /e3/.test(report.gapLine);
 // The gap is e3-f4 or e5-f6. Play a knight move for each side (legal with either gap),
 // then White slides the empty block on the far side of the gap into it, and Black tries
@@ -126,6 +126,34 @@ report.settingKept = await evaluate(`game.settings.get('seams') === true && docu
 await evaluate(`document.querySelector('#movesTableBody td.action').click()`); await sleep(200);
 report.lookingBack = await evaluate(`__text('replayStatus') + ' / ' + __text('replayExit')`);
 await evaluate(`__click('replayExit')`); await sleep(200);
+
+// Every layout from the menu: its stylesheet, fonts, board colours and sounds; then back to Classic
+await evaluate(`__click('menuBtn')`); await sleep(150);
+await evaluate(`__press('Layout')`); await sleep(200);
+report.layoutChoices = await evaluate(`[...document.querySelectorAll('.layout-choice')].map(b => b.getAttribute('data-layout'))`);
+const movesBefore = await evaluate(`__text('movesText')`);
+report.layouts = {};
+for (const id of report.layoutChoices.filter(id => id !== 'classic')) {
+  await evaluate(`document.querySelector('.layout-choice[data-layout="${id}"]').click()`); await sleep(1200);
+  report.layouts[id] = await evaluate(`(async () => {
+    await document.fonts.ready;
+    return {
+      layout: document.documentElement.getAttribute('data-layout'),
+      sheetLoaded: !!document.querySelector('link[data-layout-sheet="${id}"]')?.sheet,
+      otherSheets: document.querySelectorAll('link[data-layout-sheet]:not([data-layout-sheet="${id}"])').length,
+      background: getComputedStyle(document.body).backgroundColor,
+      font: getComputedStyle(document.body).fontFamily.split(',')[0],
+      fontsLoaded: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).join(', '),
+      lightSquare: document.querySelector('#board .board-square').getAttribute('fill'),
+      sounds: game.audioManager.set + ': ' + Object.keys(game.audioManager.buffers || {}).length,
+      saved: game.settings.get('layout'),
+      gameKept: __text('movesText') === ${JSON.stringify(movesBefore)},
+    };
+  })()`);
+}
+await evaluate(`__press('Done')`); await sleep(300);
+await evaluate(`game.chooseLayout('classic'); true`); await sleep(1200);
+report.backToClassic = await evaluate(`document.documentElement.getAttribute('data-layout') + ' / no sheet: ' + !document.querySelector('link[data-layout-sheet]') + ' / ' + document.querySelector('#board .board-square').getAttribute('fill')`);
 
 // Resign from the menu: the end card
 await evaluate(`__click('menuBtn')`); await sleep(150);

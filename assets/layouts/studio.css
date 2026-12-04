@@ -1,0 +1,452 @@
+/* Studio: light, calm and precise, like a well-made chess app.
+
+   Phones and tablets held upright: the board in the middle with a player card above and
+   below, the status line under it, and the controls in a floating dock at the bottom of
+   the screen. Moves and every dialog rise from the bottom as sheets.
+   Wide screens (and phones turned sideways): the board on the left; on the right one panel
+   holds both players, the status, the score sheet (always open) and the controls. Dialogs
+   are centred cards.
+
+   Type: Inter (SIL Open Font License, LICENSES/inter-OFL.txt), loaded only with this layout. */
+
+@font-face {
+  font-family: "Inter Studio";
+  src: url("../fonts/inter-var-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-layout="studio"] {
+  --light: #e9edf1;
+  --dark: #94a8bc;
+  --gap: #2a303b;
+  --accent: #2f6fed;
+  --accent-soft: rgba(47, 111, 237, .1);
+  --danger: #d9363e;
+  --page: #f3f4f6;
+  --ui: #ffffff;
+  --uiText: #111827;
+  --uiBorder: #e5e7eb;
+  --muted: #6b7280;
+  --status-bg: #ffffff;
+  --moves-bg: #f9fafb;
+  --button-bg: #ffffff;
+  --ui-secondary: #374151;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+  --shadow-md: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 20px rgba(15, 23, 42, .08);
+  --shadow-lg: 0 2px 6px rgba(15, 23, 42, .06), 0 18px 48px rgba(15, 23, 42, .16);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dock: 76px;
+  /* Upright: title bar, two player cards, the status line and the dock around the board */
+  --chrome: 272px;
+  --board: min(calc(100vw - 20px), calc(var(--vh) - var(--chrome)), 720px);
+  color-scheme: light;
+}
+html[data-layout="studio"] body {
+  font-family: "Inter Studio", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  background: var(--page);
+  color: var(--uiText);
+}
+html[data-layout="studio"] #board text { font-family: "Inter Studio", ui-sans-serif, system-ui, sans-serif; }
+
+/* ----- Buttons ----- */
+html[data-layout="studio"] .btn {
+  background: var(--button-bg);
+  color: var(--uiText);
+  border: 1px solid var(--uiBorder);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  font-weight: 560;
+  transition: background var(--fade), border-color var(--fade), box-shadow var(--fade), transform calc(120ms * var(--motion)) var(--ease);
+}
+html[data-layout="studio"] .btn:hover:not([disabled]) { background: #f9fafb; border-color: #d1d5db; }
+html[data-layout="studio"] .btn:active:not([disabled]) { transform: scale(.98); }
+html[data-layout="studio"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(47, 111, 237, .3); }
+html[data-layout="studio"] .btn-primary:hover:not([disabled]) { background: #255fd6; border-color: #255fd6; }
+html[data-layout="studio"] .btn:focus-visible,
+html[data-layout="studio"] .tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ----- The title bar ----- */
+html[data-layout="studio"] .top-bar { padding: 10px 14px; min-height: 52px; }
+html[data-layout="studio"] .top-bar h1 { font-size: 16px; font-weight: 650; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+/* A small mark: four blocks, one of them the gap */
+html[data-layout="studio"] .top-bar h1::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 10px 10px no-repeat,
+    linear-gradient(#94a8bc, #94a8bc) 12px 0 / 10px 10px no-repeat,
+    linear-gradient(#94a8bc, #94a8bc) 0 12px / 10px 10px no-repeat;
+}
+html[data-layout="studio"] .mode-label {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8ebf0;
+  color: var(--ui-secondary);
+  font-size: 12.5px;
+  font-weight: 560;
+}
+html[data-layout="studio"] .mode-label::before { content: none; }
+html[data-layout="studio"] .top-btn { background: transparent; box-shadow: none; border-color: transparent; color: var(--ui-secondary); }
+html[data-layout="studio"] .top-btn:hover:not([disabled]) { background: #e8ebf0; border-color: transparent; }
+
+/* ----- The board ----- */
+html[data-layout="studio"] .board-wrap {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 10px 30px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .06);
+}
+html[data-layout="studio"] #board use.piece { filter: drop-shadow(0 1.5px 1.2px rgba(15, 23, 42, .28)); }
+html[data-layout="studio"] #board .coord { font-weight: 650; opacity: .85; }
+
+/* ----- Player cards: who is who, captures, material, and whose turn it is ----- */
+html[data-layout="studio"] .player-row {
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  flex-wrap: nowrap;
+  border-radius: 12px;
+  transition: background var(--fade), box-shadow var(--fade);
+}
+html[data-layout="studio"] .player-avatar {
+  display: block;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, .18);
+  transition: box-shadow var(--fade), transform var(--fade) var(--ease);
+}
+html[data-layout="studio"] .row-white .player-avatar { background: radial-gradient(circle at 35% 30%, #fff, #e5e7eb); }
+html[data-layout="studio"] .row-black .player-avatar { background: radial-gradient(circle at 35% 30%, #4b5563, #111827); }
+html[data-layout="studio"] .player-row.to-move .player-avatar { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--accent); transform: scale(1.04); }
+html[data-layout="studio"] .player-row.to-move { background: var(--ui); box-shadow: var(--shadow-sm); }
+html[data-layout="studio"] .player-name { font-size: 14.5px; font-weight: 600; color: var(--uiText); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html[data-layout="studio"] .captured { background: transparent; padding: 0; min-height: 22px; flex-wrap: nowrap; overflow: hidden; }
+html[data-layout="studio"] .captured .piece-icon { width: 20px; height: 20px; margin-right: -7px; }
+html[data-layout="studio"] .material { display: inline; margin-left: auto; padding-left: 6px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ----- The status line ----- */
+html[data-layout="studio"] .status-bar { min-height: 32px; padding: 2px 10px; gap: 10px; }
+html[data-layout="studio"] .status { font-size: 14px; font-weight: 560; color: var(--ui-secondary); transition: color var(--fade); }
+html[data-layout="studio"] .status.in-check { color: var(--danger); }
+html[data-layout="studio"] .status-chip.chip-w { background: #fff; border-color: #9ca3af; }
+html[data-layout="studio"] .status-chip.chip-b { background: #111827; border-color: #111827; }
+html[data-layout="studio"] .turn-info { display: inline; margin-left: auto; flex: none; font-size: 12.5px; font-weight: 560; color: var(--muted); font-variant-numeric: tabular-nums; }
+html[data-layout="studio"] .progress-line { color: var(--muted); }
+
+/* ----- The controls ----- */
+html[data-layout="studio"] .tool {
+  background: transparent;
+  color: var(--ui-secondary);
+  border: 0;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background var(--fade), color var(--fade), transform calc(120ms * var(--motion)) var(--ease);
+}
+html[data-layout="studio"] .tool:hover:not([disabled]) { background: #f3f4f6; color: var(--uiText); }
+html[data-layout="studio"] .tool:active:not([disabled]) { transform: scale(.96); }
+html[data-layout="studio"] .tool[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+/* Move | Slide: a segmented control */
+html[data-layout="studio"] .mode-switch { padding: 3px; gap: 2px; background: #eef0f3; border-radius: 13px; }
+html[data-layout="studio"] .mode-switch .tool,
+html[data-layout="studio"] .mode-switch .tool:first-child,
+html[data-layout="studio"] .mode-switch .tool:last-child { border-radius: 10px; border: 0; }
+html[data-layout="studio"] .seg[aria-pressed="true"] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
+html[data-layout="studio"] .badge { background: var(--accent); color: #fff; font-weight: 650; }
+
+/* ----- Replay and puzzle bars ----- */
+html[data-layout="studio"] .replay-status { color: var(--muted); }
+/* Replay: where you are on its own line, then the four steps in a row, then the two ways out */
+html[data-layout="studio"] .replay-bar { gap: 6px; }
+html[data-layout="studio"] .replay-bar .replay-status { order: -1; flex: 1 1 100%; min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+html[data-layout="studio"] .replay-bar .icon-only { flex: 1 1 calc(25% - 5px); min-width: 0; }
+html[data-layout="studio"] #replayPlay, html[data-layout="studio"] #replayExit { flex: 1 1 calc(50% - 3px); white-space: nowrap; }
+html[data-layout="studio"] .puzzle-title { color: var(--uiText); font-weight: 650; }
+
+/* ----- The score sheet ----- */
+html[data-layout="studio"] .moves { background: var(--ui); border: 1px solid var(--uiBorder); border-radius: 16px; padding: 10px; box-shadow: var(--shadow-md); }
+html[data-layout="studio"] .moves::before { content: "Moves"; display: block; padding: 2px 6px 8px; font-size: 13px; font-weight: 650; color: var(--muted); letter-spacing: .02em; text-transform: uppercase; }
+html[data-layout="studio"] #movesContainer { background: transparent; border-radius: 10px; }
+html[data-layout="studio"] .moves-table { font: 500 14.5px "Inter Studio", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+html[data-layout="studio"] .moves-table tr:nth-child(even) { background: #f9fafb; }
+html[data-layout="studio"] .moves-table td:first-child { color: #9ca3af; }
+html[data-layout="studio"] .moves-table td.action { transition: background var(--fade), color var(--fade); }
+html[data-layout="studio"] .moves-table td.action:hover { background: var(--accent-soft); }
+html[data-layout="studio"] .moves-table td.current { background: var(--accent); color: #fff; }
+html[data-layout="studio"] .type-move input { background: #f9fafb; border-color: var(--uiBorder); font-family: "Inter Studio", ui-sans-serif, system-ui, sans-serif; }
+html[data-layout="studio"] .type-move input:focus { outline: 2px solid var(--accent); outline-offset: -1px; background: #fff; }
+
+/* ----- Dialogs ----- */
+html[data-layout="studio"] .overlay { background: rgba(17, 24, 39, .32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html[data-layout="studio"] .card-dlg.light { background: rgba(17, 24, 39, .08); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-layout="studio"] .card {
+  background: var(--ui);
+  border: 1px solid var(--uiBorder);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  padding: 20px;
+}
+html[data-layout="studio"] .card h3 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+html[data-layout="studio"] .card-message { color: var(--ui-secondary); }
+html[data-layout="studio"] .card-buttons { gap: 8px; }
+html[data-layout="studio"] .card-buttons .btn { min-height: 46px; }
+html[data-layout="studio"] .setting { border-top-color: #f0f1f3; }
+html[data-layout="studio"] .setting select { background: #f9fafb; color: var(--uiText); border-color: var(--uiBorder); }
+html[data-layout="studio"] .copy-box { background: #f9fafb; color: var(--uiText); border-color: var(--uiBorder); }
+html[data-layout="studio"] .layout-choice { box-shadow: none; }
+html[data-layout="studio"] .layout-choice.current { background: var(--accent-soft); }
+html[data-layout="studio"] .how-to-card { border-radius: 18px; }
+html[data-layout="studio"] .how-to-head { border-bottom-color: var(--uiBorder); }
+html[data-layout="studio"] .rules-content { color: var(--ui-secondary); }
+html[data-layout="studio"] .rules-content code,
+html[data-layout="studio"] .rules-part pre { background: #f3f4f6; }
+html[data-layout="studio"] .rules-part { border-top-color: var(--uiBorder); }
+html[data-layout="studio"] .guide-pics img { box-shadow: var(--shadow-sm); }
+html[data-layout="studio"] #howToPlayDlg { background: rgba(17, 24, 39, .4); }
+
+/* ----- Messages ----- */
+html[data-layout="studio"] .toast {
+  background: #111827;
+  color: #f9fafb;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  font-weight: 520;
+  transition: opacity var(--fade) ease, transform var(--fade) var(--ease);
+}
+html[data-layout="studio"] .page-footer { color: var(--muted); }
+html[data-layout="studio"] .page-footer a { color: var(--accent); }
+
+/* =====================================================================================
+   Upright screens: the dock and the sheets
+   ===================================================================================== */
+/* The page is a column: title bar, the game (centred in the height left), the footer */
+html[data-layout="studio"] body { display: flex; flex-direction: column; min-height: var(--vh); }
+html[data-layout="studio"] .app,
+html[data-layout="studio"] .app.moves-open { --board: inherit; } /* Classic's wide rules size the board here; Studio sizes it once, above */
+html[data-layout="studio"] .app {
+  flex: 1 0 auto;
+  align-content: center;
+  grid-template-columns: var(--board);
+  grid-template-rows: none;
+  grid-template-areas: "black" "board" "white" "status" "replay";
+  row-gap: 6px;
+  padding: 0 10px 12px;
+  height: auto;
+  box-sizing: border-box;
+}
+/* The dock: the controls float at the bottom of the screen */
+html[data-layout="studio"] .toolbar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 20px), 620px);
+  margin: 0;
+  padding: 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  container-type: normal;
+}
+html[data-layout="studio"] .toolbar .tool { min-height: 56px; flex-direction: column; gap: 3px; }
+html[data-layout="studio"] .toolbar .mode-switch { flex: 2 1 0; }
+html[data-layout="studio"] .toolbar .badge { position: absolute; top: 5px; right: calc(50% - 22px); }
+html[data-layout="studio"] .page-footer { padding-bottom: calc(var(--dock) + 28px + env(safe-area-inset-bottom)); }
+/* Moves: a sheet that rises above the dock */
+html[data-layout="studio"] .moves {
+  position: fixed;
+  z-index: 19;
+  left: 50%;
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--dock) + 10px);
+  width: min(calc(100% - 20px), 620px);
+  max-height: min(52vh, 440px);
+  margin: 0;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-lg);
+  transition: opacity var(--fade) ease, transform var(--fade) var(--ease), display var(--fade) allow-discrete;
+}
+html[data-layout="studio"] .moves[hidden] { opacity: 0; transform: translateX(-50%) translateY(18px); }
+@starting-style {
+  html[data-layout="studio"] .moves { opacity: 0; transform: translateX(-50%) translateY(18px); }
+}
+html[data-layout="studio"] #movesContainer { flex: 1 1 auto; max-height: none; min-height: 0; }
+/* Dialogs: sheets from the bottom edge */
+html[data-layout="studio"] .overlay { align-items: flex-end; padding: 0; }
+html[data-layout="studio"] .overlay .card {
+  width: min(100%, 560px);
+  max-height: calc(var(--vh) - 32px);
+  border-radius: 22px 22px 0 0;
+  border-bottom: 0;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+html[data-layout="studio"] .overlay .card::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: -8px auto 14px;
+  border-radius: 2px;
+  background: #d1d5db;
+}
+html[data-layout="studio"] .overlay[style*="none"] .card { opacity: 1; transform: translateY(100%); }
+html[data-layout="studio"] .overlay .card { transition: transform calc(320ms * var(--motion)) var(--ease), opacity var(--fade) ease; }
+@starting-style {
+  html[data-layout="studio"] .overlay .card { opacity: 1; transform: translateY(100%); }
+}
+html[data-layout="studio"] .how-to-card { max-height: calc(var(--vh) - 24px); }
+html[data-layout="studio"] .promo { padding: 0; }
+
+/* =====================================================================================
+   Wide screens, and phones turned sideways: the board and one panel beside it
+   ===================================================================================== */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) {
+  html[data-layout="studio"] {
+    --panel: clamp(300px, 30vw, 380px);
+    --top: 76px;
+    --board: min(calc(var(--vh) - var(--top) - 24px), calc(100vw - var(--panel) - 72px), 1040px);
+  }
+  html[data-layout="studio"] .top-bar { padding: 14px 24px; max-width: calc(var(--board) + var(--panel) + 72px); margin: 0 auto; }
+  html[data-layout="studio"] .top-bar h1 { font-size: 18px; }
+  html[data-layout="studio"] .top-btn { display: inline-flex; margin-left: auto; }
+  html[data-layout="studio"] .mode-label { margin-left: 4px; }
+  html[data-layout="studio"] .app,
+  html[data-layout="studio"] .app.moves-open {
+    grid-template-columns: var(--board) var(--panel);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "board black"
+      "board status"
+      "board moves"
+      "board replay"
+      "board toolbar"
+      "board white";
+    column-gap: 24px;
+    row-gap: 0;
+    align-items: stretch;
+    padding: 0 24px 24px;
+    box-sizing: content-box;
+    height: var(--board);
+  }
+  /* The panel: one card behind everything in the second column */
+  html[data-layout="studio"] .app::before {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / -1;
+    background: var(--ui);
+    border: 1px solid var(--uiBorder);
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+  }
+  html[data-layout="studio"] .player-row { margin: 8px 8px 0; padding: 10px 12px; }
+  html[data-layout="studio"] .row-white,
+  html[data-layout="studio"] .app.flipped .row-black { margin: 0 8px 8px; align-self: end; }
+  html[data-layout="studio"] .app.flipped .row-white { margin: 8px 8px 0; align-self: start; }
+  html[data-layout="studio"] .player-row.to-move { background: #f6f8fb; box-shadow: inset 0 0 0 1px #e8ecf2; }
+  html[data-layout="studio"] .status-bar { padding: 10px 20px 8px; border-bottom: 1px solid #f0f1f3; }
+  /* The score sheet is always open here */
+  html[data-layout="studio"] .moves,
+  html[data-layout="studio"] .moves[hidden] {
+    display: flex !important;
+    position: static;
+    transform: none;
+    opacity: 1;
+    width: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 14px 6px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-layout="studio"] #movesBtn { display: none; }
+  html[data-layout="studio"] .replay-bar,
+  html[data-layout="studio"] .puzzle-bar { padding: 8px 14px; margin: 0; border-top: 1px solid #f0f1f3; }
+  html[data-layout="studio"] .toolbar {
+    position: static;
+    transform: none;
+    width: auto;
+    margin: 0;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    border-top: 1px solid #f0f1f3;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-layout="studio"] .toolbar .mode-switch { flex: 1 1 100%; }
+  html[data-layout="studio"] .toolbar .tool { flex-direction: row; gap: 6px; min-height: 42px; font-size: 13px; }
+  html[data-layout="studio"] .toolbar .mode-switch .tool { min-height: 40px; font-size: 13.5px; }
+  html[data-layout="studio"] .toolbar .tool:not(.seg) { border: 1px solid var(--uiBorder); background: #fff; }
+  html[data-layout="studio"] .toolbar .tool:not(.seg):hover:not([disabled]) { background: #f9fafb; }
+  html[data-layout="studio"] .toolbar .badge { position: static; }
+  /* Dialogs: centred cards */
+  html[data-layout="studio"] .overlay { align-items: center; padding: 16px; }
+  html[data-layout="studio"] .overlay .card { width: min(460px, 100%); border-radius: 18px; border-bottom: 1px solid var(--uiBorder); padding-bottom: 20px; }
+  html[data-layout="studio"] .overlay .card::before { content: none; }
+  html[data-layout="studio"] .overlay[style*="none"] .card { opacity: 0; transform: translateY(8px) scale(.97); }
+  @starting-style {
+    html[data-layout="studio"] .overlay .card { opacity: 0; transform: translateY(12px) scale(.96); }
+  }
+  html[data-layout="studio"] .how-to-card { width: min(820px, 100%); }
+  html[data-layout="studio"] .toast { top: 16px; }
+  html[data-layout="studio"] .app { flex: 0 0 auto; margin: 0 auto; }
+  /* The footer: one quiet line in the margin under the panel */
+  html[data-layout="studio"] .page-footer { position: fixed; right: 24px; bottom: 4px; padding: 0; font-size: 12px; }
+}
+
+/* A phone turned sideways: no title bar, a tighter panel */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  html[data-layout="studio"] { --top: 0px; --panel: clamp(260px, 40vw, 340px); --board: min(calc(var(--vh) - 16px), calc(100vw - var(--panel) - 40px)); }
+  html[data-layout="studio"] .top-bar { display: none; }
+  html[data-layout="studio"] .app, html[data-layout="studio"] .app.moves-open { padding: 8px 12px 0; column-gap: 14px; }
+  html[data-layout="studio"] .player-row { padding: 6px 10px; min-height: 38px; }
+  html[data-layout="studio"] .status-bar { padding: 6px 14px; }
+  html[data-layout="studio"] .toolbar { padding: 8px 10px; }
+  html[data-layout="studio"] .toolbar .tool { min-height: 36px; }
+  html[data-layout="studio"] .toolbar .mode-switch .tool { min-height: 36px; }
+  html[data-layout="studio"] .page-footer { display: none; }
+  /* The score sheet gives way first: it shrinks (and scrolls) rather than spill over the buttons */
+  html[data-layout="studio"] .moves, html[data-layout="studio"] .moves[hidden] { overflow: hidden; padding: 6px 10px 4px; }
+  html[data-layout="studio"] .moves::before { padding: 0 4px 4px; font-size: 11.5px; }
+  html[data-layout="studio"] #movesContainer { min-height: 0; }
+  /* Replaying, the replay controls take the score sheet's place (the moves are the replay's anyway) */
+  html[data-layout="studio"] .app:has(#replayBar:not([style*="none"])) .moves { display: none !important; }
+  html[data-layout="studio"] .app:has(#replayBar:not([style*="none"])) .replay-bar { grid-area: moves; align-self: center; border-top: 0; }
+  html[data-layout="studio"] .replay-bar .btn { min-height: 36px; }
+}
+
+/* A very short screen (a small phone sideways): the buttons share one row, New and Menu as icons */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 360px) {
+  html[data-layout="studio"] .toolbar { flex-wrap: nowrap; padding: 6px 10px; }
+  html[data-layout="studio"] .toolbar .mode-switch { flex: 1 1 auto; }
+  html[data-layout="studio"] .toolbar .tool:not(.seg) { flex: 0 0 40px; padding: 0; }
+  html[data-layout="studio"] .toolbar .tool:not(.seg) > span:not(.badge) { display: none; }
+  html[data-layout="studio"] .moves::before { content: none; }
+  html[data-layout="studio"] .type-move input, html[data-layout="studio"] .type-move .btn { min-height: 34px; padding-block: 4px; }
+}
+
+/* Narrow phones: the dock's labels stay legible */
+@media (max-width: 380px) {
+  html[data-layout="studio"] .toolbar .tool { font-size: 10.5px; }
+  html[data-layout="studio"] .player-name { font-size: 13.5px; }
+}

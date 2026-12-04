@@ -1,0 +1,762 @@
+/* Broadcast: the on-screen graphics of a televised chess event.
+
+   Deep graphite studio, white type, one strong red. The players are nameplates: a tab in
+   their colour with the name, the pieces they have taken, their material lead, and a red
+   "To move" tag and underline that wipe in for the side to move. The status line is a
+   lower-third strip led by a red scorebug with the turn number; the score sheet is a
+   graphic panel with tabular figures. Graphics wipe in; dialogs slide in and fade out.
+
+   Phones and tablets held upright: the board between the two nameplates, the status strip
+   under them, and the controls in a bar along the bottom edge. The score sheet and every
+   dialog rise from the bottom as sheets.
+   Wide screens (and phones turned sideways): the board on the left; on the right a column
+   of graphics: Black's nameplate level with the board's top edge, the score sheet (always
+   on), the status strip, the controls, and White's nameplate level with its bottom edge.
+   Dialogs are panels that wipe in beside the centre.
+
+   Type: Archivo (SIL Open Font License, LICENSES/archivo-OFL.txt), one variable file with
+   weight and width axes: condensed for nameplates and headings, normal width for text.
+   Loaded only with this layout. */
+
+@font-face {
+  font-family: "Archivo Broadcast";
+  src: url("../fonts/archivo-var-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-layout="broadcast"] {
+  --light: #ebe7d9;
+  --dark: #5a876d;
+  --gap: #0e1013;
+  --accent: #e8392f;
+  --accent-hi: #ff5146;
+  --accent-lo: #a9221b;
+  --accent-soft: rgba(232, 57, 47, .16);
+  --danger: #ff5146;
+  --page: #0e1013;
+  --ui: #16191e;
+  --panel: #16191e;
+  --panel-2: #1e2228;
+  --panel-3: #282d35;
+  --uiText: #f3f4f6;
+  --uiBorder: #2b3038;
+  --line: #2b3038;
+  --line-2: #3b414b;
+  --muted: #8b939f;
+  --ui-secondary: #c7ccd4;
+  --status-bg: #16191e;
+  --moves-bg: #0f1114;
+  --button-bg: #22262d;
+  --edge: inset 0 0 0 1px rgba(255, 255, 255, .045);
+  --shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 3px 10px rgba(0, 0, 0, .35);
+  --ease: cubic-bezier(.2, .9, .25, 1);
+  --snap: calc(240ms * var(--motion));
+  --cond: 72%;
+  --plate: 40px;
+  --bar: 62px;
+  /* Upright: the title bar, two nameplates, the status strip and the bar at the bottom */
+  --chrome: 282px;
+  --extra: 0px; /* the replay or puzzle bar, when shown (below) */
+  --board: min(calc(100vw - 16px), calc(var(--vh) - var(--chrome) - var(--extra)), 1000px);
+  color-scheme: dark;
+}
+html[data-layout="broadcast"] body {
+  font-family: "Archivo Broadcast", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 70% at 50% -10%, #1f232a 0%, var(--page) 62%) fixed, var(--page);
+  color: var(--uiText);
+}
+html[data-layout="broadcast"] #board text { font-family: "Archivo Broadcast", ui-sans-serif, system-ui, sans-serif; font-stretch: 85%; }
+
+/* Graphics wipe in from the left, as on air */
+@keyframes bc-wipe {
+  from { clip-path: inset(0 100% 0 0); opacity: .4; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* ----- Buttons ----- */
+html[data-layout="broadcast"] .btn {
+  background: var(--button-bg);
+  color: var(--uiText);
+  border: 1px solid #343a44;
+  border-radius: 3px;
+  font-weight: 650;
+  transition: background var(--fade), border-color var(--fade), color var(--fade), transform calc(110ms * var(--motion)) var(--ease);
+}
+html[data-layout="broadcast"] .btn:hover:not([disabled]) { background: var(--panel-3); border-color: #4d5460; }
+html[data-layout="broadcast"] .btn:active:not([disabled]) { transform: translateY(1px); }
+html[data-layout="broadcast"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+html[data-layout="broadcast"] .btn-primary:hover:not([disabled]) { background: var(--accent-hi); border-color: var(--accent-hi); }
+html[data-layout="broadcast"] .btn:focus-visible,
+html[data-layout="broadcast"] .tool:focus-visible,
+html[data-layout="broadcast"] .moves-table td.action:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ----- The title bar: a slanted red bug, the title in condensed capitals ----- */
+html[data-layout="broadcast"] .top-bar { min-height: 48px; padding: 8px 12px; gap: 10px; }
+html[data-layout="broadcast"] .top-bar h1 {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+html[data-layout="broadcast"] .top-bar h1::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 18px;
+  margin-right: 9px;
+  vertical-align: -3px;
+  background: var(--accent);
+  clip-path: polygon(38% 0, 100% 0, 62% 100%, 0 100%);
+}
+html[data-layout="broadcast"] .mode-label {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 2px;
+  color: var(--ui-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-stretch: var(--cond);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+html[data-layout="broadcast"] .mode-label::before { content: none; }
+html[data-layout="broadcast"] .top-btn { background: transparent; border-color: transparent; color: var(--ui-secondary); }
+html[data-layout="broadcast"] .top-btn:hover:not([disabled]) { background: var(--panel-2); border-color: var(--line); color: #fff; }
+
+/* ----- The board ----- */
+html[data-layout="broadcast"] .board-wrap {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), var(--shadow);
+}
+html[data-layout="broadcast"] #board use.piece { filter: drop-shadow(0 1.6px 1.1px rgba(0, 0, 0, .38)); }
+html[data-layout="broadcast"] #board .coord { font-weight: 800; opacity: .9; }
+
+/* ----- Nameplates ----- */
+html[data-layout="broadcast"] .player-row {
+  position: relative;
+  gap: 10px;
+  min-height: var(--plate);
+  height: var(--plate);
+  padding: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  background: linear-gradient(90deg, #1b1f25, #131619);
+  border-radius: 2px;
+  box-shadow: var(--edge), 0 4px 14px rgba(0, 0, 0, .25);
+  transition: background var(--fade);
+  animation: bc-wipe calc(420ms * var(--motion)) var(--ease) both;
+}
+html[data-layout="broadcast"] .row-white { animation-delay: calc(90ms * var(--motion)); }
+html[data-layout="broadcast"] .player-row.to-move { background: linear-gradient(90deg, #252a32, #181b20); }
+/* The underline of the side to move: wipes across */
+html[data-layout="broadcast"] .player-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--snap) var(--ease);
+}
+html[data-layout="broadcast"] .player-row.to-move::before { transform: scaleX(1); }
+/* The red edge at the far left, lit for the side to move */
+html[data-layout="broadcast"] .player-avatar {
+  display: block;
+  order: 0;
+  flex: none;
+  align-self: stretch;
+  width: 5px;
+  margin-right: -10px;
+  background: var(--line-2);
+  transition: background var(--fade);
+}
+html[data-layout="broadcast"] .player-row.to-move .player-avatar { background: var(--accent); }
+/* The name, on a tab in the player's colour */
+html[data-layout="broadcast"] .player-name {
+  order: 1;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0 22px 0 12px;
+  line-height: var(--plate);
+  font-size: 15.5px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+html[data-layout="broadcast"] .row-white .player-name { background: linear-gradient(180deg, #ffffff, #e3e6ea); color: #0e1013; }
+html[data-layout="broadcast"] .row-black .player-name { background: linear-gradient(180deg, #050607, #000); color: #fff; box-shadow: inset 0 0 0 1px #3a404a; }
+/* "To move": a red tag beside the name, wiping open */
+html[data-layout="broadcast"] .player-row::after {
+  content: "To move";
+  order: 2;
+  flex: none;
+  align-self: center;
+  max-width: 0;
+  padding: 3px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 1px;
+  font-size: 11px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  letter-spacing: .08em;
+  line-height: 14px;
+  text-transform: uppercase;
+  opacity: 0;
+  margin-left: -10px;
+  transition: max-width var(--snap) var(--ease), padding var(--snap) var(--ease), margin var(--snap) var(--ease), opacity var(--fade);
+}
+html[data-layout="broadcast"] .player-row.to-move::after { max-width: 7em; padding: 3px 7px; margin-left: -4px; opacity: 1; }
+/* The pieces taken: a dark tray. Black pieces (in White's row) get a light outline so they read on it */
+html[data-layout="broadcast"] .captured {
+  order: 3;
+  flex: 0 1 auto;
+  min-height: 26px;
+  padding: 1px 10px 1px 5px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .07);
+  border-radius: 2px;
+}
+html[data-layout="broadcast"] .captured .piece-icon { width: 21px; height: 21px; margin-right: -7px; }
+html[data-layout="broadcast"] .row-white .captured .piece-icon { filter: drop-shadow(0 0 .8px rgba(255, 255, 255, .95)) drop-shadow(0 0 .4px #fff); }
+/* The material lead: a box at the right end */
+html[data-layout="broadcast"] .material {
+  order: 4;
+  flex: none;
+  margin-left: auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  background: var(--panel-3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+html[data-layout="broadcast"] .material:empty { display: none; }
+
+/* ----- The status line: a lower-third strip, led by the scorebug ----- */
+html[data-layout="broadcast"] .status-bar {
+  min-height: 40px;
+  padding: 0 6px 0 0;
+  gap: 10px;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 2px;
+  box-shadow: var(--edge);
+  transition: background var(--fade);
+  animation: bc-wipe calc(420ms * var(--motion)) var(--ease) calc(160ms * var(--motion)) both;
+}
+html[data-layout="broadcast"] .status-bar:has(.turn-info:empty) { padding-left: 12px; }
+html[data-layout="broadcast"] .turn-info {
+  display: flex;
+  order: -1;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  padding: 0 12px 0 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  padding-right: 18px;
+}
+html[data-layout="broadcast"] .turn-info:empty { display: none; }
+html[data-layout="broadcast"] .status-chip { width: 10px; height: 10px; border-radius: 1px; }
+html[data-layout="broadcast"] .status-chip.chip-w { background: #fff; border-color: #fff; }
+html[data-layout="broadcast"] .status-chip.chip-b { background: #000; border-color: #6b7380; }
+html[data-layout="broadcast"] .status-text { padding: 4px 0; }
+html[data-layout="broadcast"] .status { font-size: 14.5px; font-weight: 600; color: #fff; transition: color var(--fade); }
+html[data-layout="broadcast"] .progress-line { color: var(--muted); font-size: 12.5px; }
+/* Check: the strip turns red */
+html[data-layout="broadcast"] .status-bar:has(.status.in-check) { background: linear-gradient(90deg, #6b1712, #2a1514 70%, var(--panel)); }
+html[data-layout="broadcast"] .status.in-check { color: #fff; }
+html[data-layout="broadcast"] .status.in-check::before { background: #fff; }
+html[data-layout="broadcast"] .status-bar .btn { min-height: 30px; font-size: 13px; }
+
+/* ----- The controls ----- */
+html[data-layout="broadcast"] .tool {
+  background: transparent;
+  color: var(--ui-secondary);
+  border: 0;
+  border-radius: 2px;
+  font-size: 11.5px;
+  font-weight: 750;
+  font-stretch: var(--cond);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transition: background var(--fade), color var(--fade), box-shadow var(--fade), transform calc(110ms * var(--motion)) var(--ease);
+}
+html[data-layout="broadcast"] .tool:hover:not([disabled]) { background: var(--panel-2); color: #fff; }
+html[data-layout="broadcast"] .tool:active:not([disabled]) { transform: scale(.97); }
+html[data-layout="broadcast"] .tool[aria-expanded="true"] { color: #fff; background: var(--panel-2); box-shadow: inset 0 3px 0 var(--accent); }
+html[data-layout="broadcast"] .mode-switch { gap: 2px; }
+html[data-layout="broadcast"] .mode-switch .tool,
+html[data-layout="broadcast"] .mode-switch .tool:first-child,
+html[data-layout="broadcast"] .mode-switch .tool:last-child { border-radius: 2px; border: 0; }
+html[data-layout="broadcast"] .seg[aria-pressed="true"] { background: var(--panel-3); color: #fff; box-shadow: inset 0 3px 0 var(--accent); }
+html[data-layout="broadcast"] .badge { background: var(--accent); color: #fff; border-radius: 2px; font-weight: 800; font-stretch: 85%; letter-spacing: 0; }
+
+/* ----- Replay and puzzle bars: strips ----- */
+html[data-layout="broadcast"] .replay-bar,
+html[data-layout="broadcast"] .puzzle-bar { margin: 0; padding: 6px; gap: 6px; background: var(--panel); border-radius: 2px; box-shadow: var(--edge); }
+html[data-layout="broadcast"] .replay-bar .replay-status {
+  order: -1;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  color: var(--ui-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  font-stretch: var(--cond);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+html[data-layout="broadcast"] .replay-bar .icon-only { flex: 1 1 calc(25% - 5px); min-width: 0; }
+html[data-layout="broadcast"] #replayPlay,
+html[data-layout="broadcast"] #replayExit { flex: 1 1 calc(50% - 3px); white-space: nowrap; }
+html[data-layout="broadcast"] .puzzle-title { padding: 0 4px; color: #fff; font-weight: 800; font-stretch: var(--cond); letter-spacing: .05em; text-transform: uppercase; }
+html[data-layout="broadcast"] #puzzleHint { border-color: #b8860b; }
+
+/* ----- The score sheet ----- */
+html[data-layout="broadcast"] .moves {
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: var(--edge);
+}
+html[data-layout="broadcast"] .moves::before {
+  content: "Score sheet";
+  display: block;
+  flex: none;
+  padding: 9px 12px 7px;
+  background: var(--panel-2);
+  border-bottom: 2px solid var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+html[data-layout="broadcast"] #movesContainer { background: transparent; border-radius: 0; min-height: 60px; }
+html[data-layout="broadcast"] .moves-table { font: 500 15px/1.2 "Archivo Broadcast", ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+/* The column heads, shown here as a score sheet's */
+html[data-layout="broadcast"] .moves-table thead.visually-hidden { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+html[data-layout="broadcast"] .moves-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 8px 5px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  font-stretch: var(--cond);
+  letter-spacing: .1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+html[data-layout="broadcast"] .moves-table th:first-child { width: 3.2em; text-align: right; }
+html[data-layout="broadcast"] .moves-table td { border-radius: 0; }
+html[data-layout="broadcast"] .moves-table td:first-child { width: 3.2em; color: var(--muted); font-weight: 600; font-stretch: 85%; }
+html[data-layout="broadcast"] .moves-table tr:nth-child(even) { background: rgba(255, 255, 255, .028); }
+html[data-layout="broadcast"] .moves-table td.action { color: var(--ui-secondary); transition: background var(--fade), color var(--fade), box-shadow var(--fade); }
+html[data-layout="broadcast"] .moves-table td.action:hover { background: var(--accent-soft); color: #fff; }
+/* The latest action: bright, with a red edge */
+html[data-layout="broadcast"] .moves-table tbody tr:last-child td.action:not(:has(~ td.action)) { color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+html[data-layout="broadcast"] .moves-table td.current,
+html[data-layout="broadcast"] .moves-table tbody tr:last-child td.current { background: var(--accent); color: #fff; font-weight: 700; box-shadow: none; }
+html[data-layout="broadcast"] .type-move { margin: 0; padding: 8px; border-top: 1px solid var(--line); }
+html[data-layout="broadcast"] .type-move input {
+  background: var(--moves-bg);
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  font-family: "Archivo Broadcast", ui-sans-serif, system-ui, sans-serif;
+}
+html[data-layout="broadcast"] .type-move input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+html[data-layout="broadcast"] .type-message { margin: 0; padding: 0 10px 8px; }
+html[data-layout="broadcast"] .type-message:empty { padding: 0; }
+
+/* ----- Dialogs: crisp panels with a red top edge ----- */
+html[data-layout="broadcast"] .overlay { background: rgba(6, 7, 9, .62); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+html[data-layout="broadcast"] .card-dlg.light { background: rgba(6, 7, 9, .2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-layout="broadcast"] .card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 3px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .65), 0 4px 14px rgba(0, 0, 0, .4);
+  padding: 18px 18px 20px;
+}
+html[data-layout="broadcast"] .card h3 {
+  margin-bottom: 12px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: var(--cond);
+  letter-spacing: .035em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+html[data-layout="broadcast"] .card-message { color: var(--ui-secondary); }
+html[data-layout="broadcast"] .card-buttons { gap: 8px; }
+html[data-layout="broadcast"] .card-buttons .btn {
+  min-height: 46px;
+  font-size: 15.5px;
+  font-weight: 750;
+  font-stretch: 82%;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+html[data-layout="broadcast"] .choices .btn { border-radius: 3px; }
+html[data-layout="broadcast"] .choices .btn:not(:hover) { background: #2e333b; }
+html[data-layout="broadcast"] .setting { border-top-color: var(--line); }
+html[data-layout="broadcast"] .setting select { background: var(--moves-bg); color: var(--uiText); border-color: var(--line-2); border-radius: 3px; }
+html[data-layout="broadcast"] .setting input[type="checkbox"] { accent-color: var(--accent); }
+html[data-layout="broadcast"] .settings-note { color: var(--muted); }
+html[data-layout="broadcast"] .copy-box { background: var(--moves-bg); color: var(--uiText); border-color: var(--line-2); border-radius: 3px; }
+html[data-layout="broadcast"] .mini-block { border-radius: 1px; }
+html[data-layout="broadcast"] .layout-choice { box-shadow: none; }
+html[data-layout="broadcast"] .layout-choice.current { background: rgba(232, 57, 47, .1); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-layout="broadcast"] .layout-swatch { border-radius: 2px; }
+html[data-layout="broadcast"] .puzzle-row.done .puzzle-row-detail { color: #7fd49a; }
+html[data-layout="broadcast"] .how-to-card { padding: 0; }
+html[data-layout="broadcast"] .how-to-head { background: var(--panel-2); border-bottom-color: var(--line); }
+html[data-layout="broadcast"] .how-to-head h2 { font-size: 20px; font-weight: 800; font-stretch: var(--cond); letter-spacing: .05em; text-transform: uppercase; }
+html[data-layout="broadcast"] .rules-content { color: var(--ui-secondary); }
+html[data-layout="broadcast"] .rules-content h3,
+html[data-layout="broadcast"] .rules-content h4 { font-stretch: 85%; }
+html[data-layout="broadcast"] .rules-content a { color: #ff7a70; }
+html[data-layout="broadcast"] .rules-content code,
+html[data-layout="broadcast"] .rules-part pre { background: var(--moves-bg); }
+html[data-layout="broadcast"] .rules-part { border-top-color: var(--line); }
+html[data-layout="broadcast"] .rules-part summary { font-size: 16px; font-weight: 800; font-stretch: var(--cond); letter-spacing: .05em; text-transform: uppercase; }
+html[data-layout="broadcast"] .rules-part summary::marker { color: var(--accent); }
+html[data-layout="broadcast"] .rules-part th,
+html[data-layout="broadcast"] .rules-part td { border-color: var(--line); }
+html[data-layout="broadcast"] .guide-pics img { border-radius: 2px; }
+html[data-layout="broadcast"] #howToPlayDlg { background: rgba(6, 7, 9, .8); }
+
+/* ----- Messages: a strip with a red edge ----- */
+html[data-layout="broadcast"] .toast {
+  background: #0b0c0e;
+  color: #fff;
+  border: 0;
+  border-left: 4px solid var(--accent);
+  border-radius: 2px;
+  box-shadow: var(--shadow);
+  font-weight: 550;
+  transition: opacity var(--fade) ease, transform var(--snap) var(--ease);
+}
+html[data-layout="broadcast"] .page-footer { color: var(--muted); }
+html[data-layout="broadcast"] .page-footer a { color: var(--ui-secondary); text-decoration-color: rgba(232, 57, 47, .7); text-underline-offset: 2px; }
+html[data-layout="broadcast"] .page-footer a:hover { color: #fff; }
+
+/* =====================================================================================
+   Upright screens: the bar along the bottom, sheets that rise from it
+   ===================================================================================== */
+html[data-layout="broadcast"] body { display: flex; flex-direction: column; min-height: var(--vh); }
+html[data-layout="broadcast"] .app,
+html[data-layout="broadcast"] .app.moves-open { --board: inherit; } /* Classic's wide rules size the board here; Broadcast sizes it once, above */
+html[data-layout="broadcast"] .app {
+  flex: 1 0 auto;
+  align-content: center;
+  grid-template-columns: var(--board);
+  grid-template-rows: none;
+  grid-template-areas: "black" "board" "white" "status" "replay";
+  row-gap: 6px;
+  padding: 0 8px 10px;
+  height: auto;
+  box-sizing: border-box;
+}
+/* The bar: the controls along the bottom edge */
+html[data-layout="broadcast"] .toolbar {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 5px max(6px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  gap: 3px;
+  flex-wrap: nowrap;
+  background: rgba(11, 12, 14, .94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .35);
+  container-type: normal;
+}
+html[data-layout="broadcast"] .toolbar .tool { min-height: 52px; flex-direction: column; gap: 3px; }
+html[data-layout="broadcast"] .toolbar .mode-switch { flex: 2 1 0; }
+html[data-layout="broadcast"] .toolbar .badge { position: absolute; top: 6px; right: calc(50% - 24px); }
+html[data-layout="broadcast"] .page-footer { padding-bottom: calc(var(--bar) + 16px + env(safe-area-inset-bottom)); }
+/* The score sheet: a sheet that rises above the bar */
+html[data-layout="broadcast"] .moves {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--bar) + env(safe-area-inset-bottom));
+  max-height: min(55vh, 460px);
+  margin: 0 auto;
+  width: min(100%, 640px);
+  border-top: 0;
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, .55);
+  transition: opacity var(--fade) ease, transform var(--snap) var(--ease), display var(--fade) allow-discrete;
+}
+html[data-layout="broadcast"] .moves[hidden] { opacity: 0; transform: translateY(24px); }
+@starting-style {
+  html[data-layout="broadcast"] .moves { opacity: 0; transform: translateY(100%); }
+}
+html[data-layout="broadcast"] #movesContainer { flex: 1 1 auto; max-height: none; min-height: 0; }
+/* Dialogs: sheets from the bottom edge (a promotion for Black, from the top) */
+html[data-layout="broadcast"] .overlay { align-items: flex-end; padding: 0; }
+html[data-layout="broadcast"] .overlay .card {
+  width: min(100%, 560px);
+  max-height: calc(var(--vh) - 24px);
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  transition: transform var(--snap) var(--ease), opacity var(--fade) ease;
+}
+html[data-layout="broadcast"] .overlay[style*="none"] .card { opacity: 0; transform: translateY(28px); }
+@starting-style {
+  html[data-layout="broadcast"] .overlay .card { opacity: 1; transform: translateY(100%); }
+}
+html[data-layout="broadcast"] .promo[style*="flex-start"] .card { border-top: 0; border-bottom: 3px solid var(--accent); padding-bottom: 20px; padding-top: calc(18px + env(safe-area-inset-top)); }
+html[data-layout="broadcast"] .promo[style*="flex-start"][style*="none"] .card { transform: translateY(-28px); }
+@starting-style {
+  html[data-layout="broadcast"] .promo[style*="flex-start"] .card { transform: translateY(-100%); }
+}
+html[data-layout="broadcast"] .how-to-card { max-height: calc(var(--vh) - 16px); }
+html[data-layout="broadcast"] .promo { padding: 0; }
+/* Replaying or solving a puzzle on a tall upright screen, the board makes room for that bar
+   (on a short phone it keeps its size, and the bar is a scroll away) */
+@media not all and (min-aspect-ratio: 11/10) and (min-width: 480px) {
+  @media (min-height: 760px) {
+    html[data-layout="broadcast"]:has(#replayBar:not([style*="none"])) { --extra: 146px; }
+    html[data-layout="broadcast"]:has(#puzzleBar:not([hidden])) { --extra: 112px; }
+  }
+}
+
+/* Taller and wider upright screens (tablets): larger nameplates */
+@media (min-width: 600px) {
+  html[data-layout="broadcast"] { --plate: 48px; --chrome: 312px; }
+  html[data-layout="broadcast"] .top-bar { padding: 10px 16px; }
+  html[data-layout="broadcast"] .top-bar h1 { font-size: 18px; }
+  html[data-layout="broadcast"] .player-name { font-size: 18px; padding-right: 26px; }
+  html[data-layout="broadcast"] .material { font-size: 18px; padding: 0 14px; }
+  html[data-layout="broadcast"] .status-bar { min-height: 44px; }
+  html[data-layout="broadcast"] .status { font-size: 15.5px; }
+  html[data-layout="broadcast"] .toolbar .tool { flex-direction: row; gap: 7px; font-size: 13px; }
+  html[data-layout="broadcast"] .toolbar .badge { position: static; }
+}
+
+/* =====================================================================================
+   Wide screens, and phones turned sideways: the board, and a column of graphics beside it
+   ===================================================================================== */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) {
+  html[data-layout="broadcast"] {
+    --panel-w: clamp(300px, 27vw, 400px);
+    --top: 64px;
+    --plate: 50px;
+    --board: min(calc(var(--vh) - var(--top) - 24px), calc(100vw - var(--panel-w) - 64px), 1080px);
+  }
+  html[data-layout="broadcast"] .top-bar { width: calc(var(--board) + var(--panel-w) + 64px); max-width: 100%; margin: 0 auto; padding: 12px 24px; min-height: var(--top); box-sizing: border-box; }
+  html[data-layout="broadcast"] .top-bar h1 { font-size: 19px; }
+  html[data-layout="broadcast"] .top-btn { display: inline-flex; margin-left: auto; }
+  html[data-layout="broadcast"] .mode-label { margin-left: 6px; }
+  html[data-layout="broadcast"] .app,
+  html[data-layout="broadcast"] .app.moves-open {
+    flex: 0 0 auto;
+    margin: 0 auto;
+    grid-template-columns: var(--board) var(--panel-w);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas:
+      "board black"
+      "board moves"
+      "board replay"
+      "board status"
+      "board toolbar"
+      "board white";
+    column-gap: 16px;
+    row-gap: 8px;
+    align-items: stretch;
+    align-content: start;
+    padding: 0 24px 24px;
+    box-sizing: content-box;
+    height: var(--board);
+  }
+  html[data-layout="broadcast"] .row-white,
+  html[data-layout="broadcast"] .app.flipped .row-black,
+  html[data-layout="broadcast"] .app.flipped .row-white { align-self: stretch; }
+  html[data-layout="broadcast"] .player-name { font-size: 19px; padding-right: 28px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  html[data-layout="broadcast"] .material { font-size: 19px; padding: 0 14px; }
+  html[data-layout="broadcast"] .player-row::after { font-size: 11.5px; }
+  html[data-layout="broadcast"] .status-bar { min-height: 46px; }
+  html[data-layout="broadcast"] .status { font-size: 15px; }
+  /* The score sheet is always on here */
+  html[data-layout="broadcast"] .moves,
+  html[data-layout="broadcast"] .moves[hidden] {
+    display: flex !important;
+    position: static;
+    transform: none;
+    opacity: 1;
+    width: auto;
+    max-height: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    box-shadow: var(--edge);
+    animation: bc-wipe calc(420ms * var(--motion)) var(--ease) calc(60ms * var(--motion)) both;
+  }
+  html[data-layout="broadcast"] #movesBtn { display: none; }
+  html[data-layout="broadcast"] .toolbar {
+    position: static;
+    margin: 0;
+    padding: 0;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+    box-shadow: none;
+  }
+  html[data-layout="broadcast"] .toolbar .mode-switch { flex: 1 1 100%; gap: 0; padding: 3px; background: var(--panel); border-radius: 2px; box-shadow: var(--edge); }
+  html[data-layout="broadcast"] .toolbar .tool { flex-direction: row; gap: 7px; min-height: 44px; font-size: 13px; }
+  html[data-layout="broadcast"] .toolbar .mode-switch .tool { min-height: 42px; font-size: 13.5px; }
+  html[data-layout="broadcast"] .toolbar .tool:not(.seg) { background: var(--panel); box-shadow: var(--edge); }
+  html[data-layout="broadcast"] .toolbar .tool:not(.seg):hover:not([disabled]) { background: var(--panel-2); }
+  html[data-layout="broadcast"] .toolbar .badge { position: static; }
+  /* Dialogs: panels that wipe in from the left, and fade out */
+  html[data-layout="broadcast"] .overlay { align-items: center; padding: 16px; }
+  html[data-layout="broadcast"] .overlay .card {
+    width: min(460px, 100%);
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    padding-bottom: 20px;
+    clip-path: inset(-80px -80px -100px -80px);
+    transition: transform calc(300ms * var(--motion)) var(--ease), opacity var(--fade) ease, clip-path calc(300ms * var(--motion)) var(--ease);
+  }
+  html[data-layout="broadcast"] .overlay[style*="none"] .card { opacity: 0; transform: translateX(14px); }
+  @starting-style {
+    html[data-layout="broadcast"] .overlay .card { opacity: 1; transform: translateX(-36px); clip-path: inset(-80px 100% -100px -80px); }
+  }
+  html[data-layout="broadcast"] .promo .card { padding-top: 18px; }
+  html[data-layout="broadcast"] .promo[style*="flex-start"] .card { border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line); }
+  html[data-layout="broadcast"] .promo[style*="flex-start"][style*="none"] .card { transform: translateX(14px); }
+  @starting-style {
+    html[data-layout="broadcast"] .promo[style*="flex-start"] .card { transform: translateX(-36px); }
+  }
+  html[data-layout="broadcast"] .how-to-card { width: min(820px, 100%); }
+  html[data-layout="broadcast"] .toast { top: 16px; }
+  /* The footer: one quiet line in the margin under the column */
+  html[data-layout="broadcast"] .page-footer { position: fixed; right: 24px; bottom: 3px; padding: 0; font-size: 12px; }
+}
+
+/* A phone turned sideways: no title bar, a tighter column */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 520px) {
+  html[data-layout="broadcast"] { --top: 0px; --plate: 38px; --panel-w: clamp(236px, 40vw, 340px); --board: min(calc(var(--vh) - 16px), calc(100vw - var(--panel-w) - 40px)); }
+  html[data-layout="broadcast"] .top-bar { display: none; }
+  html[data-layout="broadcast"] .app,
+  html[data-layout="broadcast"] .app.moves-open { padding: 8px 12px 0; column-gap: 14px; row-gap: 5px; }
+  html[data-layout="broadcast"] .player-name { font-size: 15.5px; padding-right: 22px; }
+  html[data-layout="broadcast"] .material { font-size: 16px; padding: 0 10px; }
+  html[data-layout="broadcast"] .player-row::after { font-size: 10.5px; }
+  html[data-layout="broadcast"] .status-bar { min-height: 36px; }
+  html[data-layout="broadcast"] .status { font-size: 13.5px; }
+  html[data-layout="broadcast"] .turn-info { font-size: 12px; }
+  html[data-layout="broadcast"] .toolbar .tool { min-height: 38px; }
+  html[data-layout="broadcast"] .toolbar .mode-switch .tool { min-height: 34px; }
+  /* The footer goes back under the game, a scroll away */
+  html[data-layout="broadcast"] .page-footer { position: static; padding: 30px 8px 10px; }
+  /* The score sheet gives way first: it shrinks (and scrolls) rather than spill over the buttons */
+  html[data-layout="broadcast"] .moves::before { padding: 6px 10px 5px; font-size: 11.5px; }
+  html[data-layout="broadcast"] .moves-table th { padding: 4px 8px 3px; }
+  html[data-layout="broadcast"] .moves-table td { padding: 6px 8px; }
+  html[data-layout="broadcast"] .type-move { padding: 5px; }
+  html[data-layout="broadcast"] .type-move input,
+  html[data-layout="broadcast"] .type-move .btn { min-height: 36px; padding-block: 4px; }
+  /* Replaying, the replay controls take the score sheet's place (the moves are the replay's anyway) */
+  html[data-layout="broadcast"] .app:has(#replayBar:not([style*="none"])) .moves { display: none !important; }
+  html[data-layout="broadcast"] .app:has(#replayBar:not([style*="none"])) .replay-bar { grid-area: moves; align-self: center; }
+  html[data-layout="broadcast"] .replay-bar .btn { min-height: 36px; }
+  html[data-layout="broadcast"] .toast { max-width: min(400px, 44vw); }
+}
+
+/* A very short screen (a small phone sideways): the controls share one row, New and Menu as icons */
+@media (min-aspect-ratio: 11/10) and (min-width: 480px) and (max-height: 360px) {
+  html[data-layout="broadcast"] { --plate: 34px; }
+  html[data-layout="broadcast"] .player-name { font-size: 14px; padding-left: 9px; }
+  html[data-layout="broadcast"] .player-row::after { content: ""; padding: 0; width: 8px; height: 8px; border-radius: 50%; }
+  html[data-layout="broadcast"] .player-row.to-move::after { padding: 0; max-width: 8px; }
+  html[data-layout="broadcast"] .status-bar { min-height: 32px; }
+  html[data-layout="broadcast"] .toolbar { flex-wrap: nowrap; gap: 4px; }
+  html[data-layout="broadcast"] .toolbar .mode-switch { flex: 1 1 auto; padding: 2px; }
+  html[data-layout="broadcast"] .toolbar .tool:not(.seg) { flex: 0 0 40px; padding: 0; }
+  html[data-layout="broadcast"] .toolbar .tool:not(.seg) > span:not(.badge) { display: none; }
+  html[data-layout="broadcast"] .toolbar .tool { min-height: 36px; }
+  html[data-layout="broadcast"] .toolbar .mode-switch .tool { min-height: 32px; gap: 4px; }
+  html[data-layout="broadcast"] .moves::before { content: none; }
+  /* Replaying: a compact replay bar, and the status strip (which only says "Replay") gives way */
+  html[data-layout="broadcast"] .app:has(#replayBar:not([style*="none"])) .status-bar { display: none; }
+  html[data-layout="broadcast"] .replay-bar { gap: 4px; padding: 4px; }
+  html[data-layout="broadcast"] .replay-bar .replay-status { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+  html[data-layout="broadcast"] .replay-bar .btn { min-height: 34px; }
+  html[data-layout="broadcast"] #replayPlay,
+  html[data-layout="broadcast"] #replayExit { min-width: 0; padding: 4px 6px; font-size: 13px; }
+}
+
+/* Narrow phones: the labels stay legible, "To move" becomes a red dot */
+@media (max-width: 380px) {
+  html[data-layout="broadcast"] .toolbar .tool { font-size: 10.5px; letter-spacing: .06em; }
+  html[data-layout="broadcast"] .player-name { font-size: 14.5px; padding-left: 10px; }
+  html[data-layout="broadcast"] .top-bar h1 { font-size: 14px; letter-spacing: .03em; }
+  html[data-layout="broadcast"] .mode-label { font-size: 10.5px; padding: 2px 6px; }
+  html[data-layout="broadcast"] .player-row::after { content: ""; padding: 0; width: 8px; height: 8px; border-radius: 50%; }
+  html[data-layout="broadcast"] .player-row.to-move::after { padding: 0; max-width: 8px; }
+}
+
+/* Reduced motion: no wipes */
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="broadcast"] .player-row,
+  html[data-layout="broadcast"] .status-bar,
+  html[data-layout="broadcast"] .moves { animation: none; }
+}

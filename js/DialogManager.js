@@ -47,6 +47,7 @@ export default class DialogManager {
    *   light     a lighter backdrop, so the board stays visible behind (the end card)
    */
   showCard({ kind, title, message = '', body = null, buttons = [], onDismiss = null, light = false }) {
+    const wasOpen = this.cardOpen;
     this.card = { kind, title, message, buttons, onDismiss };
     this.cardTitle.textContent = title;
     if (this.cardBody.replaceChildren) this.cardBody.replaceChildren(); else this.cardBody.innerHTML = '';
@@ -72,6 +73,10 @@ export default class DialogManager {
       if (b.primary || !first) first = btn; // focus the main button, else the first
     }
     this.cardDlg.classList.toggle('light', !!light);
+    if (this.cardDlg.setAttribute) this.cardDlg.setAttribute('data-kind', kind || '');
+    // One card replacing another: the new content fades in (chess.css .swapping)
+    const card = wasOpen && this.cardDlg.querySelector ? this.cardDlg.querySelector('.card') : null;
+    if (card && card.classList) { card.classList.remove('swapping'); void card.offsetWidth; card.classList.add('swapping'); }
     this.cardDlg.style.display = 'flex';
     if (first && typeof first.focus === 'function') first.focus();
   }

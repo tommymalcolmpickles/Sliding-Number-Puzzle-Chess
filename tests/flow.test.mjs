@@ -49,16 +49,24 @@ test('the gap is drawn at random, 50/50', () => {
   assert.deepEqual([...seen].sort(), ['e3', 'e5']);
 });
 
-test('the first-run coach shows three cards once, and never again on this device', () => {
+test('the first-run coach shows three tips and a choice of layout once, and never again on this device', async () => {
   const storage = new FakeStorage();
   const game = loadPage({ storage, coachSeen: false });
   pressButton(game, 'Start');
-  assert.equal(cardTitle(game), '1 of 3');
+  assert.equal(cardTitle(game), '1 of 4');
   assert.match(cardText(game), /Two players, one device/);
   pressButton(game, 'Next');
   assert.match(cardText(game), /gap blocks lines/);
   pressButton(game, 'Next');
   assert.match(cardText(game), /can't be pushed back/);
+  pressButton(game, 'Next');
+  // The last card offers the layouts; choosing one puts it into effect and remembers it
+  assert.equal(game.dialogManager.card.kind, 'coach-layout');
+  assert.match(cardText(game), /Choose a look/);
+  game.chooseLayout('studio');
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(game.layout.id, 'studio');
+  assert.equal(JSON.parse(storage.getItem('snpc.settings')).layout, 'studio');
   pressButton(game, 'Play');
   assert.equal(cardTitle(game), null);
   const again = loadPage({ storage, coachSeen: false });
@@ -114,7 +122,7 @@ test('a game with no moves yet is not offered for resuming', () => {
 test('the menu offers what fits the moment', () => {
   const game = startPage({ gap: 'e3' });
   game.showMenu();
-  assert.deepEqual(cardButtons(game), ['New game', 'Puzzles', 'Past games', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'Describe board', 'How to Play', 'Settings', 'Close']);
+  assert.deepEqual(cardButtons(game), ['New game', 'Puzzles', 'Past games', 'Resign', 'Offer draw', 'Copy game link', 'Copy as text', 'Describe board', 'How to Play', 'Layout', 'Settings', 'Close']);
   pressButton(game, 'Close');
   assert.equal(cardTitle(game), null);
 });

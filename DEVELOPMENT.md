@@ -73,6 +73,22 @@ So the page only looks answers up; it never searches. When a slide promotes the 
 
 **The daily puzzle** is off until a start date is set: `"daily": { "from": "YYYY-MM-DD" }` in `puzzles/source.json`. Day 1 is that date, and everyone gets the same puzzle on the same day. The daily puzzles are a list of their own: puzzles with `"collection": "daily"`, which aren't shown among the collections, played in the order they appear in the file (then round again). Add new ones at the end: a past day's puzzle never changes. To preview it in one browser before then, open the page with `?dev=daily`; `?dev=off` ends the preview.
 
+## Layouts
+
+A layout is a whole look for the game, chosen from the Menu (and offered once, on the last card of the first-visit introduction). `js/Layouts.js` lists them; each is described in `js/layouts/<id>.js` (its name, a line about it, the browser-bar colour, the picker's swatch colours, its board colours and sound set). Each one has:
+- a stylesheet, `assets/layouts/<id>.css`. Every rule starts `html[data-layout="<id>"]`, so a layout restyles the same page Classic uses: the arrangement, colours, type, how dialogs appear, its own motion. It may move controls and show more (Studio keeps the score sheet open beside the board on wide screens), but every element and feature stays;
+- the board's colours (`board` in its `js/layouts/<id>.js`, passed to `setBoardColours` in `js/Renderer.js`). Anything not given stays Classic's, and High-contrast highlights still override the tints;
+- a sound set, `assets/sounds/<id>/`, listed in `tools/sound-sets/<id>.json` and made with `node tools/convert-sounds.mjs <path to Chrome> --set <id>`. A sound the set lacks falls back to Classic's. To hear the sets side by side, serve the game and open `/tools/sounds.html`;
+- any fonts, in `assets/fonts/` and credited in `LICENSES/`. A layout's stylesheet loads them, so a player only downloads the chosen layout's fonts.
+
+Classic is the original look and needs no stylesheet. A small script in `index.html`'s head links the chosen layout's stylesheet before the page first draws, so it never flashes Classic. Switching later cross-fades (a view transition, where the browser has them).
+
+Things appearing and disappearing fade (`--fade` in `chess.css`, using `@starting-style` and `transition-behavior: allow-discrete`). Every duration is scaled by `--motion`, which the Animation setting sets; with Animation off nothing moves.
+
+The guide's pictures (`assets/guide/`) are drawn in Classic's colours in every layout.
+
+To check a layout at every screen size: `LAYOUT=<id> node tools/screenshots.mjs <path to Chrome> shots/<id>`. The browser tools take `CDP_PORT=<n>` to run several at once.
+
 ## Running it locally
 
 The game is a static page with no dependencies and no build step. Browsers won't load its scripts from a file, so serve it:

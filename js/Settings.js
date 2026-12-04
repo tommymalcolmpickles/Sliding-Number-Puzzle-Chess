@@ -4,6 +4,7 @@ import { storage } from './Storage.js';
 
 // 'auto' means "whatever suits this device": see animation and confirmSlides below.
 const DEFAULTS = {
+  layout: 'classic',        // the look: js/Layouts.js
   pieceSet: 'standard',     // 'standard' (Cburnett) | 'bold' (Kenney: solid shapes, for small screens and low vision)
   sound: true,
   animation: 'auto',       // 'normal' | 'fast' | 'off'; auto = off if the device asks for reduced motion, else normal

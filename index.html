@@ -17,6 +17,18 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/icon-180.png" />
   <link rel="stylesheet" href="chess.css" />
+  <meta name="theme-color" content="#0b0c0f" />
+  <!-- The chosen layout's own stylesheet (js/Layouts.js), linked before the page first draws
+       so it never flashes the Classic look -->
+  <script>
+    try {
+      var layout = JSON.parse(localStorage.getItem('snpc.settings') || '{}').layout;
+      if (layout && layout !== 'classic' && /^[a-z]+$/.test(layout)) {
+        document.documentElement.setAttribute('data-layout', layout);
+        document.write('<link rel="stylesheet" href="assets/layouts/' + layout + '.css" data-layout-sheet="' + layout + '">');
+      }
+    } catch (e) { /* no saved layout: Classic */ }
+  </script>
 </head>
 <body>
 <!-- PIECES:START (made from assets/pieces/ and assets/icons/ by tools/build-pieces.mjs: run npm run pieces) -->
@@ -74,8 +86,10 @@
      status line and the toolbar. The move list is folded away until Moves is pressed. -->
   <main class="app" id="app">
     <div class="player-row row-black">
+      <span class="player-avatar" aria-hidden="true"></span>
       <span id="phase-above" class="player-name">Black</span>
       <div id="captured-black" class="captured" aria-label="Pieces captured by Black"></div>
+      <span id="material-black" class="material"></span>
     </div>
 
     <!-- For keyboard and screen-reader players: shown when it has focus -->
@@ -86,8 +100,10 @@
     </div>
 
     <div class="player-row row-white">
+      <span class="player-avatar" aria-hidden="true"></span>
       <span id="phase-below" class="player-name">White</span>
       <div id="captured-white" class="captured" aria-label="Pieces captured by White"></div>
+      <span id="material-white" class="material"></span>
     </div>
 
     <!-- The status line: whose turn, check, the mode, the result -->
@@ -97,6 +113,7 @@
         <span id="status" class="status" role="status" aria-live="polite">New game</span>
         <span id="progressLine" class="progress-line"></span>
       </div>
+      <span id="turnInfo" class="turn-info"></span>
       <button id="claimDraw" class="btn" style="display:none;">Claim draw</button>
     </div>
 
@@ -127,7 +144,7 @@
       <button id="takeBack" class="tool" style="display:none;" aria-label="Take back the last turn"><svg class="msi" aria-hidden="true" focusable="false"><use href="#ic-undo"/></svg><span>Undo</span></button>
       <button id="newGameBtn" class="tool" aria-label="New game"><svg class="msi" aria-hidden="true" focusable="false"><use href="#ic-add"/></svg><span>New</span></button>
       <button id="movesBtn" class="tool" aria-expanded="false" aria-controls="movesBox"><svg class="msi" aria-hidden="true" focusable="false"><use href="#ic-format_list_numbered"/></svg><span>Moves</span><span id="movesCount" class="badge"></span></button>
-      <button id="menuBtn" class="tool" aria-haspopup="dialog"><svg class="msi" aria-hidden="true" focusable="false"><use href="#ic-menu"/></svg><span>Menu</span></button>
+      <button id="menuBtn" class="tool" aria-haspopup="dialog" aria-label="Menu"><svg class="msi" aria-hidden="true" focusable="false"><use href="#ic-menu"/></svg><span>Menu</span></button>
     </nav>
 
     <section class="moves" id="movesBox" hidden aria-label="Moves">
@@ -302,7 +319,11 @@
 <h4>The screen</h4>
 <ul><li><strong>The board</strong> comes first. Black's name is above it and White's below, each with the pieces that player has captured.</li><li><strong>The status line</strong> says whose turn it is ("White to move", or "White · Slide" while sliding), shows check, and shows the result at the end.</li><li><strong>The toolbar</strong> has <strong>Move | Slide</strong> (switch between moving and sliding), <strong>New</strong> (a new game), <strong>Moves</strong> (the move list) and <strong>Menu</strong>.</li><li><strong>The last move</strong> stays marked: tinted squares after a move, and green outlines with an arrow after a slide.</li><li>On a wide, short screen (a laptop, or a phone turned sideways), the status line and toolbar sit beside the board.</li></ul>
 <h4>The Menu</h4>
-<p>New game, Puzzles, Past games, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play and Settings.</p>
+<p>New game, Puzzles, Past games, Resign, Offer draw, Copy game link, Copy as text, Describe board (reads the position out in words), How to Play, Layout and Settings.</p>
+<h4>Layouts</h4>
+<p><strong>Layout</strong> in the Menu changes the whole look of the game: where everything sits, the colours, the board, the type and the sounds. The game itself is the same in every one.</p>
+<ul><li><strong>Classic:</strong> the original. Dark and compact, the board first.</li><li><strong>Studio:</strong> light and calm, with the score sheet always in view on a wide screen.</li><li><strong>Wood &amp; felt:</strong> a wooden board on green baize, with a score card beside it.</li><li><strong>Midnight glass:</strong> dark and luminous, with frosted glass panels.</li><li><strong>Broadcast:</strong> dark and bold, like chess on TV, with player nameplates.</li><li><strong>Focus:</strong> quiet and dark, with the board as large as the screen allows.</li></ul>
+<p>The descriptions of the screen here are of Classic; the other layouts move some things. On a wide screen several keep the move list open beside the board.</p>
 <h4>Settings</h4>
 <ul><li><strong>Piece set:</strong> Standard, or Bold (easier to see on a small screen).</li><li><strong>Sound</strong> and <strong>Animation</strong> (Normal, Fast or Off).</li><li><strong>Confirm slides:</strong> show where the blocks will land before a slide is played: for pushes only, for every slide, or never.</li><li><strong>Show block names</strong>, <strong>Show block seams</strong> and <strong>High-contrast highlights</strong> change what's drawn on the board.</li><li><strong>Show castling and double-step rights</strong> marks the kings and rooks that may still castle (a small square) and the pawns that may still move two squares (a small dot).</li><li><strong>Allow takebacks</strong> adds an <strong>Undo</strong> button to the toolbar.</li><li><strong>Clear saved data</strong> removes your saved game and settings from this browser.</li></ul>
 <h4>Puzzles</h4>

@@ -1,0 +1,18 @@
+{
+  "about": "Crisp broadcast graphics: tight taps, a firm knock for captures, a quick swoosh, a bright alert for check and a short stinger at the end",
+  "sounds": [
+    ["move-1", "Audio/Interface Sounds/Audio/select_001.ogg", "auto"],
+    ["move-2", "Audio/Interface Sounds/Audio/select_007.ogg", "auto"],
+    ["capture-1", "Audio/Impact Sounds/Audio/impactGeneric_light_000.ogg", "auto"],
+    ["capture-2", "Audio/Impact Sounds/Audio/impactGeneric_light_002.ogg", "auto"],
+    ["capture-3", "Audio/Impact Sounds/Audio/impactGeneric_light_004.ogg", "auto"],
+    ["check", "Audio/Interface Sounds/Audio/glass_003.ogg", "auto"],
+    ["slide", "Audio/Foley Sounds/Audio/Woosh/woosh4.ogg", "auto"],
+    ["land", "Audio/Interface Sounds/Audio/switch_005.ogg", "auto"],
+    ["refuse", "Audio/Interface Sounds/Audio/error_008.ogg", "auto"],
+    ["prompt", "Audio/Interface Sounds/Audio/question_003.ogg", "auto"],
+    ["end", "Audio/Music Jingles/Audio (Hit)/jingles-hit_00.ogg", "auto"],
+    ["click", "Audio/Interface Sounds/Audio/click_002.ogg", "auto"],
+    ["reveal", "Audio/Interface Sounds/Audio/maximize_008.ogg", "auto"]
+  ]
+}
